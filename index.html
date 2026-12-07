@@ -507,13 +507,13 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    border: 1px solid var(--border);
-    background: var(--surface-sub);
-    color: var(--text-sub);
+    border: 1px solid var(--text-muted);
+    background: var(--surface);
+    color: var(--text);
     font-family: var(--sans);
     font-size: 11px;
     font-weight: 700;
-    padding: 3px 7px;
+    padding: 3px 8px;
     border-radius: 999px;
     cursor: pointer;
     white-space: nowrap;
@@ -644,13 +644,16 @@
   }
 
   .btn-del {
-    border: none;
-    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--danger);
+    background: var(--surface);
     color: var(--danger);
     font-family: var(--sans);
-    font-size: 12px;
-    font-weight: 600;
-    padding: 4px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
     cursor: pointer;
     white-space: nowrap;
     flex-shrink: 0;
