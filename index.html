@@ -950,7 +950,7 @@
             <span id="incomeWon" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">0원</span>
           </div>
           <div class="input-wrap has-unit short-unit">
-            <input id="incomeInput" type="number" inputmode="numeric" min="0" placeholder="본인 연소득 0" oninput="onIncomeChange()">
+            <input id="incomeInput" type="text" inputmode="numeric" placeholder="본인 연소득 0" oninput="onIncomeChange()">
             <span class="unit">원</span>
           </div>
           <div class="quick-row">
@@ -967,7 +967,7 @@
               <span id="spouseWon" style="font-family:var(--mono); font-size:11px; color:var(--text-muted);">0원</span>
             </div>
             <div class="input-wrap has-unit short-unit">
-              <input id="spouseIncomeInput" type="number" inputmode="numeric" min="0" placeholder="배우자 연소득 0" oninput="onSpouseIncomeChange()">
+              <input id="spouseIncomeInput" type="text" inputmode="numeric" placeholder="배우자 연소득 0" oninput="onSpouseIncomeChange()">
               <span class="unit">원</span>
             </div>
           </div>
@@ -1722,8 +1722,8 @@ function recalculate() {
 }
 
 function syncControlsUI() {
-  document.getElementById('incomeInput').value = state.income === '' ? '' : state.income;
-  document.getElementById('spouseIncomeInput').value = state.spouseIncome === '' ? '' : state.spouseIncome;
+  document.getElementById('incomeInput').value = (state.income === '' || state.income === null || state.income === undefined) ? '' : Number(state.income).toLocaleString('ko-KR');
+  document.getElementById('spouseIncomeInput').value = (state.spouseIncome === '' || state.spouseIncome === null || state.spouseIncome === undefined) ? '' : Number(state.spouseIncome).toLocaleString('ko-KR');
   document.getElementById('spouseRow').style.display = state.spouseOpen ? '' : 'none';
   const spBtn = document.getElementById('spouseToggleBtn');
   if (spBtn) spBtn.textContent = state.spouseOpen ? '- 배우자 접기' : '+ 배우자 합산';
@@ -1771,24 +1771,29 @@ function toggleSpouseIncome() {
 }
 
 function onIncomeChange() {
-  const raw = document.getElementById('incomeInput').value;
-  if (raw === '') {
+  const el = document.getElementById('incomeInput');
+  const digits = (el.value || '').replace(/[^0-9]/g, '');
+  if (digits === '') {
+    el.value = '';
     state.income = '';
     document.getElementById('incomeWon').textContent = formatWonExact(getTotalIncomeWon());
     saveKey(STORAGE_KEY_INCOME, '');
     recalculate();
     return;
   }
-  const val = Number(raw);
+  const val = Number(digits);
   state.income = isNaN(val) ? '' : Math.max(0, Math.round(val));
+  el.value = state.income === '' ? '' : state.income.toLocaleString('ko-KR');
   document.getElementById('incomeWon').textContent = formatWonExact(getTotalIncomeWon());
   saveKey(STORAGE_KEY_INCOME, String(state.income));
   recalculate();
 }
 
 function onSpouseIncomeChange() {
-  const raw = document.getElementById('spouseIncomeInput').value;
-  if (raw === '') {
+  const el = document.getElementById('spouseIncomeInput');
+  const digits = (el.value || '').replace(/[^0-9]/g, '');
+  if (digits === '') {
+    el.value = '';
     state.spouseIncome = '';
     document.getElementById('spouseWon').textContent = '0원';
     document.getElementById('incomeWon').textContent = formatWonExact(getTotalIncomeWon());
@@ -1796,8 +1801,9 @@ function onSpouseIncomeChange() {
     recalculate();
     return;
   }
-  const val = Number(raw);
+  const val = Number(digits);
   state.spouseIncome = isNaN(val) ? '' : Math.max(0, Math.round(val));
+  el.value = state.spouseIncome === '' ? '' : state.spouseIncome.toLocaleString('ko-KR');
   document.getElementById('spouseWon').textContent = formatWonExact(Number(state.spouseIncome) || 0);
   document.getElementById('incomeWon').textContent = formatWonExact(getTotalIncomeWon());
   saveKey(STORAGE_KEY_SPOUSE_INCOME, String(state.spouseIncome));
