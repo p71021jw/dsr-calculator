@@ -401,26 +401,53 @@
     background: var(--surface);
   }
 
+  .input-wrap.has-unit {
+    height: 42px;
+    padding: 0 11px 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-sub);
+    gap: 3px;
+  }
+
+  .input-wrap.has-unit:focus-within {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
   .input-wrap.has-unit input {
-    padding-right: 38px;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
     text-align: right;
   }
 
-  .input-wrap.has-unit.short-unit input {
-    padding-right: 27px;
+  .input-wrap.has-unit input:focus {
+    border: none;
+    background: transparent;
   }
 
-  .input-wrap.has-unit.wide-unit input {
-    padding-right: 58px;
+  .input-wrap input[type="number"]::-webkit-inner-spin-button,
+  .input-wrap input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .input-wrap input[type="number"] {
+    -moz-appearance: textfield;
   }
 
   .unit {
-    position: absolute;
-    right: 10px;
+    flex-shrink: 0;
     font-size: 13px;
     font-weight: 600;
     color: var(--text-muted);
     pointer-events: none;
+    white-space: nowrap;
   }
 
   .quick-row {
