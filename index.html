@@ -454,9 +454,9 @@
   }
 
   .quick-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
     margin-top: 7px;
   }
 
@@ -470,6 +470,14 @@
     padding: 5px 9px;
     border-radius: 8px;
     cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .quick-row .chip-btn {
+    padding: 5px 2px;
+    font-size: 11px;
+    text-align: center;
+    letter-spacing: -0.03em;
   }
 
   .chip-btn:active {
@@ -967,6 +975,8 @@
             <button type="button" class="chip-btn" onclick="addIncome(100000000)">+1억</button>
             <button type="button" class="chip-btn" onclick="addIncome(5000000)">+500만</button>
             <button type="button" class="chip-btn" onclick="addIncome(1000000)">+100만</button>
+          </div>
+          <div style="margin-top:6px;">
             <button type="button" id="spouseToggleBtn" class="chip-btn" onclick="toggleSpouseIncome()">+ 배우자 합산</button>
           </div>
           <div id="spouseRow" class="spouse-row" style="display: none;">
