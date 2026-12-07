@@ -1809,20 +1809,47 @@ function buildSummaryText() {
   const incomeLine = state.spouseOpen && (Number(state.spouseIncome) || 0) > 0
     ? `연소득 ${formatManText(totalInc)} (본인 ${formatManText(Number(state.income) || 0)} + 배우자 ${formatManText(Number(state.spouseIncome) || 0)})`
     : `연소득 ${formatManText(totalInc)}`;
-  const activeCount = state.loans.filter(l => !l.excluded).length;
-  const exCount = state.loans.length - activeCount;
-  const loanInfo = exCount > 0 ? `기존 부채 ${activeCount}건 (${exCount}건 제외)` : `기존 부채 ${activeCount}건`;
+  const activeList = state.loans.filter(l => !l.excluded);
+  const exCount = state.loans.length - activeList.length;
 
   const dsrText = `${(window._lastCurrentDsr || 0).toFixed(2)}%`;
   const annText = document.getElementById('annualTotal').textContent;
   const revMax = document.getElementById('revMaxLoan').textContent;
-  const revMeta = document.getElementById('revMeta').textContent;
+
+  const CAT_FULL = {
+    mortgage: '주택담보대출', credit: '신용·마통', officetel: '오피스텔 담보', nonhouse: '비주택담보',
+    interim: '중도금·이주비', jeonse: '전세대출', jeonse_deposit: '전세보증금 담보', securities: '유가증권담보',
+    etc_col: '기타담보', card_loan: '카드론', etc_1y: '기타·할부·리스', direct: '연간상환액 직접입력'
+  };
+  const REPAY_FULL = { epi: '원리금균등', ep: '원금균등', bullet: '만기일시' };
+  const totalCredit = activeList
+    .filter(l => l.category === 'credit')
+    .reduce((acc, l) => acc + (Number(l.amount) || 0), 0);
 
   const lines = [
     `[주담대 한도 산출 · ${regionLabel} · DSR ${state.limit}% 기준]`,
     `• ${incomeLine}`,
-    `• ${loanInfo} · 연간상환액 약 ${annText} (현재 DSR 약 ${dsrText})`,
   ];
+  if (activeList.length === 0) {
+    lines.push(`• 기존 부채 : 없음 (현재 DSR 0.00%)${exCount > 0 ? ` · ${exCount}건 제외` : ''}`);
+  } else {
+    lines.push(`• 기존 부채 연간상환액 : 약 ${annText} (현재 DSR 약 ${dsrText})`);
+    activeList.forEach(loan => {
+      const stress = getStressRate(loan, totalCredit, state.region);
+      const effRate = (Number(loan.rate) || 0) + stress;
+      const annual = calcAnnualPayment((Number(loan.amount) || 0) * 10000, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
+      const catName = CAT_FULL[loan.category] || '대출';
+      if (loan.category === 'direct') {
+        lines.push(`  - ${catName} : 연 약 ${formatWonShort(annual)}`);
+      } else {
+        const amtTxt = formatManText(Number(loan.amount) || 0);
+        const repayTxt = loan.category === 'jeonse' ? '이자만' : (REPAY_FULL[loan.repay] || '원리금균등');
+        const yrPart = loan.category === 'jeonse' ? '' : `${Number(loan.years) || 0}년 · `;
+        lines.push(`  - ${catName} ${amtTxt} (${yrPart}${repayTxt} · 금리 ${Number(loan.rate) || 0}%) : 연 약 ${formatWonShort(annual)}`);
+      }
+    });
+    if (exCount > 0) lines.push(`  - 제외 부채 ${exCount}건 별도`);
+  }
   if (state.rev.rate !== '' && Number(state.rev.years) > 0) {
     const revTypeEl = document.getElementById('revType');
     const revRepayEl = document.getElementById('revRepay');
