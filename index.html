@@ -845,12 +845,12 @@
           <div id="revMaxLoan" class="limit-big">0원</div>
           <div id="revMeta" class="limit-sub">스트레스 금리 포함 적용 금리 0.00%</div>
         </div>
-        <div id="summaryBoxWrap" style="display:none;">
-          <div class="copy-box-hint" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <span>상담 요약 문구</span>
-            <button type="button" id="summaryCopyBtn" class="btn-copy-summary" onclick="copySummaryBox()">복사 탭</button>
-          </div>
-          <div id="summaryBoxText" class="copy-box"></div>
+        <div id="summaryBoxWrap" style="display:none; position:relative; margin-top:10px;">
+          <div id="summaryBoxText" class="copy-box" style="padding-right:42px;"></div>
+          <button type="button" id="summaryCopyBtn" class="btn-copy-summary" onclick="copySummaryBox()" aria-label="요약 문구 복사"
+            style="position:absolute; top:8px; right:8px; width:28px; height:28px; padding:0; display:inline-flex; align-items:center; justify-content:center; border-radius:7px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </button>
         </div>
       </section>
     </div>
@@ -1670,8 +1670,11 @@ function copySummaryBox() {
     } catch (e) {}
   }
   if (btn) {
-    btn.textContent = ok ? '복사됨 ✓' : '전체 선택됨';
-    setTimeout(() => { btn.textContent = '복사 탭'; }, 1600);
+    const copySvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+    const checkSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+    btn.innerHTML = ok ? checkSvg : copySvg;
+    if (ok) btn.style.color = 'var(--ok)';
+    setTimeout(() => { btn.innerHTML = copySvg; btn.style.color = ''; }, 1600);
   }
 }
 
