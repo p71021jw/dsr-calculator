@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>DSR 계산기</title>
 <style>
   :root {
@@ -29,7 +30,7 @@
   }
 
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
       --bg: #0f1415;
       --surface: #182022;
       --surface-sub: #212b2d;
@@ -48,6 +49,26 @@
       --ok-soft: #103326;
       --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
     }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0f1415;
+    --surface: #182022;
+    --surface-sub: #212b2d;
+    --border: #2c383b;
+    --text: #eef3f4;
+    --text-sub: #a3b1b4;
+    --text-muted: #728083;
+    --accent: #14a3a4;
+    --accent-dark: #0e8586;
+    --accent-soft: #103233;
+    --warn: #f59e0b;
+    --warn-soft: #33250c;
+    --danger: #f2645a;
+    --danger-soft: #3b1917;
+    --ok: #2bc48a;
+    --ok-soft: #103326;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
   }
 
   * {
@@ -705,7 +726,10 @@
       <section class="card">
         <div class="card-title-row">
           <h2 class="card-title">차주 조건</h2>
-          <button class="btn-ghost" type="button" style="color:var(--danger);" onclick="resetAll()">전체 초기화</button>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" id="themeToggleBtn" class="btn-ghost" onclick="toggleTheme()">🌙 야간</button>
+            <button class="btn-ghost" type="button" style="color:var(--danger);" onclick="resetAll()">전체 초기화</button>
+          </div>
         </div>
 
         <div class="field">
@@ -847,6 +871,37 @@ const STORAGE_KEY_REGION = 'dsr_region';
 const STORAGE_KEY_LIMIT = 'dsr_limit';
 const STORAGE_KEY_LOANS = 'dsr_loans_v1';
 const STORAGE_KEY_REV = 'dsr_rev_v1';
+const STORAGE_KEY_THEME = 'dsr_theme';
+
+function isSystemDark() {
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+function applyTheme(theme) {
+  const root = document.documentElement;
+  if (theme === 'dark' || theme === 'light') {
+    root.setAttribute('data-theme', theme);
+  } else {
+    root.removeAttribute('data-theme');
+  }
+  const effectiveDark = theme === 'dark' || (theme !== 'light' && isSystemDark());
+  const btn = document.getElementById('themeToggleBtn');
+  if (btn) btn.textContent = effectiveDark ? '☀️ 주간' : '🌙 야간';
+}
+
+function initTheme() {
+  let saved = '';
+  try { saved = localStorage.getItem(STORAGE_KEY_THEME) || ''; } catch (e) {}
+  applyTheme(saved);
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme');
+  const effectiveDark = current === 'dark' || (!current && isSystemDark());
+  const next = effectiveDark ? 'light' : 'dark';
+  try { localStorage.setItem(STORAGE_KEY_THEME, next); } catch (e) {}
+  applyTheme(next);
+}
 
 let state = {
   income: '',
@@ -1708,6 +1763,7 @@ function resetAll() {
   recalculate();
 }
 
+initTheme();
 loadState();
 syncControlsUI();
 renderLoans();
