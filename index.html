@@ -893,11 +893,12 @@
     <div class="gauge-track">
       <div id="gaugeProj" class="gauge-proj"></div>
       <div id="gaugeFill" class="gauge-fill"></div>
+      <div id="gaugeSegments" style="position:absolute; inset:0; pointer-events:none;"></div>
       <div id="gaugeLimitMark" class="gauge-limit-mark" title="규제 한도" style="opacity: 0.18;"></div>
     </div>
     <div class="gauge-legend">
-      <div class="gauge-legend-items">
-        <span><i id="legendNowDot" class="legend-dot" style="background:var(--ok);"></i>현재</span>
+      <div class="gauge-legend-items" style="flex-wrap:wrap; row-gap:4px;">
+        <span id="legendNowItems" style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;"><span><i id="legendNowDot" class="legend-dot" style="background:var(--ok);"></i>현재</span></span>
         <span id="legendProjWrap"><i class="legend-dot" style="background:#38bdf8;"></i>가능액 반영</span>
       </div>
       <span id="legendProjLoan" style="font-family:var(--sans); font-variant-numeric:tabular-nums; letter-spacing:-0.02em; font-weight:700; color:var(--accent);">+0원 가능</span>
@@ -1384,6 +1385,7 @@ function renderLoans() {
       <div class="loan-item ${isExcluded ? 'excluded' : ''}">
         <div class="loan-head">
           <div class="loan-title-wrap">
+            <span class="loan-color-dot" style="display:none; width:8px; height:8px; border-radius:50%; flex-shrink:0;"></span>
             <span class="loan-idx">#${idx + 1}</span>
             <select style="border:none; background:transparent; color:var(--text); font-family:var(--sans); font-size:14px; font-weight:700; outline:none; min-width:0; max-width:100%; flex:1; text-overflow:ellipsis;"
               onchange="updateLoan(${loan.id}, 'category', this.value)">
@@ -1496,12 +1498,22 @@ function recalculate() {
     .filter(l => !l.excluded && l.category === 'credit')
     .reduce((acc, l) => acc + (Number(l.amount) || 0), 0);
 
+  const LOAN_COLORS = ['#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#eab308', '#ef4444', '#6366f1'];
+  const CAT_SHORT = {
+    mortgage: '주담대', credit: '신용', officetel: '오피스텔', nonhouse: '비주택',
+    interim: '중도금', jeonse: '전세', jeonse_deposit: '전세보증', securities: '유가증권',
+    etc_col: '기타담보', card_loan: '카드론', etc_1y: '기타', direct: '직접입력'
+  };
   let annualSum = 0;
+  const activeLoans = [];
   state.loans.forEach((loan, idx) => {
     const stress = getStressRate(loan, totalCredit, state.region);
     const effRate = (Number(loan.rate) || 0) + stress;
     const annual = calcAnnualPayment((Number(loan.amount) || 0) * 10000, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
-    if (!loan.excluded) annualSum += annual;
+    if (!loan.excluded) {
+      annualSum += annual;
+      if (annual > 0) activeLoans.push({ idx, annual, category: loan.category });
+    }
 
     const amtWons = document.querySelectorAll('.loan-amt-won');
     if (amtWons[idx]) amtWons[idx].textContent = formatManText(Number(loan.amount) || 0);
@@ -1592,7 +1604,40 @@ function recalculate() {
 
   const barColor = isIdle ? 'var(--text-muted)' : (cls === 'danger' ? 'var(--danger)' : cls === 'warn' ? 'var(--warn)' : 'var(--ok)');
   const barSoft = isIdle ? 'var(--surface-sub)' : (cls === 'danger' ? 'var(--danger-soft)' : cls === 'warn' ? 'var(--warn-soft)' : 'var(--ok-soft)');
-  legendNowDot.style.background = barColor;
+
+  const segEl = document.getElementById('gaugeSegments');
+  const legendNowItems = document.getElementById('legendNowItems');
+  const dots = document.querySelectorAll('.loan-color-dot');
+  dots.forEach(d => { d.style.display = 'none'; });
+
+  if (!isIdle && activeLoans.length >= 2) {
+    fillEl.style.width = '0%';
+    let accLeft = 0;
+    let segHtml = '';
+    let legHtml = '';
+    activeLoans.forEach((al, k) => {
+      const col = LOAN_COLORS[k % LOAN_COLORS.length];
+      const pct = Math.max(0, ((al.annual / incomeWon) * 100 / 60) * 100);
+      const drawW = Math.max(0, Math.min(100 - accLeft, pct));
+      if (drawW > 0) {
+        const sep = k < activeLoans.length - 1 ? 'box-shadow: inset -1.5px 0 0 var(--surface);' : '';
+        segHtml += `<div style="position:absolute; top:0; bottom:0; left:${accLeft.toFixed(3)}%; width:${drawW.toFixed(3)}%; background:${col}; ${sep}"></div>`;
+      }
+      accLeft += pct;
+      if (dots[al.idx]) {
+        dots[al.idx].style.display = 'inline-block';
+        dots[al.idx].style.background = col;
+      }
+      const label = `#${al.idx + 1} ${CAT_SHORT[al.category] || '부채'}`;
+      legHtml += `<span><i class="legend-dot" style="background:${col};"></i>${label}</span>`;
+    });
+    if (segEl) segEl.innerHTML = segHtml;
+    if (legendNowItems) legendNowItems.innerHTML = legHtml;
+  } else {
+    if (segEl) segEl.innerHTML = '';
+    if (legendNowItems) legendNowItems.innerHTML = `<span><i id="legendNowDot" class="legend-dot" style="background:${barColor};"></i>현재</span>`;
+  }
+
   markerNow.style.color = barColor;
   markerNow.style.background = barSoft;
 
