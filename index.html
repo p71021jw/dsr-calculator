@@ -1590,7 +1590,7 @@ function recalculate() {
   const capNote = hasRevInputs && revRawYears > revMaxYears ? ` (산정만기 ${revMaxYears}년 상한)` : '';
   document.getElementById('revMaxLoan').textContent = !hasRevInputs
     ? '0원'
-    : (maxLoanWon > 0 ? formatWonShort(maxLoanWon) : '추가 여력 없음');
+    : (maxLoanWon > 0 ? `${maxLoanWon.toLocaleString('ko-KR')}원` : '추가 여력 없음');
   document.getElementById('revMeta').textContent = hasRevInputs
     ? `기본 ${revRawRate.toFixed(2)}% + 스트레스 ${revStress.toFixed(2)}% = DSR 적용금리 ${revEff.toFixed(2)}%${capNote}`
     : '대출 조건을 입력해 주세요';
