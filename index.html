@@ -893,7 +893,7 @@
     <div class="gauge-track">
       <div id="gaugeProj" class="gauge-proj"></div>
       <div id="gaugeFill" class="gauge-fill"></div>
-      <div id="gaugeSegments" style="position:absolute; inset:0; pointer-events:none;"></div>
+      <div id="gaugeSegments" style="position:absolute; inset:0; z-index:2; pointer-events:none;"></div>
       <div id="gaugeLimitMark" class="gauge-limit-mark" title="규제 한도" style="opacity: 0.18;"></div>
     </div>
     <div class="gauge-legend">
@@ -1619,8 +1619,7 @@ function recalculate() {
       const pct = Math.max(0, ((al.annual / incomeWon) * 100 / 60) * 100);
       const drawW = Math.max(0, Math.min(100 - accLeft, pct));
       if (drawW > 0) {
-        const sep = k < activeLoans.length - 1 ? 'box-shadow: inset -1.5px 0 0 var(--surface);' : '';
-        segHtml += `<div style="position:absolute; top:0; bottom:0; left:${accLeft.toFixed(3)}%; width:${drawW.toFixed(3)}%; background:${col}; ${sep}"></div>`;
+        segHtml += `<div style="position:absolute; top:0; bottom:0; left:${accLeft.toFixed(3)}%; width:${drawW.toFixed(3)}%; background:${col}; box-shadow: inset -1.5px 0 0 var(--surface);"></div>`;
       }
       accLeft += pct;
       if (dots[al.idx]) {
