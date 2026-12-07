@@ -402,17 +402,21 @@
   }
 
   .input-wrap.has-unit input {
-    padding-right: 46px;
+    padding-right: 38px;
     text-align: right;
   }
 
+  .input-wrap.has-unit.short-unit input {
+    padding-right: 27px;
+  }
+
   .input-wrap.has-unit.wide-unit input {
-    padding-right: 72px;
+    padding-right: 58px;
   }
 
   .unit {
     position: absolute;
-    right: 12px;
+    right: 10px;
     font-size: 13px;
     font-weight: 600;
     color: var(--text-muted);
@@ -774,14 +778,14 @@
         <div class="two-col" style="margin-bottom:8px;">
           <div class="field">
             <div class="field-label"><span>적용 금리 (기본)</span></div>
-            <div class="input-wrap has-unit">
+            <div class="input-wrap has-unit short-unit">
               <input id="revRate" type="number" inputmode="decimal" step="0.1" min="0.1" placeholder="0" oninput="onRevChange()">
               <span class="unit">%</span>
             </div>
           </div>
           <div class="field">
             <div class="field-label"><span>대출 만기</span></div>
-            <div class="input-wrap has-unit">
+            <div class="input-wrap has-unit short-unit">
               <input id="revYears" type="number" inputmode="numeric" step="5" min="1" max="50" placeholder="0" oninput="onRevChange()">
               <span class="unit">년</span>
             </div>
@@ -840,7 +844,7 @@
 
         <div class="footnote">
           • 지방 주담대는 2026년 2단계 스트레스 DSR 연장 기준(기본 1.5% × 50% × 유형별 비율), 수도권·규제지역은 3단계(3.0% × 유형별 비율)를 적용합니다.<br>
-          • 신용대출은 총 잔액 1억 원 초과 시 스트레스 금리(1.5%)가 부과되며, 분할상환은 5~10년 약정만기·만기일시 및 마통(한도 전액 기준)은 5년으로 산정됩니다.<br>
+          • 신용대출은 총 잔액 1억원 초과 시 스트레스 금리(1.5%)가 부과되며, 분할상환은 5~10년 약정만기·만기일시 및 마통(한도 전액 기준)은 5년으로 산정됩니다.<br>
           • 전세대출은 원칙상 DSR 제외 대상이나, 1주택자 수도권·규제지역 등 이자분 산입 대상인 경우에만 추가하세요(원금 불포함·이자만 산입).
         </div>
       </section>
@@ -1109,7 +1113,7 @@ function formatWonShort(won) {
       if (rem > 0) s += ` ${rem.toLocaleString()}만`;
       return `${s}원`;
     }
-    return rem > 0 ? `${eok.toLocaleString()}억 ${rem.toLocaleString()}만원` : `${eok.toLocaleString()}억 원`;
+    return rem > 0 ? `${eok.toLocaleString()}억 ${rem.toLocaleString()}만원` : `${eok.toLocaleString()}억원`;
   }
   return `${man.toLocaleString()}만원`;
 }
@@ -1125,11 +1129,11 @@ function formatManText(man) {
       let s = `${jo.toLocaleString()}조`;
       if (eokRem > 0) s += ` ${eokRem.toLocaleString()}억`;
       if (rem > 0) s += ` ${rem.toLocaleString()}만`;
-      return `${s} 원`;
+      return `${s}원`;
     }
-    return rem > 0 ? `${eok.toLocaleString()}억 ${rem.toLocaleString()}만 원` : `${eok.toLocaleString()}억 원`;
+    return rem > 0 ? `${eok.toLocaleString()}억 ${rem.toLocaleString()}만원` : `${eok.toLocaleString()}억원`;
   }
-  return `${man.toLocaleString()}만 원`;
+  return `${man.toLocaleString()}만원`;
 }
 
 function renderLoans() {
@@ -1229,7 +1233,7 @@ function renderLoans() {
           </div>
           <div class="field">
             <div class="field-label"><span>기본 금리</span></div>
-            <div class="input-wrap has-unit">
+            <div class="input-wrap has-unit short-unit">
               <input type="number" inputmode="decimal" step="0.1" min="0" placeholder="0" value="${loan.rate === '' || loan.rate === undefined ? '' : loan.rate}"
                 oninput="updateLoan(${loan.id}, 'rate', this.value === '' ? '' : Number(this.value), true)">
               <span class="unit">%</span>
@@ -1242,7 +1246,7 @@ function renderLoans() {
         <div class="two-col" style="margin-bottom:8px;">
           <div class="field">
             <div class="field-label"><span>만기${loan.category === 'credit' ? ' (분할 5~10년)' : loan.category === 'card_loan' ? ' (분할 5년·외 3년)' : ''}</span></div>
-            <div class="input-wrap has-unit">
+            <div class="input-wrap has-unit short-unit">
               <input type="number" inputmode="numeric" step="1" min="1" max="50" placeholder="0" value="${loan.years === '' || loan.years === undefined ? '' : loan.years}"
                 oninput="updateLoan(${loan.id}, 'years', this.value === '' ? '' : Number(this.value), true)">
               <span class="unit">년</span>
