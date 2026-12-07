@@ -1204,7 +1204,10 @@ function renderLoans() {
 
         ${loan.category === 'direct' ? `
         <div class="field" style="margin-bottom:8px;">
-          <div class="field-label"><span>은행 조회 연간 원리금 상환액</span></div>
+          <div class="field-label">
+            <span>은행 조회 연간 원리금 상환액</span>
+            <span class="loan-amt-won" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${formatManText(Number(loan.amount) || 0)}</span>
+          </div>
           <div class="input-wrap has-unit wide-unit">
             <input type="number" inputmode="numeric" step="100" min="0" placeholder="0" value="${loan.amount === 0 || loan.amount === '' ? '' : loan.amount}"
               oninput="updateLoan(${loan.id}, 'amount', this.value === '' ? '' : Number(this.value), true)">
@@ -1214,7 +1217,10 @@ function renderLoans() {
         ` : `
         <div class="two-col" style="margin-bottom:8px;">
           <div class="field">
-            <div class="field-label"><span>${loan.category === 'credit' ? '대출/한도액' : '대출금액'}</span></div>
+            <div class="field-label">
+              <span>${loan.category === 'credit' ? '대출/한도액' : '대출금액'}</span>
+              <span class="loan-amt-won" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${formatManText(Number(loan.amount) || 0)}</span>
+            </div>
             <div class="input-wrap has-unit">
               <input type="number" inputmode="numeric" step="500" min="0" placeholder="0" value="${loan.amount === 0 || loan.amount === '' ? '' : loan.amount}"
                 oninput="updateLoan(${loan.id}, 'amount', this.value === '' ? '' : Number(this.value), true)">
@@ -1291,6 +1297,8 @@ function recalculate() {
     const annual = calcAnnualPayment((Number(loan.amount) || 0) * 10000, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
     if (!loan.excluded) annualSum += annual;
 
+    const amtWons = document.querySelectorAll('.loan-amt-won');
+    if (amtWons[idx]) amtWons[idx].textContent = formatManText(Number(loan.amount) || 0);
     const pills = document.querySelectorAll('.loan-result-pill');
     if (pills[idx]) pills[idx].textContent = `연 ${formatWonShort(annual)}`;
     const notes = document.querySelectorAll('.stress-note');
