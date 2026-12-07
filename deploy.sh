@@ -13,7 +13,7 @@ python3 - <<PY
 from pathlib import Path
 src = Path("$DIR/../../mini-apps/dsr-calculator/index.html").read_text(encoding="utf-8")
 pwa_head = """<meta name="color-scheme" content="light dark">
-<meta id="pwaThemeColor" name="theme-color" content="#006667">
+<meta id="pwaThemeColor" name="theme-color" content="#f4f7f7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="DSR 계산기">
@@ -27,7 +27,7 @@ pwa_head = """<meta name="color-scheme" content="light dark">
     var meta = document.getElementById('pwaThemeColor');
     if (!meta) return;
     var isDark = mq ? mq.matches : false;
-    var target = isDark ? '#0f1415' : '#006667';
+    var target = isDark ? '#0f1415' : '#f4f7f7';
     if (meta.getAttribute('content') !== target) meta.setAttribute('content', target);
   }
   syncThemeColor();
