@@ -1602,7 +1602,7 @@ function buildSummaryText() {
   const lines = [
     `[주담대 한도 산출 · ${regionLabel} · DSR ${state.limit}% 기준]`,
     `• ${incomeLine}`,
-    `• ${loanInfo} · 연 원리금 약 ${annText} (현재 DSR 약 ${dsrText})`,
+    `• ${loanInfo} · 연간상환액 약 ${annText} (현재 DSR 약 ${dsrText})`,
   ];
   if (state.rev.rate !== '' && Number(state.rev.years) > 0) {
     const revTypeEl = document.getElementById('revType');
