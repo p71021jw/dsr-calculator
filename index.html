@@ -951,13 +951,13 @@
           </div>
           <div class="input-wrap has-unit short-unit">
             <button type="button" id="undoIncomeBtn" onclick="undoIncome()" disabled aria-label="소득 입력 되돌리기" title="되돌리기"
-              style="margin-right:7px; width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border); background:var(--surface-sub); color:var(--text); border-radius:7px; cursor:pointer; flex-shrink:0; opacity:0.78;">
+              style="margin-right:7px; width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border-strong, #9ca3af); background:var(--surface-sub); color:var(--text); border-radius:7px; cursor:pointer; flex-shrink:0; opacity:0.9;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
             </button>
             <input id="incomeInput" type="text" inputmode="numeric" placeholder="본인 연소득 0" oninput="onIncomeChange()" style="flex:0 1 auto;">
-            <span class="unit">원</span>
+            <span class="unit" style="margin-right:8px;">원</span>
             <button type="button" id="clearIncomeBtn" onclick="clearIncome()" disabled aria-label="본인 연소득 지우기" title="지우기"
-              style="margin-left:auto; width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border); background:var(--surface-sub); color:var(--text); border-radius:7px; cursor:pointer; flex-shrink:0; opacity:0.78;">
+              style="margin-left:auto; width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border-strong, #9ca3af); background:var(--surface-sub); color:var(--text); border-radius:7px; cursor:pointer; flex-shrink:0; opacity:0.9;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
             </button>
           </div>
@@ -976,9 +976,9 @@
             </div>
             <div class="input-wrap has-unit short-unit">
               <input id="spouseIncomeInput" type="text" inputmode="numeric" placeholder="배우자 연소득 0" oninput="onSpouseIncomeChange()" style="flex:0 1 auto;">
-              <span class="unit">원</span>
+              <span class="unit" style="margin-right:8px;">원</span>
               <button type="button" id="clearSpouseIncomeBtn" onclick="clearSpouseIncome()" disabled aria-label="배우자 연소득 지우기" title="지우기"
-                style="margin-left:auto; width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border); background:var(--surface-sub); color:var(--text); border-radius:7px; cursor:pointer; flex-shrink:0; opacity:0.78;">
+                style="margin-left:auto; width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border-strong, #9ca3af); background:var(--surface-sub); color:var(--text); border-radius:7px; cursor:pointer; flex-shrink:0; opacity:0.9;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
               </button>
             </div>
@@ -1799,28 +1799,16 @@ function updateUndoIncomeBtn() {
   if (btn) {
     const has = incomeUndoStack.length > 0;
     btn.disabled = !has;
-    btn.style.opacity = has ? '1' : '0.78';
-    btn.style.borderColor = has ? 'var(--border-strong, #9ca3af)' : 'var(--border)';
-    btn.style.background = 'var(--surface-sub)';
-    btn.style.color = 'var(--text)';
   }
   const clr = document.getElementById('clearIncomeBtn');
   if (clr) {
     const hasVal = state.income !== '' && Number(state.income) > 0;
     clr.disabled = !hasVal;
-    clr.style.opacity = hasVal ? '1' : '0.78';
-    clr.style.borderColor = hasVal ? 'var(--border-strong, #9ca3af)' : 'var(--border)';
-    clr.style.background = 'var(--surface-sub)';
-    clr.style.color = 'var(--text)';
   }
   const sClr = document.getElementById('clearSpouseIncomeBtn');
   if (sClr) {
     const hasSVal = state.spouseIncome !== '' && Number(state.spouseIncome) > 0;
     sClr.disabled = !hasSVal;
-    sClr.style.opacity = hasSVal ? '1' : '0.78';
-    sClr.style.borderColor = hasSVal ? 'var(--border-strong, #9ca3af)' : 'var(--border)';
-    sClr.style.background = 'var(--surface-sub)';
-    sClr.style.color = 'var(--text)';
   }
 }
 
