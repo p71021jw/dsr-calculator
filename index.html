@@ -878,7 +878,7 @@
   <section class="summary-card" aria-label="DSR 계산 결과">
     <div class="summary-top">
       <div class="dsr-label">
-        예상 DSR
+        예상 총 DSR
         <span id="statusBadge" class="status-badge status-idle">입력 대기</span>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
@@ -1516,6 +1516,7 @@ function recalculate() {
   });
 
   const dsr = incomeWon > 0 ? (annualSum / incomeWon) * 100 : 0;
+  window._lastCurrentDsr = dsr;
   const limitAnnualWon = incomeWon * (state.limit / 100);
   const roomAnnualWon = limitAnnualWon - annualSum;
 
@@ -1614,6 +1615,7 @@ function recalculate() {
     const projAnnual = calcAnnualPayment(maxLoanWon, revEff, revCappedYears, state.rev.repay, 'mortgage', state.region);
     document.getElementById('monthlyTotal').textContent = formatWonShort(annualSum + projAnnual);
     const projDsr = ((annualSum + projAnnual) / incomeWon) * 100;
+    dsrEl.textContent = `${projDsr.toFixed(2)}%`;
     const projWidth = Math.min(100, (projDsr / 60) * 100);
     const projLeft = Math.min(92, Math.max(6, projWidth));
     projEl.style.width = `${projWidth}%`;
@@ -1762,7 +1764,7 @@ function buildSummaryText() {
   const exCount = state.loans.length - activeCount;
   const loanInfo = exCount > 0 ? `기존 부채 ${activeCount}건 (${exCount}건 제외)` : `기존 부채 ${activeCount}건`;
 
-  const dsrText = document.getElementById('dsrTotal').textContent;
+  const dsrText = `${(window._lastCurrentDsr || 0).toFixed(2)}%`;
   const annText = document.getElementById('annualTotal').textContent;
   const revMax = document.getElementById('revMaxLoan').textContent;
   const revMeta = document.getElementById('revMeta').textContent;
