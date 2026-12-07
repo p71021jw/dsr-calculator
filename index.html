@@ -567,6 +567,14 @@
     text-align: center;
   }
 
+  .copy-box .colon-sep {
+    display: inline-block;
+    width: 0.42em;
+    text-align: center;
+    position: relative;
+    top: -0.06em;
+  }
+
   .copy-box .summary-title-line {
     display: block;
     white-space: nowrap;
@@ -1622,7 +1630,7 @@ function buildSummaryText() {
     const revRepayEl = document.getElementById('revRepay');
     const revTypeText = revTypeEl && revTypeEl.selectedIndex >= 0 ? revTypeEl.options[revTypeEl.selectedIndex].text : '';
     const revRepayText = revRepayEl && revRepayEl.selectedIndex >= 0 ? revRepayEl.options[revRepayEl.selectedIndex].text : '';
-    lines.push(`• 신청 가능 예상 금액: 약 ${revMax} (${state.rev.years}년 · ${revRepayText} · ${revTypeText} · 금리 ${state.rev.rate}%)`);
+    lines.push(`• 신청 가능 예상 금액 : 약 ${revMax} (${state.rev.years}년 · ${revRepayText} · ${revTypeText} · 금리 ${state.rev.rate}%)`);
   }
   lines.push('※ 위 금액은 단순 예상치이며, 실제 은행 심사 시 신용 · 부채 · 상품 조건 등에 따라 달라질 수 있습니다.');
   return lines.join('\n');
@@ -1647,7 +1655,8 @@ function updateSummaryBox() {
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/([\[\]()])/g, '<span class="paren">$1</span>')
-      .replace(/ · /g, ' <span class="mid-dot">·</span> ');
+      .replace(/ · /g, ' <span class="mid-dot">·</span> ')
+      .replace(/ : /g, ' <span class="colon-sep">:</span> ');
     const nl = txt.indexOf('\n');
     if (nl >= 0) {
       const titleHtml = `<span class="summary-title-line">${formatLine(txt.slice(0, nl))}</span>`;
