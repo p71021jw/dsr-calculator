@@ -908,12 +908,12 @@
         <div id="annualTotal" class="stat-v">0원</div>
       </div>
       <div class="stat-box">
-        <div class="stat-k">총 부채 연간상환액</div>
+        <div class="stat-k">신규 부채 연간상환액</div>
         <div id="monthlyTotal" class="stat-v">0원</div>
       </div>
       <div class="stat-box">
-        <div id="roomLabel" class="stat-k">40%까지 여력</div>
-        <div id="annualRoom" class="stat-v">0원/년</div>
+        <div id="roomLabel" class="stat-k">총 부채 연간상환액</div>
+        <div id="annualRoom" class="stat-v">0원</div>
       </div>
     </div>
   </section>
@@ -1553,13 +1553,10 @@ function recalculate() {
   fillEl.style.backgroundColor = cls === 'danger' ? 'var(--danger)' : cls === 'warn' ? 'var(--warn)' : 'var(--ok)';
   limitMarkEl.style.left = `${(state.limit / 60) * 100}%`;
   limitMarkEl.style.opacity = isIdle ? '0.18' : '0.45';
-  document.getElementById('roomLabel').textContent = `${state.limit}%까지 여력`;
 
   document.getElementById('annualTotal').textContent = formatWonShort(annualSum);
-  document.getElementById('monthlyTotal').textContent = formatWonShort(annualSum / 12);
-  document.getElementById('annualRoom').textContent = roomAnnualWon >= 0
-    ? `${formatWonShort(roomAnnualWon)}/년`
-    : `-${formatWonShort(Math.abs(roomAnnualWon))}/년`;
+  document.getElementById('monthlyTotal').textContent = '0원';
+  document.getElementById('annualRoom').textContent = formatWonShort(annualSum);
 
   // Reverse Max Loan (with regional max maturity cap: metro 30y, local 40y)
   const revMaxYears = state.region === 'metro' ? 30 : 40;
@@ -1613,7 +1610,8 @@ function recalculate() {
 
   if (hasProj) {
     const projAnnual = calcAnnualPayment(maxLoanWon, revEff, revCappedYears, state.rev.repay, 'mortgage', state.region);
-    document.getElementById('monthlyTotal').textContent = formatWonShort(annualSum + projAnnual);
+    document.getElementById('monthlyTotal').textContent = formatWonShort(projAnnual);
+    document.getElementById('annualRoom').textContent = formatWonShort(annualSum + projAnnual);
     const projDsr = ((annualSum + projAnnual) / incomeWon) * 100;
     dsrEl.textContent = `${projDsr.toFixed(2)}%`;
     const projWidth = Math.min(100, (projDsr / 60) * 100);
@@ -1634,7 +1632,8 @@ function recalculate() {
       markerProj.style.transform = 'translateX(-50%)';
     }
   } else {
-    document.getElementById('monthlyTotal').textContent = formatWonShort(annualSum);
+    document.getElementById('monthlyTotal').textContent = '0원';
+    document.getElementById('annualRoom').textContent = formatWonShort(annualSum);
     projEl.style.width = '0%';
     legendProjWrap.style.display = 'none';
     legendProjLoan.textContent = dsr >= state.limit ? '추가 여력 없음' : '여력 0원';
