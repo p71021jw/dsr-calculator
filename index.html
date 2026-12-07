@@ -937,7 +937,7 @@
             <span id="regionHint" style="font-size:11px; color:var(--accent);">2단계 (지방 50% 적용)</span>
           </div>
           <div class="seg" role="tablist">
-            <button type="button" id="regLocal" class="active" onclick="setRegion('local')">지방 (비규제)</button>
+            <button type="button" id="regLocal" class="active" onclick="setRegion('local')">지방 비규제지역</button>
             <button type="button" id="regMetro" onclick="setRegion('metro')">수도권·규제지역</button>
           </div>
         </div>
@@ -1805,7 +1805,7 @@ let summaryBoxOpen = false;
 function buildSummaryText() {
   const totalInc = getTotalIncomeMan();
   if (totalInc <= 0) return '';
-  const regionLabel = state.region === 'metro' ? '수도권·규제' : '지방 (비규제)';
+  const regionLabel = state.region === 'metro' ? '수도권·규제지역' : '지방 비규제지역';
   const incomeLine = state.spouseOpen && (Number(state.spouseIncome) || 0) > 0
     ? `연소득 ${formatManText(totalInc)} (본인 ${formatManText(Number(state.income) || 0)} + 배우자 ${formatManText(Number(state.spouseIncome) || 0)})`
     : `연소득 ${formatManText(totalInc)}`;
