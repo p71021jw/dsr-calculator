@@ -1215,7 +1215,7 @@ function renderLoans() {
     const isMortgageLike = loan.category === 'mortgage' || loan.category === 'officetel';
     const rateTypeOpts = isMortgageLike
       ? `
-        ${isMortgageLike ? `<option value="" ${!loan.rateType ? 'selected' : ''}>비대상</option>` : ''}
+        ${isMortgageLike ? `<option value="" ${!loan.rateType ? 'selected' : ''}>비대상 (24.2.25 이전)</option>` : ''}
         <option value="cycle5" ${loan.rateType === 'cycle5' ? 'selected' : ''}>5년주기형</option>
         <option value="mixed5" ${loan.rateType === 'mixed5' ? 'selected' : ''}>5년혼합형</option>
         <option value="var" ${loan.rateType === 'var' ? 'selected' : ''}>변동형</option>
