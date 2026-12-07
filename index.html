@@ -4,15 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>DSR 계산기</title>
-<meta name="description" content="DSR(총부채원리금상환비율) 계산기">
-<meta name="theme-color" content="#006667">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="DSR 계산기">
 <style>
   :root {
     --bg: #f4f6f7;
@@ -592,9 +583,9 @@
       </div>
       <div id="dsrTotal" class="dsr-value ok">0.00%</div>
     </div>
-    <div class="gauge-markers">
-      <span id="markerNow" class="gauge-marker now" style="left: 0%;">0.00%</span>
-      <span id="markerProj" class="gauge-marker proj" style="left: 66.66%;">40.00%</span>
+    <div id="gaugeMarkers" class="gauge-markers" style="display: none;">
+      <span id="markerNow" class="gauge-marker now" style="left: 0%; display: none;">0.00%</span>
+      <span id="markerProj" class="gauge-marker proj" style="left: 66.66%; display: none;">40.00%</span>
     </div>
     <div class="gauge-track">
       <div id="gaugeProj" class="gauge-proj"></div>
@@ -1245,11 +1236,15 @@ function recalculate() {
 
   // Update Gauge Projection & Boundary Markers
   const projEl = document.getElementById('gaugeProj');
+  const gaugeMarkers = document.getElementById('gaugeMarkers');
   const markerNow = document.getElementById('markerNow');
   const markerProj = document.getElementById('markerProj');
   const legendNowDot = document.getElementById('legendNowDot');
   const legendProjWrap = document.getElementById('legendProjWrap');
   const legendProjLoan = document.getElementById('legendProjLoan');
+
+  const hasProj = maxLoanWon > 0 && incomeWon > 0 && hasRevInputs;
+  const showMarkers = incomeWon > 0 && (annualSum > 0 || hasProj);
 
   const barColor = cls === 'danger' ? 'var(--danger)' : cls === 'warn' ? 'var(--warn)' : 'var(--ok)';
   const barSoft = cls === 'danger' ? 'var(--danger-soft)' : cls === 'warn' ? 'var(--warn-soft)' : 'var(--ok-soft)';
@@ -1261,7 +1256,15 @@ function recalculate() {
   markerNow.textContent = `${dsr.toFixed(2)}%`;
   markerNow.style.left = `${nowLeft}%`;
 
-  if (maxLoanWon > 0 && incomeWon > 0 && hasRevInputs) {
+  if (!showMarkers) {
+    gaugeMarkers.style.display = 'none';
+    markerNow.style.display = 'none';
+  } else {
+    gaugeMarkers.style.display = '';
+    markerNow.style.display = '';
+  }
+
+  if (hasProj) {
     const projAnnual = calcAnnualPayment(maxLoanWon, revEff, revCappedYears, state.rev.repay, 'mortgage', state.region);
     const projDsr = ((annualSum + projAnnual) / incomeWon) * 100;
     const projWidth = Math.min(100, (projDsr / 60) * 100);
@@ -1481,13 +1484,6 @@ loadState();
 syncControlsUI();
 renderLoans();
 recalculate();
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js').catch(function () {});
-  });
-}
 </script>
 </body>
 </html>
