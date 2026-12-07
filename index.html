@@ -452,6 +452,72 @@
     border-radius: 12px;
     padding: 12px 13px;
     background: var(--surface);
+    transition: opacity 0.15s ease;
+  }
+
+  .loan-item.excluded {
+    opacity: 0.48;
+    background: var(--surface-sub);
+  }
+
+  .toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    color: var(--text-sub);
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .toggle-pill.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .btn-copy-summary {
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    color: var(--text-sub);
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-copy-summary:active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .btn-copy-summary.copied {
+    background: var(--ok-soft);
+    color: var(--ok);
+    border-color: var(--ok);
+  }
+
+  .spouse-row {
+    margin-top: 8px;
+  }
+
+  .status-badge.status-idle {
+    background: var(--surface-sub);
+    color: var(--text-muted);
+  }
+
+  .dsr-value.idle {
+    color: var(--text-muted);
   }
 
   .loan-head {
@@ -579,18 +645,21 @@
     <div class="summary-top">
       <div class="dsr-label">
         예상 DSR
-        <span id="statusBadge" class="status-badge status-ok">여유</span>
+        <span id="statusBadge" class="status-badge status-idle">입력 대기</span>
       </div>
-      <div id="dsrTotal" class="dsr-value ok">0.00%</div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" id="copySummaryBtn" class="btn-copy-summary" onclick="copySummary()">결과 복사</button>
+        <div id="dsrTotal" class="dsr-value idle">0.00%</div>
+      </div>
     </div>
-    <div class="gauge-markers">
-      <span id="markerNow" class="gauge-marker now" style="left: 0%;">0.00%</span>
-      <span id="markerProj" class="gauge-marker proj" style="left: 66.66%;">40.00%</span>
+    <div id="gaugeMarkers" class="gauge-markers" style="display: none;">
+      <span id="markerNow" class="gauge-marker now" style="left: 0%; display: none;">0.00%</span>
+      <span id="markerProj" class="gauge-marker proj" style="left: 66.66%; display: none;">40.00%</span>
     </div>
     <div class="gauge-track">
       <div id="gaugeProj" class="gauge-proj"></div>
       <div id="gaugeFill" class="gauge-fill"></div>
-      <div id="gaugeLimitMark" class="gauge-limit-mark" title="규제 한도"></div>
+      <div id="gaugeLimitMark" class="gauge-limit-mark" title="규제 한도" style="opacity: 0.18;"></div>
     </div>
     <div class="gauge-legend">
       <div class="gauge-legend-items">
@@ -637,11 +706,11 @@
 
         <div class="field">
           <div class="field-label">
-            <span>연소득 (세전)</span>
+            <span>연소득 (세전 · 합산)</span>
             <span id="incomeWon" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">0원</span>
           </div>
           <div class="input-wrap has-unit">
-            <input id="incomeInput" type="number" inputmode="numeric" min="0" step="100" placeholder="0" oninput="onIncomeChange()">
+            <input id="incomeInput" type="number" inputmode="numeric" min="0" step="100" placeholder="본인 연소득 0" oninput="onIncomeChange()">
             <span class="unit">만원</span>
           </div>
           <div class="quick-row">
@@ -650,6 +719,17 @@
             <button type="button" class="chip-btn" onclick="addIncome(100)">+100만</button>
             <button type="button" class="chip-btn" onclick="setIncome(5000)">5천</button>
             <button type="button" class="chip-btn" onclick="setIncome(10000)">1억</button>
+            <button type="button" id="spouseToggleBtn" class="chip-btn" onclick="toggleSpouseIncome()">+ 배우자 합산</button>
+          </div>
+          <div id="spouseRow" class="spouse-row" style="display: none;">
+            <div class="field-label" style="margin-bottom:4px;">
+              <span>배우자 연소득 (세전)</span>
+              <span id="spouseWon" style="font-family:var(--mono); font-size:11px; color:var(--text-muted);">0원</span>
+            </div>
+            <div class="input-wrap has-unit">
+              <input id="spouseIncomeInput" type="number" inputmode="numeric" min="0" step="100" placeholder="배우자 연소득 0" oninput="onSpouseIncomeChange()">
+              <span class="unit">만원</span>
+            </div>
           </div>
         </div>
 
@@ -742,6 +822,8 @@
 
 <script>
 const STORAGE_KEY_INCOME = 'dsr_income_man';
+const STORAGE_KEY_SPOUSE_INCOME = 'dsr_spouse_income_man';
+const STORAGE_KEY_SPOUSE_OPEN = 'dsr_spouse_open';
 const STORAGE_KEY_REGION = 'dsr_region';
 const STORAGE_KEY_LIMIT = 'dsr_limit';
 const STORAGE_KEY_LOANS = 'dsr_loans_v1';
@@ -749,16 +831,28 @@ const STORAGE_KEY_REV = 'dsr_rev_v1';
 
 let state = {
   income: '',
+  spouseIncome: '',
+  spouseOpen: false,
   region: 'local', // 'local' | 'metro'
   limit: 40,       // 40 | 50
   rev: { rate: '', years: '', type: 'cycle5', repay: 'epi' },
   loans: []
 };
 
+function getTotalIncomeMan() {
+  return (Number(state.income) || 0) + (state.spouseOpen ? (Number(state.spouseIncome) || 0) : 0);
+}
+
 function loadState() {
   try {
     const inc = localStorage.getItem(STORAGE_KEY_INCOME);
     if (inc !== null) state.income = inc === '' ? '' : (isNaN(Number(inc)) ? '' : Number(inc));
+
+    const spInc = localStorage.getItem(STORAGE_KEY_SPOUSE_INCOME);
+    if (spInc !== null) state.spouseIncome = spInc === '' ? '' : (isNaN(Number(spInc)) ? '' : Number(spInc));
+
+    const spOpen = localStorage.getItem(STORAGE_KEY_SPOUSE_OPEN);
+    if (spOpen === 'true') state.spouseOpen = true;
 
     const reg = localStorage.getItem(STORAGE_KEY_REGION);
     if (reg === 'local' || reg === 'metro') state.region = reg;
@@ -892,19 +986,19 @@ function calcAnnualPayment(principalWon, annualRatePct, years, repay, category, 
     return principalWon + principalWon * (annualRatePct / 100);
   }
 
-  if (!years || years <= 0) return 0;
-
   if (repay === 'bullet') {
     let dsrYears = 5;
-    if (category === 'mortgage') dsrYears = Math.min(Math.max(years, 1), 10);
+    if (category === 'mortgage') dsrYears = Math.min(Math.max(years || 10, 1), 10);
     else if (category === 'officetel') dsrYears = 8;
     else if (category === 'credit') dsrYears = 5;
-    else if (category === 'card_loan') dsrYears = Math.min(Math.max(years, 1), 3);
+    else if (category === 'card_loan') dsrYears = Math.min(Math.max(years || 3, 1), 3);
     else dsrYears = 10;
     const annualPrincipal = principalWon / dsrYears;
     const annualInterest = principalWon * (annualRatePct / 100);
     return annualPrincipal + annualInterest;
   }
+
+  if (!years || years <= 0) return 0;
 
   // 분할상환 만기 상한: 주담대(수도권 30년, 일반 40년), 오피스텔(40년), 신용대출 분할상환(5년 이상~10년 이내), 카드론(5년 이내)
   let cappedYears = years;
@@ -1020,10 +1114,11 @@ function renderLoans() {
   }
 
   const totalCredit = state.loans
-    .filter(l => l.category === 'credit')
+    .filter(l => !l.excluded && l.category === 'credit')
     .reduce((acc, l) => acc + (Number(l.amount) || 0), 0);
 
   listEl.innerHTML = state.loans.map((loan, idx) => {
+    const isExcluded = !!loan.excluded;
     const stress = getStressRate(loan, totalCredit, state.region);
     const effRate = round2((Number(loan.rate) || 0) + stress);
     const annual = calcAnnualPayment((Number(loan.amount) || 0) * 10000, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
@@ -1052,7 +1147,7 @@ function renderLoans() {
       : '만기일시';
 
     return `
-      <div class="loan-item">
+      <div class="loan-item ${isExcluded ? 'excluded' : ''}">
         <div class="loan-head">
           <div class="loan-title-wrap">
             <span class="loan-idx">#${idx + 1}</span>
@@ -1072,8 +1167,9 @@ function renderLoans() {
               <option value="direct" ${loan.category === 'direct' ? 'selected' : ''}>연간상환액 직접입력</option>
             </select>
           </div>
-          <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
-            <span class="loan-result-pill">연 ${formatWonShort(annual)}</span>
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            <span class="loan-result-pill">${isExcluded ? '제외' : `연 ${formatWonShort(annual)}`}</span>
+            <button type="button" class="toggle-pill ${isExcluded ? '' : 'active'}" onclick="toggleLoanInclude(${loan.id})">${isExcluded ? '제외중' : '포함'}</button>
             <button type="button" class="btn-del" onclick="removeLoan(${loan.id})">삭제</button>
           </div>
         </div>
@@ -1154,9 +1250,10 @@ function renderLoans() {
 }
 
 function recalculate() {
-  const incomeWon = Math.max(0, state.income) * 10000;
+  const totalIncomeMan = getTotalIncomeMan();
+  const incomeWon = Math.max(0, totalIncomeMan) * 10000;
   const totalCredit = state.loans
-    .filter(l => l.category === 'credit')
+    .filter(l => !l.excluded && l.category === 'credit')
     .reduce((acc, l) => acc + (Number(l.amount) || 0), 0);
 
   let annualSum = 0;
@@ -1164,10 +1261,10 @@ function recalculate() {
     const stress = getStressRate(loan, totalCredit, state.region);
     const effRate = (Number(loan.rate) || 0) + stress;
     const annual = calcAnnualPayment((Number(loan.amount) || 0) * 10000, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
-    annualSum += annual;
+    if (!loan.excluded) annualSum += annual;
 
     const pills = document.querySelectorAll('.loan-result-pill');
-    if (pills[idx]) pills[idx].textContent = `연 ${formatWonShort(annual)}`;
+    if (pills[idx]) pills[idx].textContent = loan.excluded ? '제외' : `연 ${formatWonShort(annual)}`;
     const notes = document.querySelectorAll('.stress-note');
     if (notes[idx]) {
       notes[idx].innerHTML = loan.category === 'direct'
@@ -1183,12 +1280,17 @@ function recalculate() {
   const dsrEl = document.getElementById('dsrTotal');
   const badgeEl = document.getElementById('statusBadge');
   const fillEl = document.getElementById('gaugeFill');
+  const limitMarkEl = document.getElementById('gaugeLimitMark');
 
   dsrEl.textContent = `${dsr.toFixed(2)}%`;
 
+  const isIdle = incomeWon <= 0;
   let cls = 'ok';
   let badgeTxt = '여유';
-  if (dsr > 70) {
+  if (isIdle) {
+    cls = 'idle';
+    badgeTxt = '입력 대기';
+  } else if (dsr > 70) {
     cls = 'danger';
     badgeTxt = '고DSR (70% 초과)';
   } else if (dsr > state.limit) {
@@ -1206,7 +1308,8 @@ function recalculate() {
   const pctWidth = Math.min(100, (dsr / 60) * 100);
   fillEl.style.width = `${pctWidth}%`;
   fillEl.style.backgroundColor = cls === 'danger' ? 'var(--danger)' : cls === 'warn' ? 'var(--warn)' : 'var(--ok)';
-  document.getElementById('gaugeLimitMark').style.left = `${(state.limit / 60) * 100}%`;
+  limitMarkEl.style.left = `${(state.limit / 60) * 100}%`;
+  limitMarkEl.style.opacity = isIdle ? '0.18' : '0.45';
   document.getElementById('roomLabel').textContent = `${state.limit}%까지 여력`;
 
   document.getElementById('annualTotal').textContent = formatWonShort(annualSum);
@@ -1236,14 +1339,18 @@ function recalculate() {
 
   // Update Gauge Projection & Boundary Markers
   const projEl = document.getElementById('gaugeProj');
+  const gaugeMarkers = document.getElementById('gaugeMarkers');
   const markerNow = document.getElementById('markerNow');
   const markerProj = document.getElementById('markerProj');
   const legendNowDot = document.getElementById('legendNowDot');
   const legendProjWrap = document.getElementById('legendProjWrap');
   const legendProjLoan = document.getElementById('legendProjLoan');
 
-  const barColor = cls === 'danger' ? 'var(--danger)' : cls === 'warn' ? 'var(--warn)' : 'var(--ok)';
-  const barSoft = cls === 'danger' ? 'var(--danger-soft)' : cls === 'warn' ? 'var(--warn-soft)' : 'var(--ok-soft)';
+  const hasProj = maxLoanWon > 0 && incomeWon > 0 && hasRevInputs;
+  const showMarkers = !isIdle && (annualSum > 0 || hasProj);
+
+  const barColor = isIdle ? 'var(--text-muted)' : (cls === 'danger' ? 'var(--danger)' : cls === 'warn' ? 'var(--warn)' : 'var(--ok)');
+  const barSoft = isIdle ? 'var(--surface-sub)' : (cls === 'danger' ? 'var(--danger-soft)' : cls === 'warn' ? 'var(--warn-soft)' : 'var(--ok-soft)');
   legendNowDot.style.background = barColor;
   markerNow.style.color = barColor;
   markerNow.style.background = barSoft;
@@ -1252,7 +1359,15 @@ function recalculate() {
   markerNow.textContent = `${dsr.toFixed(2)}%`;
   markerNow.style.left = `${nowLeft}%`;
 
-  if (maxLoanWon > 0 && incomeWon > 0 && hasRevInputs) {
+  if (!showMarkers) {
+    gaugeMarkers.style.display = 'none';
+    markerNow.style.display = 'none';
+  } else {
+    gaugeMarkers.style.display = '';
+    markerNow.style.display = '';
+  }
+
+  if (hasProj) {
     const projAnnual = calcAnnualPayment(maxLoanWon, revEff, revCappedYears, state.rev.repay, 'mortgage', state.region);
     const projDsr = ((annualSum + projAnnual) / incomeWon) * 100;
     const projWidth = Math.min(100, (projDsr / 60) * 100);
@@ -1284,7 +1399,12 @@ function recalculate() {
 
 function syncControlsUI() {
   document.getElementById('incomeInput').value = state.income === '' ? '' : state.income;
-  document.getElementById('incomeWon').textContent = formatManText(Number(state.income) || 0);
+  document.getElementById('spouseIncomeInput').value = state.spouseIncome === '' ? '' : state.spouseIncome;
+  document.getElementById('spouseRow').style.display = state.spouseOpen ? '' : 'none';
+  const spBtn = document.getElementById('spouseToggleBtn');
+  if (spBtn) spBtn.textContent = state.spouseOpen ? '- 배우자 접기' : '+ 배우자 합산';
+  document.getElementById('spouseWon').textContent = formatManText(Number(state.spouseIncome) || 0);
+  document.getElementById('incomeWon').textContent = formatManText(getTotalIncomeMan());
 
   document.getElementById('regLocal').classList.toggle('active', state.region === 'local');
   document.getElementById('regMetro').classList.toggle('active', state.region === 'metro');
@@ -1315,19 +1435,48 @@ function setLimit(l) {
   recalculate();
 }
 
+function toggleSpouseIncome() {
+  state.spouseOpen = !state.spouseOpen;
+  if (!state.spouseOpen) {
+    state.spouseIncome = '';
+    saveKey(STORAGE_KEY_SPOUSE_INCOME, '');
+  }
+  saveKey(STORAGE_KEY_SPOUSE_OPEN, String(state.spouseOpen));
+  syncControlsUI();
+  recalculate();
+}
+
 function onIncomeChange() {
   const raw = document.getElementById('incomeInput').value;
   if (raw === '') {
     state.income = '';
-    document.getElementById('incomeWon').textContent = '0원';
+    document.getElementById('incomeWon').textContent = formatManText(getTotalIncomeMan());
     saveKey(STORAGE_KEY_INCOME, '');
     recalculate();
     return;
   }
   const val = Number(raw);
   state.income = isNaN(val) ? '' : Math.max(0, val);
-  document.getElementById('incomeWon').textContent = formatManText(Number(state.income) || 0);
+  document.getElementById('incomeWon').textContent = formatManText(getTotalIncomeMan());
   saveKey(STORAGE_KEY_INCOME, String(state.income));
+  recalculate();
+}
+
+function onSpouseIncomeChange() {
+  const raw = document.getElementById('spouseIncomeInput').value;
+  if (raw === '') {
+    state.spouseIncome = '';
+    document.getElementById('spouseWon').textContent = '0원';
+    document.getElementById('incomeWon').textContent = formatManText(getTotalIncomeMan());
+    saveKey(STORAGE_KEY_SPOUSE_INCOME, '');
+    recalculate();
+    return;
+  }
+  const val = Number(raw);
+  state.spouseIncome = isNaN(val) ? '' : Math.max(0, val);
+  document.getElementById('spouseWon').textContent = formatManText(Number(state.spouseIncome) || 0);
+  document.getElementById('incomeWon').textContent = formatManText(getTotalIncomeMan());
+  saveKey(STORAGE_KEY_SPOUSE_INCOME, String(state.spouseIncome));
   recalculate();
 }
 
@@ -1343,6 +1492,74 @@ function setIncome(val) {
   saveKey(STORAGE_KEY_INCOME, String(state.income));
   syncControlsUI();
   recalculate();
+}
+
+function toggleLoanInclude(id) {
+  const loan = state.loans.find(l => l.id === id);
+  if (!loan) return;
+  loan.excluded = !loan.excluded;
+  saveKey(STORAGE_KEY_LOANS, state.loans);
+  renderLoans();
+  recalculate();
+}
+
+function copySummary() {
+  const btn = document.getElementById('copySummaryBtn');
+  const totalInc = getTotalIncomeMan();
+  if (totalInc <= 0) {
+    btn.textContent = '소득 입력 필요';
+    setTimeout(() => { btn.textContent = '결과 복사'; }, 1400);
+    return;
+  }
+  const regionLabel = state.region === 'metro' ? '수도권·규제' : '지방(비규제)';
+  const incomeLine = state.spouseOpen && (Number(state.spouseIncome) || 0) > 0
+    ? `연소득 ${formatManText(totalInc)} (본인 ${formatManText(Number(state.income) || 0)} + 배우자 ${formatManText(Number(state.spouseIncome) || 0)})`
+    : `연소득 ${formatManText(totalInc)}`;
+  const activeCount = state.loans.filter(l => !l.excluded).length;
+  const exCount = state.loans.length - activeCount;
+  const loanInfo = exCount > 0 ? `기존 부채 ${activeCount}건 (${exCount}건 제외)` : `기존 부채 ${activeCount}건`;
+
+  const dsrText = document.getElementById('dsrTotal').textContent;
+  const annText = document.getElementById('annualTotal').textContent;
+  const revMax = document.getElementById('revMaxLoan').textContent;
+  const revMeta = document.getElementById('revMeta').textContent;
+
+  const lines = [
+    `[DSR 한도 산출 · ${regionLabel} · ${state.limit}% 기준]`,
+    `• ${incomeLine}`,
+    `• ${loanInfo} · 연 원리금 ${annText} (현재 DSR ${dsrText})`,
+  ];
+  if (state.rev.rate !== '' && Number(state.rev.years) > 0) {
+    lines.push(`• 추가 가능 주담대: ${revMax} (${state.rev.years}년, ${revMeta})`);
+  }
+  const txt = lines.join('\n');
+
+  const done = () => {
+    btn.textContent = '복사됨 ✓';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '결과 복사';
+      btn.classList.remove('copied');
+    }, 1600);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+  } else {
+    fallbackCopy(txt, done);
+  }
+}
+
+function fallbackCopy(txt, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+  cb();
 }
 
 function onRevChange() {
@@ -1453,12 +1670,16 @@ function resetLoans() {
 function resetAll() {
   state = {
     income: '',
+    spouseIncome: '',
+    spouseOpen: false,
     region: 'local',
     limit: 40,
     rev: { rate: '', years: '', type: 'cycle5', repay: 'epi' },
     loans: []
   };
   saveKey(STORAGE_KEY_INCOME, '');
+  saveKey(STORAGE_KEY_SPOUSE_INCOME, '');
+  saveKey(STORAGE_KEY_SPOUSE_OPEN, 'false');
   saveKey(STORAGE_KEY_REGION, state.region);
   saveKey(STORAGE_KEY_LIMIT, String(state.limit));
   saveKey(STORAGE_KEY_LOANS, state.loans);
