@@ -1219,7 +1219,7 @@ function renderLoans() {
         <option value="cycle5" ${loan.rateType === 'cycle5' ? 'selected' : ''}>5년주기형</option>
         <option value="mixed5" ${loan.rateType === 'mixed5' ? 'selected' : ''}>5년혼합형</option>
         <option value="var" ${loan.rateType === 'var' ? 'selected' : ''}>변동형</option>
-        <option value="fixed" ${loan.rateType === 'fixed' ? 'selected' : ''}>순수고정</option>
+        <option value="fixed" ${loan.rateType === 'fixed' ? 'selected' : ''}>만기고정형</option>
       `
       : `
         <option value="credit_under3" ${loan.rateType === 'credit_under3' || loan.rateType === 'var' || loan.rateType === 'cycle5' ? 'selected' : ''}>변동·단기 (100%)</option>
