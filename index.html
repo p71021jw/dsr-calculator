@@ -934,7 +934,7 @@
         <div class="field">
           <div class="field-label">
             <span>스트레스 DSR 지역 기준</span>
-            <span id="regionHint" style="font-size:11px; color:var(--accent);">2단계(지방 50% 적용)</span>
+            <span id="regionHint" style="font-size:11px; color:var(--accent);">2단계 (지방 50% 적용)</span>
           </div>
           <div class="seg" role="tablist">
             <button type="button" id="regLocal" class="active" onclick="setRegion('local')">지방 (비규제)</button>
@@ -1377,11 +1377,11 @@ function renderLoans() {
       `;
 
     const bulletLabel = loan.category === 'credit'
-      ? '만기일시 (5년산정)'
+      ? '만기일시 (5년 산정)'
       : loan.category === 'officetel'
-      ? '만기일시 (8년산정)'
+      ? '만기일시 (8년 산정)'
       : loan.category === 'card_loan'
-      ? '분할상환 외 (최대3년)'
+      ? '분할상환 외 (최대 3년)'
       : '만기일시';
 
     return `
@@ -1394,12 +1394,12 @@ function renderLoans() {
               <option value="mortgage" ${loan.category === 'mortgage' ? 'selected' : ''}>주택담보대출</option>
               <option value="credit" ${loan.category === 'credit' ? 'selected' : ''}>신용·마통</option>
               <option value="officetel" ${loan.category === 'officetel' ? 'selected' : ''}>오피스텔 담보</option>
-              <option value="nonhouse" ${loan.category === 'nonhouse' ? 'selected' : ''}>비주택담보 (8년)</option>
+              <option value="nonhouse" ${loan.category === 'nonhouse' ? 'selected' : ''}>비주택 담보 (8년)</option>
               <option value="interim" ${loan.category === 'interim' ? 'selected' : ''}>중도금·이주비 (25년)</option>
               <option value="jeonse" ${loan.category === 'jeonse' ? 'selected' : ''}>전세대출 (이자만)</option>
               <option value="jeonse_deposit" ${loan.category === 'jeonse_deposit' ? 'selected' : ''}>전세보증금 담보 (4년)</option>
-              <option value="securities" ${loan.category === 'securities' ? 'selected' : ''}>유가증권담보 (8년)</option>
-              <option value="etc_col" ${loan.category === 'etc_col' ? 'selected' : ''}>기타담보 (10년)</option>
+              <option value="securities" ${loan.category === 'securities' ? 'selected' : ''}>유가증권 담보 (8년)</option>
+              <option value="etc_col" ${loan.category === 'etc_col' ? 'selected' : ''}>기타 담보 (10년)</option>
               <option value="card_loan" ${loan.category === 'card_loan' ? 'selected' : ''}>카드론 (장기카드대출)</option>
               <option value="etc_1y" ${loan.category === 'etc_1y' ? 'selected' : ''}>기타·할부·리스 (1년)</option>
               <option value="direct" ${loan.category === 'direct' ? 'selected' : ''}>연간상환액 직접입력</option>
@@ -1459,7 +1459,7 @@ function renderLoans() {
             </div>
           </div>
           <div class="field">
-            <div class="field-label"><span>상환방식</span></div>
+            <div class="field-label"><span>상환 방식</span></div>
             <select onchange="updateLoan(${loan.id}, 'repay', this.value)">
               <option value="epi" ${loan.repay === 'epi' ? 'selected' : ''}>원리금균등</option>
               <option value="ep_avg" ${loan.repay === 'ep_avg' ? 'selected' : ''}>원금균등 (연평균)</option>
@@ -1805,7 +1805,7 @@ let summaryBoxOpen = false;
 function buildSummaryText() {
   const totalInc = getTotalIncomeMan();
   if (totalInc <= 0) return '';
-  const regionLabel = state.region === 'metro' ? '수도권·규제' : '지방(비규제)';
+  const regionLabel = state.region === 'metro' ? '수도권·규제' : '지방 (비규제)';
   const incomeLine = state.spouseOpen && (Number(state.spouseIncome) || 0) > 0
     ? `연소득 ${formatManText(totalInc)} (본인 ${formatManText(Number(state.income) || 0)} + 배우자 ${formatManText(Number(state.spouseIncome) || 0)})`
     : `연소득 ${formatManText(totalInc)}`;
@@ -1817,9 +1817,9 @@ function buildSummaryText() {
   const revMax = document.getElementById('revMaxLoan').textContent;
 
   const CAT_FULL = {
-    mortgage: '주택담보대출', credit: '신용·마통', officetel: '오피스텔 담보', nonhouse: '비주택담보',
-    interim: '중도금·이주비', jeonse: '전세대출', jeonse_deposit: '전세보증금 담보', securities: '유가증권담보',
-    etc_col: '기타담보', card_loan: '카드론', etc_1y: '기타·할부·리스', direct: '연간상환액 직접입력'
+    mortgage: '주택담보대출', credit: '신용·마통', officetel: '오피스텔 담보', nonhouse: '비주택 담보',
+    interim: '중도금·이주비', jeonse: '전세대출', jeonse_deposit: '전세보증금 담보', securities: '유가증권 담보',
+    etc_col: '기타 담보', card_loan: '카드론', etc_1y: '기타·할부·리스', direct: '연간상환액 직접입력'
   };
   const REPAY_FULL = { epi: '원리금균등', ep: '원금균등', bullet: '만기일시' };
   const totalCredit = activeList
@@ -2203,7 +2203,7 @@ document.addEventListener('keydown', (e) => {
 
     <div class="stress-notes">
       • 만기고정형은 시기·만기 무관 <strong>0%</strong> (오피스텔은 주담대 준용)<br>
-      • 신용대출은 24.09.01부터 총 1억원 초과 시 1.50%(3~5년 미만 0.90%, 5년 이상 0%)<br>
+      • 신용대출은 24.09.01부터 총 1억원 초과 시 1.50% (3~5년 미만 0.90%, 5년 이상 0%)<br>
       • 증액 없는 만기연장·자행대환 미적용, 타행 대환은 신규 시점 기준
     </div>
   </div>
