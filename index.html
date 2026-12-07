@@ -561,6 +561,12 @@
     top: -0.09em;
   }
 
+  .copy-box .mid-dot {
+    display: inline-block;
+    width: 0.55em;
+    text-align: center;
+  }
+
   .copy-box-hint {
     font-size: 11px;
     color: var(--text-muted);
@@ -828,8 +834,8 @@
           <div class="field">
             <div class="field-label"><span>금리 유형</span></div>
             <select id="revType" onchange="onRevChange()">
-              <option value="cycle5">주기형 (5년)</option>
-              <option value="mixed5">혼합형 (5년)</option>
+              <option value="cycle5">5년주기형</option>
+              <option value="mixed5">5년혼합형</option>
               <option value="var">변동형</option>
               <option value="fixed">순수고정</option>
             </select>
@@ -1195,8 +1201,8 @@ function renderLoans() {
     const rateTypeOpts = isMortgageLike
       ? `
         ${loan.category === 'mortgage' ? `<option value="" ${!loan.rateType ? 'selected' : ''}>선택</option>` : ''}
-        <option value="cycle5" ${loan.rateType === 'cycle5' ? 'selected' : ''}>주기형 (5년)</option>
-        <option value="mixed5" ${loan.rateType === 'mixed5' ? 'selected' : ''}>혼합형 (5년)</option>
+        <option value="cycle5" ${loan.rateType === 'cycle5' ? 'selected' : ''}>5년주기형</option>
+        <option value="mixed5" ${loan.rateType === 'mixed5' ? 'selected' : ''}>5년혼합형</option>
         <option value="var" ${loan.rateType === 'var' ? 'selected' : ''}>변동형</option>
         <option value="fixed" ${loan.rateType === 'fixed' ? 'selected' : ''}>순수고정</option>
       `
@@ -1611,7 +1617,7 @@ function buildSummaryText() {
     const revRepayText = revRepayEl && revRepayEl.selectedIndex >= 0 ? revRepayEl.options[revRepayEl.selectedIndex].text : '';
     lines.push(`• 신청 가능 예상 금액: 약 ${revMax} (${state.rev.years}년, ${revRepayText}, ${revTypeText}, 금리 ${state.rev.rate}%)`);
   }
-  lines.push('※ 위 금액은 단순 예상치이며, 실제 은행 심사 시 신용·부채·상품 조건 등에 따라 달라질 수 있습니다.');
+  lines.push('※ 위 금액은 단순 예상치이며, 실제 은행 심사 시 신용, 부채, 상품 조건 등에 따라 달라질 수 있습니다.');
   return lines.join('\n');
 }
 
@@ -1633,7 +1639,8 @@ function updateSummaryBox() {
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/([\[\]()])/g, '<span class="paren">$1</span>');
+      .replace(/([\[\]()])/g, '<span class="paren">$1</span>')
+      .replace(/ · /g, ' <span class="mid-dot">·</span> ');
     textEl.innerHTML = escaped;
   }
   wrap.style.display = '';
