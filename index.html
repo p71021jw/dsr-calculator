@@ -496,8 +496,11 @@
   }
 
   .loan-item.excluded {
-    opacity: 0.48;
     background: var(--surface-sub);
+  }
+  .loan-item.excluded .loan-title-wrap,
+  .loan-item.excluded > :not(.loan-head) {
+    opacity: 0.48;
   }
 
   .toggle-pill {
