@@ -951,8 +951,8 @@
           </div>
           <div class="input-wrap has-unit short-unit">
             <button type="button" id="undoIncomeBtn" onclick="undoIncome()" disabled aria-label="소득 입력 되돌리기" title="되돌리기"
-              style="margin-right:6px; width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border); background:var(--surface-sub); color:var(--text-sub); border-radius:7px; cursor:pointer; flex-shrink:0; opacity:0.35;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+              style="margin-right:8px; width:30px; height:30px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1.5px solid var(--border-strong, #9ca3af); background:var(--surface); color:var(--text); border-radius:8px; cursor:pointer; flex-shrink:0; opacity:0.6;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
             </button>
             <input id="incomeInput" type="text" inputmode="numeric" placeholder="본인 연소득 0" oninput="onIncomeChange()" style="flex:0 1 auto;">
             <span class="unit">원</span>
@@ -1791,9 +1791,10 @@ function updateUndoIncomeBtn() {
   if (!btn) return;
   const has = incomeUndoStack.length > 0;
   btn.disabled = !has;
-  btn.style.opacity = has ? '1' : '0.35';
-  btn.style.borderColor = has ? 'var(--accent)' : 'var(--border)';
-  btn.style.color = has ? 'var(--accent)' : 'var(--text-sub)';
+  btn.style.opacity = has ? '1' : '0.6';
+  btn.style.borderColor = has ? 'var(--accent)' : 'var(--border-strong, #9ca3af)';
+  btn.style.background = has ? 'var(--accent-soft, rgba(0,132,102,0.12))' : 'var(--surface)';
+  btn.style.color = has ? 'var(--accent)' : 'var(--text)';
 }
 
 function undoIncome() {
