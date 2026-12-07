@@ -956,6 +956,10 @@
             </button>
             <input id="incomeInput" type="text" inputmode="numeric" placeholder="본인 연소득 0" oninput="onIncomeChange()" style="flex:0 1 auto;">
             <span class="unit">원</span>
+            <button type="button" id="clearIncomeBtn" onclick="clearIncome()" disabled aria-label="본인 연소득 지우기" title="지우기"
+              style="margin-left:auto; width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border); background:var(--surface-sub); color:var(--text); border-radius:7px; cursor:pointer; flex-shrink:0; opacity:0.45;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+            </button>
           </div>
           <div class="quick-row">
             <button type="button" class="chip-btn" onclick="addIncome(10000000)">+1,000만</button>
@@ -971,8 +975,12 @@
               <span id="spouseWon" style="font-family:var(--mono); font-size:11px; color:var(--text-muted);">0원</span>
             </div>
             <div class="input-wrap has-unit short-unit">
-              <input id="spouseIncomeInput" type="text" inputmode="numeric" placeholder="배우자 연소득 0" oninput="onSpouseIncomeChange()">
+              <input id="spouseIncomeInput" type="text" inputmode="numeric" placeholder="배우자 연소득 0" oninput="onSpouseIncomeChange()" style="flex:0 1 auto;">
               <span class="unit">원</span>
+              <button type="button" id="clearSpouseIncomeBtn" onclick="clearSpouseIncome()" disabled aria-label="배우자 연소득 지우기" title="지우기"
+                style="margin-left:auto; width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border); background:var(--surface-sub); color:var(--text); border-radius:7px; cursor:pointer; flex-shrink:0; opacity:0.45;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+              </button>
             </div>
           </div>
         </div>
@@ -1788,13 +1796,46 @@ function pushIncomeHistory() {
 
 function updateUndoIncomeBtn() {
   const btn = document.getElementById('undoIncomeBtn');
-  if (!btn) return;
-  const has = incomeUndoStack.length > 0;
-  btn.disabled = !has;
-  btn.style.opacity = has ? '1' : '0.78';
-  btn.style.borderColor = has ? 'var(--border-strong, #9ca3af)' : 'var(--border)';
-  btn.style.background = 'var(--surface-sub)';
-  btn.style.color = 'var(--text)';
+  if (btn) {
+    const has = incomeUndoStack.length > 0;
+    btn.disabled = !has;
+    btn.style.opacity = has ? '1' : '0.78';
+    btn.style.borderColor = has ? 'var(--border-strong, #9ca3af)' : 'var(--border)';
+    btn.style.background = 'var(--surface-sub)';
+    btn.style.color = 'var(--text)';
+  }
+  const clr = document.getElementById('clearIncomeBtn');
+  if (clr) {
+    const hasVal = state.income !== '' && Number(state.income) > 0;
+    clr.disabled = !hasVal;
+    clr.style.opacity = hasVal ? '1' : '0.45';
+    clr.style.borderColor = hasVal ? 'var(--border-strong, #9ca3af)' : 'var(--border)';
+  }
+  const sClr = document.getElementById('clearSpouseIncomeBtn');
+  if (sClr) {
+    const hasSVal = state.spouseIncome !== '' && Number(state.spouseIncome) > 0;
+    sClr.disabled = !hasSVal;
+    sClr.style.opacity = hasSVal ? '1' : '0.45';
+    sClr.style.borderColor = hasSVal ? 'var(--border-strong, #9ca3af)' : 'var(--border)';
+  }
+}
+
+function clearIncome() {
+  if (state.income === '' || state.income === null || state.income === undefined) return;
+  pushIncomeHistory();
+  state.income = '';
+  saveKey(STORAGE_KEY_INCOME, '');
+  syncControlsUI();
+  recalculate();
+}
+
+function clearSpouseIncome() {
+  if (state.spouseIncome === '' || state.spouseIncome === null || state.spouseIncome === undefined) return;
+  pushIncomeHistory();
+  state.spouseIncome = '';
+  saveKey(STORAGE_KEY_SPOUSE_INCOME, '');
+  syncControlsUI();
+  recalculate();
 }
 
 function undoIncome() {
