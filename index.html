@@ -845,12 +845,15 @@
           <div id="revMaxLoan" class="limit-big">0원</div>
           <div id="revMeta" class="limit-sub">스트레스 금리 포함 적용 금리 0.00%</div>
         </div>
-        <div id="summaryBoxWrap" style="display:none; position:relative; margin-top:10px;">
-          <div id="summaryBoxText" class="copy-box"></div>
-          <button type="button" id="summaryCopyBtn" class="btn-copy-summary" onclick="copySummaryBox()" aria-label="요약 문구 복사"
-            style="position:absolute; top:8px; right:8px; width:28px; height:28px; padding:0; display:inline-flex; align-items:center; justify-content:center; border-radius:7px;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-          </button>
+        <div id="summaryBoxWrap" class="copy-box" style="display:none; margin-top:10px; padding:12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+            <span id="summaryBoxTitle" style="font-weight:600; min-width:0; word-break:keep-all;"></span>
+            <button type="button" id="summaryCopyBtn" class="btn-copy-summary" onclick="copySummaryBox()" aria-label="요약 문구 복사"
+              style="width:28px; height:28px; padding:0; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; border-radius:7px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            </button>
+          </div>
+          <div id="summaryBoxText" style="white-space:pre-wrap; user-select:text; -webkit-user-select:text;"></div>
         </div>
       </section>
     </div>
@@ -1611,6 +1614,7 @@ function buildSummaryText() {
 
 function updateSummaryBox() {
   const wrap = document.getElementById('summaryBoxWrap');
+  const titleEl = document.getElementById('summaryBoxTitle');
   const textEl = document.getElementById('summaryBoxText');
   const btn = document.getElementById('copySummaryBtn');
   if (!wrap || !textEl) return;
@@ -1621,9 +1625,17 @@ function updateSummaryBox() {
   }
   const txt = buildSummaryText();
   if (!txt) {
+    if (titleEl) titleEl.textContent = '[주담대 한도 산출]';
     textEl.textContent = '연소득을 입력하면 상담 요약 문구가 생성됩니다.';
   } else {
-    textEl.textContent = txt;
+    const nl = txt.indexOf('\n');
+    if (nl >= 0 && titleEl) {
+      titleEl.textContent = txt.slice(0, nl);
+      textEl.textContent = txt.slice(nl + 1);
+    } else {
+      if (titleEl) titleEl.textContent = '';
+      textEl.textContent = txt;
+    }
   }
   wrap.style.display = '';
   if (btn) btn.textContent = '요약 닫기';
