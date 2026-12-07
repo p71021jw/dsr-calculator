@@ -13,14 +13,35 @@ python3 - <<PY
 from pathlib import Path
 src = Path("$DIR/../../mini-apps/dsr-calculator/index.html").read_text(encoding="utf-8")
 pwa_head = """<meta name="color-scheme" content="light dark">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#006667">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1415">
+<meta id="pwaThemeColor" name="theme-color" content="#006667">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="DSR 계산기">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">"""
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+(function() {
+  var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+  function syncThemeColor() {
+    var meta = document.getElementById('pwaThemeColor');
+    if (!meta) return;
+    var isDark = mq ? mq.matches : false;
+    var target = isDark ? '#0f1415' : '#006667';
+    if (meta.getAttribute('content') !== target) meta.setAttribute('content', target);
+  }
+  syncThemeColor();
+  if (mq) {
+    if (mq.addEventListener) mq.addEventListener('change', syncThemeColor);
+    else if (mq.addListener) mq.addListener(syncThemeColor);
+  }
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) syncThemeColor();
+  });
+  window.addEventListener('pageshow', syncThemeColor);
+  window.addEventListener('focus', syncThemeColor);
+})();
+</script>"""
 pwa_sw = """<script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
