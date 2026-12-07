@@ -504,6 +504,7 @@
   .loan-item.excluded .loan-title-wrap,
   .loan-item.excluded > :not(.loan-head) {
     opacity: 0.48;
+    pointer-events: none;
   }
 
   .toggle-pill {
@@ -1384,12 +1385,13 @@ function renderLoans() {
       ? '분할상환 외 (최대 3년)'
       : '만기일시';
 
+    const dis = isExcluded ? 'disabled' : '';
     return `
       <div class="loan-item ${isExcluded ? 'excluded' : ''}">
         <div class="loan-head">
           <div class="loan-title-wrap">
             <span class="loan-color-dot" style="display:none; width:10px; height:10px; border-radius:50%; flex-shrink:0;"></span>
-            <select style="border:none; background:transparent; color:var(--text); font-family:var(--sans); font-size:14px; font-weight:700; outline:none; min-width:0; max-width:100%; flex:1; text-overflow:ellipsis;"
+            <select ${dis} style="border:none; background:transparent; color:var(--text); font-family:var(--sans); font-size:14px; font-weight:700; outline:none; min-width:0; max-width:100%; flex:1; text-overflow:ellipsis;"
               onchange="updateLoan(${loan.id}, 'category', this.value)">
               <option value="mortgage" ${loan.category === 'mortgage' ? 'selected' : ''}>주택담보대출</option>
               <option value="credit" ${loan.category === 'credit' ? 'selected' : ''}>신용·마통</option>
@@ -1419,7 +1421,7 @@ function renderLoans() {
             <span class="loan-amt-won" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${formatManText(Number(loan.amount) || 0)}</span>
           </div>
           <div class="input-wrap has-unit wide-unit">
-            <input type="number" inputmode="numeric" step="100" min="0" placeholder="0" value="${loan.amount === 0 || loan.amount === '' ? '' : loan.amount}"
+            <input ${dis} type="number" inputmode="numeric" step="100" min="0" placeholder="0" value="${loan.amount === 0 || loan.amount === '' ? '' : loan.amount}"
               oninput="updateLoan(${loan.id}, 'amount', this.value === '' ? '' : Number(this.value), true)">
             <span class="unit">만원/년</span>
           </div>
@@ -1432,7 +1434,7 @@ function renderLoans() {
               <span class="loan-amt-won" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${formatManText(Number(loan.amount) || 0)}</span>
             </div>
             <div class="input-wrap has-unit">
-              <input type="number" inputmode="numeric" step="500" min="0" placeholder="0" value="${loan.amount === 0 || loan.amount === '' ? '' : loan.amount}"
+              <input ${dis} type="number" inputmode="numeric" step="500" min="0" placeholder="0" value="${loan.amount === 0 || loan.amount === '' ? '' : loan.amount}"
                 oninput="updateLoan(${loan.id}, 'amount', this.value === '' ? '' : Number(this.value), true)">
               <span class="unit">만원</span>
             </div>
@@ -1440,7 +1442,7 @@ function renderLoans() {
           <div class="field">
             <div class="field-label"><span>기본 금리</span></div>
             <div class="input-wrap has-unit short-unit">
-              <input type="number" inputmode="decimal" step="0.1" min="0" placeholder="0" value="${loan.rate === '' || loan.rate === undefined ? '' : loan.rate}"
+              <input ${dis} type="number" inputmode="decimal" step="0.1" min="0" placeholder="0" value="${loan.rate === '' || loan.rate === undefined ? '' : loan.rate}"
                 oninput="updateLoan(${loan.id}, 'rate', this.value === '' ? '' : Number(this.value), true)">
               <span class="unit">%</span>
             </div>
@@ -1453,14 +1455,14 @@ function renderLoans() {
           <div class="field">
             <div class="field-label"><span>만기${loan.category === 'credit' ? ' (분할 5~10년)' : loan.category === 'card_loan' ? ' (분할 5년·외 3년)' : ''}</span></div>
             <div class="input-wrap has-unit short-unit">
-              <input type="number" inputmode="numeric" step="1" min="1" max="50" placeholder="0" value="${loan.years === '' || loan.years === undefined ? '' : loan.years}"
+              <input ${dis} type="number" inputmode="numeric" step="1" min="1" max="50" placeholder="0" value="${loan.years === '' || loan.years === undefined ? '' : loan.years}"
                 oninput="updateLoan(${loan.id}, 'years', this.value === '' ? '' : Number(this.value), true)">
               <span class="unit">년</span>
             </div>
           </div>
           <div class="field">
             <div class="field-label"><span>상환 방식</span></div>
-            <select onchange="updateLoan(${loan.id}, 'repay', this.value)">
+            <select ${dis} onchange="updateLoan(${loan.id}, 'repay', this.value)">
               <option value="epi" ${loan.repay === 'epi' ? 'selected' : ''}>원리금균등</option>
               <option value="ep_avg" ${loan.repay === 'ep_avg' ? 'selected' : ''}>원금균등 (연평균)</option>
               <option value="ep" ${loan.repay === 'ep' ? 'selected' : ''}>원금균등 (1년차)</option>
@@ -1470,15 +1472,15 @@ function renderLoans() {
         </div>
 
         <div class="field">
-          <div class="field-label"><span>금리 유형 (스트레스 가산)</span><button type="button" class="ref-btn" onclick="openStressModal()">기준표</button></div>
-          <select onchange="updateLoan(${loan.id}, 'rateType', this.value)">
+          <div class="field-label"><span>금리 유형 (스트레스 가산)</span><button ${dis} type="button" class="ref-btn" onclick="openStressModal()">기준표</button></div>
+          <select ${dis} onchange="updateLoan(${loan.id}, 'rateType', this.value)">
             ${rateTypeOpts}
           </select>
         </div>
         ` : loan.category === 'nonhouse' ? `
         <div class="field">
-          <div class="field-label"><span>금리 유형 (스트레스 가산)</span><button type="button" class="ref-btn" onclick="openStressModal()">기준표</button></div>
-          <select onchange="updateLoan(${loan.id}, 'rateType', this.value)">
+          <div class="field-label"><span>금리 유형 (스트레스 가산)</span><button ${dis} type="button" class="ref-btn" onclick="openStressModal()">기준표</button></div>
+          <select ${dis} onchange="updateLoan(${loan.id}, 'rateType', this.value)">
             ${rateTypeOpts}
           </select>
         </div>
