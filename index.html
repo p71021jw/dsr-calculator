@@ -567,6 +567,13 @@
     text-align: center;
   }
 
+  .copy-box .summary-title-line {
+    display: block;
+    white-space: nowrap;
+    font-size: clamp(10.2px, 3.05vw, 12.5px);
+    letter-spacing: -0.02em;
+  }
+
   .copy-box-hint {
     font-size: 11px;
     color: var(--text-muted);
@@ -1635,13 +1642,20 @@ function updateSummaryBox() {
   if (!txt) {
     textEl.textContent = '연소득을 입력하면 상담 요약 문구가 생성됩니다.';
   } else {
-    const escaped = txt
+    const formatLine = (s) => s
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/([\[\]()])/g, '<span class="paren">$1</span>')
       .replace(/ · /g, ' <span class="mid-dot">·</span> ');
-    textEl.innerHTML = escaped;
+    const nl = txt.indexOf('\n');
+    if (nl >= 0) {
+      const titleHtml = `<span class="summary-title-line">${formatLine(txt.slice(0, nl))}</span>`;
+      const bodyHtml = formatLine(txt.slice(nl + 1));
+      textEl.innerHTML = titleHtml + bodyHtml;
+    } else {
+      textEl.innerHTML = formatLine(txt);
+    }
   }
   wrap.style.display = '';
   if (btn) btn.textContent = '요약 닫기';
