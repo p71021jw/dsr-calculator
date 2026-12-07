@@ -413,7 +413,7 @@
     gap: 3px;
   }
 
-  .input-wrap.has-unit:focus-within {
+  .input-wrap.has-unit:has(input:focus) {
     border-color: var(--accent);
     background: var(--surface);
   }
@@ -1813,6 +1813,7 @@ function updateUndoIncomeBtn() {
 }
 
 function clearIncome() {
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
   if (state.income === '' || state.income === null || state.income === undefined) return;
   pushIncomeHistory();
   state.income = '';
@@ -1822,6 +1823,7 @@ function clearIncome() {
 }
 
 function clearSpouseIncome() {
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
   if (state.spouseIncome === '' || state.spouseIncome === null || state.spouseIncome === undefined) return;
   pushIncomeHistory();
   state.spouseIncome = '';
@@ -1831,6 +1833,7 @@ function clearSpouseIncome() {
 }
 
 function undoIncome() {
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
   if (incomeUndoStack.length === 0) return;
   const prev = incomeUndoStack.pop();
   state.income = prev.income;
