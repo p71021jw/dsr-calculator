@@ -949,16 +949,16 @@
             <span>연소득 (세전 · 합산)</span>
             <span id="incomeWon" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">0원</span>
           </div>
-          <div class="input-wrap has-unit">
-            <input id="incomeInput" type="number" inputmode="numeric" min="0" step="100" placeholder="본인 연소득 0" oninput="onIncomeChange()">
-            <span class="unit">만원</span>
+          <div class="input-wrap has-unit short-unit">
+            <input id="incomeInput" type="number" inputmode="numeric" min="0" placeholder="본인 연소득 0" oninput="onIncomeChange()">
+            <span class="unit">원</span>
           </div>
           <div class="quick-row">
-            <button type="button" class="chip-btn" onclick="addIncome(1000)">+1,000만</button>
-            <button type="button" class="chip-btn" onclick="addIncome(500)">+500만</button>
-            <button type="button" class="chip-btn" onclick="addIncome(100)">+100만</button>
-            <button type="button" class="chip-btn" onclick="setIncome(5000)">5천</button>
-            <button type="button" class="chip-btn" onclick="setIncome(10000)">1억</button>
+            <button type="button" class="chip-btn" onclick="addIncome(10000000)">+1,000만</button>
+            <button type="button" class="chip-btn" onclick="addIncome(5000000)">+500만</button>
+            <button type="button" class="chip-btn" onclick="addIncome(1000000)">+100만</button>
+            <button type="button" class="chip-btn" onclick="setIncome(50000000)">5천</button>
+            <button type="button" class="chip-btn" onclick="setIncome(100000000)">1억</button>
             <button type="button" id="spouseToggleBtn" class="chip-btn" onclick="toggleSpouseIncome()">+ 배우자 합산</button>
           </div>
           <div id="spouseRow" class="spouse-row" style="display: none;">
@@ -966,9 +966,9 @@
               <span>배우자 연소득 (세전)</span>
               <span id="spouseWon" style="font-family:var(--mono); font-size:11px; color:var(--text-muted);">0원</span>
             </div>
-            <div class="input-wrap has-unit">
-              <input id="spouseIncomeInput" type="number" inputmode="numeric" min="0" step="100" placeholder="배우자 연소득 0" oninput="onSpouseIncomeChange()">
-              <span class="unit">만원</span>
+            <div class="input-wrap has-unit short-unit">
+              <input id="spouseIncomeInput" type="number" inputmode="numeric" min="0" placeholder="배우자 연소득 0" oninput="onSpouseIncomeChange()">
+              <span class="unit">원</span>
             </div>
           </div>
         </div>
@@ -1079,17 +1079,32 @@ let state = {
   loans: []
 };
 
-function getTotalIncomeMan() {
+const STORAGE_KEY_INCOME_UNIT = 'dsr_income_unit_v1';
+
+function getTotalIncomeWon() {
   return (Number(state.income) || 0) + (state.spouseOpen ? (Number(state.spouseIncome) || 0) : 0);
 }
 
 function loadState() {
   try {
+    const unitVer = localStorage.getItem(STORAGE_KEY_INCOME_UNIT);
     const inc = localStorage.getItem(STORAGE_KEY_INCOME);
     if (inc !== null) state.income = inc === '' ? '' : (isNaN(Number(inc)) ? '' : Number(inc));
 
     const spInc = localStorage.getItem(STORAGE_KEY_SPOUSE_INCOME);
     if (spInc !== null) state.spouseIncome = spInc === '' ? '' : (isNaN(Number(spInc)) ? '' : Number(spInc));
+
+    if (unitVer !== 'won') {
+      if (typeof state.income === 'number' && state.income > 0 && state.income < 1000000) {
+        state.income = state.income * 10000;
+        localStorage.setItem(STORAGE_KEY_INCOME, String(state.income));
+      }
+      if (typeof state.spouseIncome === 'number' && state.spouseIncome > 0 && state.spouseIncome < 1000000) {
+        state.spouseIncome = state.spouseIncome * 10000;
+        localStorage.setItem(STORAGE_KEY_SPOUSE_INCOME, String(state.spouseIncome));
+      }
+      localStorage.setItem(STORAGE_KEY_INCOME_UNIT, 'won');
+    }
 
     const spOpen = localStorage.getItem(STORAGE_KEY_SPOUSE_OPEN);
     if (spOpen === 'true') state.spouseOpen = true;
@@ -1344,6 +1359,16 @@ function formatManText(man) {
   return `${man.toLocaleString()}만원`;
 }
 
+function formatWonExact(won) {
+  won = Math.round(Number(won) || 0);
+  if (!isFinite(won) || won <= 0) return '0원';
+  const man = Math.floor(won / 10000);
+  const tail = won % 10000;
+  if (man <= 0) return `${won.toLocaleString()}원`;
+  const manPart = formatManText(man).replace(/원$/, '');
+  return tail > 0 ? `${manPart} ${tail.toLocaleString()}원` : `${manPart}원`;
+}
+
 function renderLoans() {
   const listEl = document.getElementById('loanList');
   document.getElementById('loanCount').textContent = `${state.loans.length}건`;
@@ -1497,8 +1522,7 @@ function renderLoans() {
 }
 
 function recalculate() {
-  const totalIncomeMan = getTotalIncomeMan();
-  const incomeWon = Math.max(0, totalIncomeMan) * 10000;
+  const incomeWon = Math.max(0, getTotalIncomeWon());
   const totalCredit = state.loans
     .filter(l => !l.excluded && l.category === 'credit')
     .reduce((acc, l) => acc + (Number(l.amount) || 0), 0);
@@ -1703,8 +1727,8 @@ function syncControlsUI() {
   document.getElementById('spouseRow').style.display = state.spouseOpen ? '' : 'none';
   const spBtn = document.getElementById('spouseToggleBtn');
   if (spBtn) spBtn.textContent = state.spouseOpen ? '- 배우자 접기' : '+ 배우자 합산';
-  document.getElementById('spouseWon').textContent = formatManText(Number(state.spouseIncome) || 0);
-  document.getElementById('incomeWon').textContent = formatManText(getTotalIncomeMan());
+  document.getElementById('spouseWon').textContent = formatWonExact(Number(state.spouseIncome) || 0);
+  document.getElementById('incomeWon').textContent = formatWonExact(getTotalIncomeWon());
 
   document.getElementById('regLocal').classList.toggle('active', state.region === 'local');
   document.getElementById('regMetro').classList.toggle('active', state.region === 'metro');
@@ -1750,14 +1774,14 @@ function onIncomeChange() {
   const raw = document.getElementById('incomeInput').value;
   if (raw === '') {
     state.income = '';
-    document.getElementById('incomeWon').textContent = formatManText(getTotalIncomeMan());
+    document.getElementById('incomeWon').textContent = formatWonExact(getTotalIncomeWon());
     saveKey(STORAGE_KEY_INCOME, '');
     recalculate();
     return;
   }
   const val = Number(raw);
-  state.income = isNaN(val) ? '' : Math.max(0, val);
-  document.getElementById('incomeWon').textContent = formatManText(getTotalIncomeMan());
+  state.income = isNaN(val) ? '' : Math.max(0, Math.round(val));
+  document.getElementById('incomeWon').textContent = formatWonExact(getTotalIncomeWon());
   saveKey(STORAGE_KEY_INCOME, String(state.income));
   recalculate();
 }
@@ -1767,15 +1791,15 @@ function onSpouseIncomeChange() {
   if (raw === '') {
     state.spouseIncome = '';
     document.getElementById('spouseWon').textContent = '0원';
-    document.getElementById('incomeWon').textContent = formatManText(getTotalIncomeMan());
+    document.getElementById('incomeWon').textContent = formatWonExact(getTotalIncomeWon());
     saveKey(STORAGE_KEY_SPOUSE_INCOME, '');
     recalculate();
     return;
   }
   const val = Number(raw);
-  state.spouseIncome = isNaN(val) ? '' : Math.max(0, val);
-  document.getElementById('spouseWon').textContent = formatManText(Number(state.spouseIncome) || 0);
-  document.getElementById('incomeWon').textContent = formatManText(getTotalIncomeMan());
+  state.spouseIncome = isNaN(val) ? '' : Math.max(0, Math.round(val));
+  document.getElementById('spouseWon').textContent = formatWonExact(Number(state.spouseIncome) || 0);
+  document.getElementById('incomeWon').textContent = formatWonExact(getTotalIncomeWon());
   saveKey(STORAGE_KEY_SPOUSE_INCOME, String(state.spouseIncome));
   recalculate();
 }
@@ -1806,12 +1830,12 @@ function toggleLoanInclude(id) {
 let summaryBoxOpen = false;
 
 function buildSummaryText() {
-  const totalInc = getTotalIncomeMan();
+  const totalInc = getTotalIncomeWon();
   if (totalInc <= 0) return '';
   const regionLabel = state.region === 'metro' ? '수도권·규제지역' : '지방·비규제지역';
   const incomeLine = state.spouseOpen && (Number(state.spouseIncome) || 0) > 0
-    ? `연소득 ${formatManText(totalInc)} (본인 ${formatManText(Number(state.income) || 0)} + 배우자 ${formatManText(Number(state.spouseIncome) || 0)})`
-    : `연소득 ${formatManText(totalInc)}`;
+    ? `연소득 ${formatWonExact(totalInc)} (본인 ${formatWonExact(Number(state.income) || 0)} + 배우자 ${formatWonExact(Number(state.spouseIncome) || 0)})`
+    : `연소득 ${formatWonExact(totalInc)}`;
   const activeList = state.loans.filter(l => !l.excluded);
   const exCount = state.loans.length - activeList.length;
 
