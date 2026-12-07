@@ -848,7 +848,7 @@
         <div id="summaryBoxWrap" style="display:none;">
           <div class="copy-box-hint" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <span>상담 요약 문구</span>
-            <button type="button" id="summaryCopyBtn" class="btn-copy-summary" onclick="copySummaryBox()">복사</button>
+            <button type="button" id="summaryCopyBtn" class="btn-copy-summary" onclick="copySummaryBox()">복사 탭</button>
           </div>
           <div id="summaryBoxText" class="copy-box"></div>
         </div>
@@ -1598,7 +1598,11 @@ function buildSummaryText() {
     `• ${loanInfo} · 연 원리금 ${annText} (현재 DSR ${dsrText})`,
   ];
   if (state.rev.rate !== '' && Number(state.rev.years) > 0) {
-    lines.push(`• 추가 가능 주담대: ${revMax} (${state.rev.years}년, ${revMeta})`);
+    const revTypeEl = document.getElementById('revType');
+    const revRepayEl = document.getElementById('revRepay');
+    const revTypeText = revTypeEl && revTypeEl.selectedIndex >= 0 ? revTypeEl.options[revTypeEl.selectedIndex].text : '';
+    const revRepayText = revRepayEl && revRepayEl.selectedIndex >= 0 ? revRepayEl.options[revRepayEl.selectedIndex].text : '';
+    lines.push(`• 신청 가능 예상 금액: ${revMax} (${state.rev.years}년, ${revRepayText}, ${revTypeText}, 금리 ${state.rev.rate}%)`);
   }
   lines.push('※ 위 금액은 단순 예상치이며, 실제 은행 심사 시 신용·부채·상품 조건에 따라 달라질 수 있습니다.');
   return lines.join('\n');
@@ -1667,7 +1671,7 @@ function copySummaryBox() {
   }
   if (btn) {
     btn.textContent = ok ? '복사됨 ✓' : '전체 선택됨';
-    setTimeout(() => { btn.textContent = '복사'; }, 1600);
+    setTimeout(() => { btn.textContent = '복사 탭'; }, 1600);
   }
 }
 
