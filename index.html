@@ -502,7 +502,8 @@
     background: var(--surface-sub);
   }
   .loan-item.excluded .loan-title-wrap,
-  .loan-item.excluded > :not(.loan-head) {
+  .loan-item.excluded > :not(.loan-head),
+  .loan-item.excluded .btn-del {
     opacity: 0.48;
     pointer-events: none;
   }
@@ -1410,7 +1411,7 @@ function renderLoans() {
           <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
             <span class="loan-result-pill">연 ${formatWonShort(annual)}</span>
             <button type="button" class="toggle-pill ${isExcluded ? '' : 'active'}" onclick="toggleLoanInclude(${loan.id})">${isExcluded ? '제외' : '포함'}</button>
-            <button type="button" class="btn-del" onclick="removeLoan(${loan.id})">삭제</button>
+            <button ${dis} type="button" class="btn-del" onclick="removeLoan(${loan.id})">삭제</button>
           </div>
         </div>
 
