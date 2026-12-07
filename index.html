@@ -1196,8 +1196,8 @@ function renderLoans() {
             </select>
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-            <span class="loan-result-pill">${isExcluded ? '제외' : `연 ${formatWonShort(annual)}`}</span>
-            <button type="button" class="toggle-pill ${isExcluded ? '' : 'active'}" onclick="toggleLoanInclude(${loan.id})">${isExcluded ? '제외중' : '포함'}</button>
+            <span class="loan-result-pill">연 ${formatWonShort(annual)}</span>
+            <button type="button" class="toggle-pill ${isExcluded ? '' : 'active'}" onclick="toggleLoanInclude(${loan.id})">${isExcluded ? '제외' : '포함'}</button>
             <button type="button" class="btn-del" onclick="removeLoan(${loan.id})">삭제</button>
           </div>
         </div>
@@ -1292,7 +1292,7 @@ function recalculate() {
     if (!loan.excluded) annualSum += annual;
 
     const pills = document.querySelectorAll('.loan-result-pill');
-    if (pills[idx]) pills[idx].textContent = loan.excluded ? '제외' : `연 ${formatWonShort(annual)}`;
+    if (pills[idx]) pills[idx].textContent = `연 ${formatWonShort(annual)}`;
     const notes = document.querySelectorAll('.stress-note');
     if (notes[idx]) {
       notes[idx].innerHTML = loan.category === 'direct'
