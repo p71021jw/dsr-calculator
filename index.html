@@ -1593,7 +1593,7 @@ function recalculate() {
     : (maxLoanWon > 0 ? formatWonShort(maxLoanWon) : '추가 여력 없음');
   document.getElementById('revMeta').textContent = hasRevInputs
     ? `기본 ${revRawRate.toFixed(2)}% + 스트레스 ${revStress.toFixed(2)}% = DSR 적용금리 ${revEff.toFixed(2)}%${capNote}`
-    : '역산할 금리와 만기를 입력해 주세요';
+    : '대출 조건을 입력해 주세요';
 
   // Update Gauge Projection & Boundary Markers
   const projEl = document.getElementById('gaugeProj');
