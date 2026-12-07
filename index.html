@@ -1385,8 +1385,7 @@ function renderLoans() {
       <div class="loan-item ${isExcluded ? 'excluded' : ''}">
         <div class="loan-head">
           <div class="loan-title-wrap">
-            <span class="loan-color-dot" style="display:none; width:8px; height:8px; border-radius:50%; flex-shrink:0;"></span>
-            <span class="loan-idx">#${idx + 1}</span>
+            <span class="loan-color-dot" style="display:none; width:10px; height:10px; border-radius:50%; flex-shrink:0;"></span>
             <select style="border:none; background:transparent; color:var(--text); font-family:var(--sans); font-size:14px; font-weight:700; outline:none; min-width:0; max-width:100%; flex:1; text-overflow:ellipsis;"
               onchange="updateLoan(${loan.id}, 'category', this.value)">
               <option value="mortgage" ${loan.category === 'mortgage' ? 'selected' : ''}>주택담보대출</option>
@@ -1628,13 +1627,17 @@ function recalculate() {
         dots[al.idx].style.display = 'inline-block';
         dots[al.idx].style.background = col;
       }
-      const label = `#${al.idx + 1} ${CAT_SHORT[al.category] || '부채'}`;
+      const label = `${CAT_SHORT[al.category] || '부채'}`;
       legHtml += `<span><i class="legend-dot" style="background:${col};"></i>${label}</span>`;
     });
     if (segEl) segEl.innerHTML = segHtml;
     if (legendNowItems) legendNowItems.innerHTML = legHtml;
   } else {
     if (segEl) segEl.innerHTML = '';
+    if (activeLoans.length === 1 && !isIdle && dots[activeLoans[0].idx]) {
+      dots[activeLoans[0].idx].style.display = 'inline-block';
+      dots[activeLoans[0].idx].style.background = barColor;
+    }
     if (legendNowItems) legendNowItems.innerHTML = `<span><i id="legendNowDot" class="legend-dot" style="background:${barColor};"></i>현재</span>`;
   }
 
