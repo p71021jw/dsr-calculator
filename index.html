@@ -1397,7 +1397,8 @@ function recalculate() {
   const pseudoLoan = { category: 'mortgage', years: revCappedYears, rateType: state.rev.type };
   const revStress = hasRevInputs ? getStressRate(pseudoLoan, 0, state.region) : 0;
   const revEff = hasRevInputs ? round2(revRawRate + revStress) : 0;
-  const maxLoanWon = hasRevInputs ? calcMaxLoan(roomAnnualWon, revEff, revCappedYears, state.rev.repay) : 0;
+  const maxLoanRaw = hasRevInputs ? calcMaxLoan(roomAnnualWon, revEff, revCappedYears, state.rev.repay) : 0;
+  const maxLoanWon = maxLoanRaw > 0 ? Math.floor(maxLoanRaw / 100000) * 100000 : 0;
 
   const capNote = hasRevInputs && revRawYears > revMaxYears ? ` (산정만기 ${revMaxYears}년 상한)` : '';
   document.getElementById('revMaxLoan').textContent = !hasRevInputs
