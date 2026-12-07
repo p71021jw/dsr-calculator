@@ -908,7 +908,7 @@
         <div id="annualTotal" class="stat-v">0원</div>
       </div>
       <div class="stat-box">
-        <div class="stat-k">현 부채 월 평균 상환액</div>
+        <div class="stat-k">총 부채 연간상환액</div>
         <div id="monthlyTotal" class="stat-v">0원</div>
       </div>
       <div class="stat-box">
@@ -1612,6 +1612,7 @@ function recalculate() {
 
   if (hasProj) {
     const projAnnual = calcAnnualPayment(maxLoanWon, revEff, revCappedYears, state.rev.repay, 'mortgage', state.region);
+    document.getElementById('monthlyTotal').textContent = formatWonShort(annualSum + projAnnual);
     const projDsr = ((annualSum + projAnnual) / incomeWon) * 100;
     const projWidth = Math.min(100, (projDsr / 60) * 100);
     const projLeft = Math.min(92, Math.max(6, projWidth));
@@ -1631,6 +1632,7 @@ function recalculate() {
       markerProj.style.transform = 'translateX(-50%)';
     }
   } else {
+    document.getElementById('monthlyTotal').textContent = formatWonShort(annualSum);
     projEl.style.width = '0%';
     legendProjWrap.style.display = 'none';
     legendProjLoan.textContent = dsr >= state.limit ? '추가 여력 없음' : '여력 0원';
