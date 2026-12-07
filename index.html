@@ -501,10 +501,25 @@
     color: var(--accent);
   }
 
-  .btn-copy-summary.copied {
-    background: var(--ok-soft);
-    color: var(--ok);
-    border-color: var(--ok);
+  .copy-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-sub);
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--text);
+    white-space: pre-wrap;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .copy-box-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    user-select: none;
   }
 
   .spouse-row {
@@ -648,7 +663,7 @@
         <span id="statusBadge" class="status-badge status-idle">입력 대기</span>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
-        <button type="button" id="copySummaryBtn" class="btn-copy-summary" onclick="copySummary()">결과 복사</button>
+        <button type="button" id="copySummaryBtn" class="btn-copy-summary" onclick="toggleSummaryBox()">요약 보기</button>
         <div id="dsrTotal" class="dsr-value idle">0.00%</div>
       </div>
     </div>
@@ -789,6 +804,10 @@
           </div>
           <div id="revMaxLoan" class="limit-big">0원</div>
           <div id="revMeta" class="limit-sub">스트레스 금리 포함 적용 금리 0.00%</div>
+        </div>
+        <div id="summaryBoxWrap" style="display:none;">
+          <div class="copy-box-hint">아래 문구를 길게 눌러 복사하세요</div>
+          <div id="summaryBoxText" class="copy-box"></div>
         </div>
       </section>
     </div>
@@ -1395,6 +1414,7 @@ function recalculate() {
     markerProj.style.display = 'none';
     markerNow.style.transform = 'translateX(-50%)';
   }
+  updateSummaryBox();
 }
 
 function syncControlsUI() {
@@ -1503,14 +1523,11 @@ function toggleLoanInclude(id) {
   recalculate();
 }
 
-function copySummary() {
-  const btn = document.getElementById('copySummaryBtn');
+let summaryBoxOpen = false;
+
+function buildSummaryText() {
   const totalInc = getTotalIncomeMan();
-  if (totalInc <= 0) {
-    btn.textContent = '소득 입력 필요';
-    setTimeout(() => { btn.textContent = '결과 복사'; }, 1400);
-    return;
-  }
+  if (totalInc <= 0) return '';
   const regionLabel = state.region === 'metro' ? '수도권·규제' : '지방(비규제)';
   const incomeLine = state.spouseOpen && (Number(state.spouseIncome) || 0) > 0
     ? `연소득 ${formatManText(totalInc)} (본인 ${formatManText(Number(state.income) || 0)} + 배우자 ${formatManText(Number(state.spouseIncome) || 0)})`
@@ -1532,34 +1549,36 @@ function copySummary() {
   if (state.rev.rate !== '' && Number(state.rev.years) > 0) {
     lines.push(`• 추가 가능 주담대: ${revMax} (${state.rev.years}년, ${revMeta})`);
   }
-  const txt = lines.join('\n');
-
-  const done = () => {
-    btn.textContent = '복사됨 ✓';
-    btn.classList.add('copied');
-    setTimeout(() => {
-      btn.textContent = '결과 복사';
-      btn.classList.remove('copied');
-    }, 1600);
-  };
-
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
-  } else {
-    fallbackCopy(txt, done);
-  }
+  return lines.join('\n');
 }
 
-function fallbackCopy(txt, cb) {
-  const ta = document.createElement('textarea');
-  ta.value = txt;
-  ta.style.position = 'fixed';
-  ta.style.opacity = '0';
-  document.body.appendChild(ta);
-  ta.select();
-  try { document.execCommand('copy'); } catch (e) {}
-  document.body.removeChild(ta);
-  cb();
+function updateSummaryBox() {
+  const wrap = document.getElementById('summaryBoxWrap');
+  const textEl = document.getElementById('summaryBoxText');
+  const btn = document.getElementById('copySummaryBtn');
+  if (!wrap || !textEl) return;
+  if (!summaryBoxOpen) {
+    wrap.style.display = 'none';
+    if (btn) btn.textContent = '요약 보기';
+    return;
+  }
+  const txt = buildSummaryText();
+  if (!txt) {
+    textEl.textContent = '연소득을 입력하면 상담 요약 문구가 생성됩니다.';
+  } else {
+    textEl.textContent = txt;
+  }
+  wrap.style.display = '';
+  if (btn) btn.textContent = '요약 닫기';
+}
+
+function toggleSummaryBox() {
+  summaryBoxOpen = !summaryBoxOpen;
+  updateSummaryBox();
+  if (summaryBoxOpen) {
+    const wrap = document.getElementById('summaryBoxWrap');
+    if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
 }
 
 function onRevChange() {
