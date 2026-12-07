@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>DSR 계산기</title>
+<meta name="description" content="DSR(총부채원리금상환비율) 계산기">
+<meta name="theme-color" content="#006667">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DSR 계산기">
+<style>
+  :root {
+    --bg: #f4f6f7;
+    --surface: #ffffff;
+    --surface-sub: #f0f3f4;
+    --border: #dfe5e7;
+    --text: #141a1b;
+    --text-sub: #5c686b;
+    --text-muted: #8a9699;
+    --accent: #008485;
+    --accent-dark: #006667;
+    --accent-soft: #e6f4f4;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --danger: #d93025;
+    --danger-soft: #fce8e6;
+    --ok: #0f8a5f;
+    --ok-soft: #e6f5ef;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    --radius: 14px;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1415;
+      --surface: #182022;
+      --surface-sub: #212b2d;
+      --border: #2c383b;
+      --text: #eef3f4;
+      --text-sub: #a3b1b4;
+      --text-muted: #728083;
+      --accent: #14a3a4;
+      --accent-dark: #0e8586;
+      --accent-soft: #103233;
+      --warn: #f59e0b;
+      --warn-soft: #33250c;
+      --danger: #f2645a;
+      --danger-soft: #3b1917;
+      --ok: #2bc48a;
+      --ok-soft: #103326;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 12px 14px calc(36px + env(safe-area-inset-bottom));
+  }
+
+  /* Sticky Result Header */
+  .summary-card {
+    position: sticky;
+    top: 8px;
+    z-index: 20;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+
+  .summary-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .dsr-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-sub);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .status-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    letter-spacing: -0.01em;
+  }
+
+  .status-ok { background: var(--ok-soft); color: var(--ok); }
+  .status-warn { background: var(--warn-soft); color: var(--warn); }
+  .status-danger { background: var(--danger-soft); color: var(--danger); }
+
+  .dsr-value {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dsr-value.ok { color: var(--ok); }
+  .dsr-value.warn { color: var(--warn); }
+  .dsr-value.danger { color: var(--danger); }
+
+  .gauge-markers {
+    position: relative;
+    height: 18px;
+    margin-bottom: 3px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gauge-marker {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    line-height: 1;
+    padding: 2px 5px;
+    border-radius: 4px;
+    transition: left 0.2s ease;
+  }
+
+  .gauge-marker.now {
+    color: var(--text);
+    background: var(--surface-sub);
+  }
+
+  .gauge-marker.proj {
+    color: #0284c7;
+    background: rgba(56, 189, 248, 0.16);
+  }
+
+  .gauge-track {
+    position: relative;
+    height: 14px;
+    background: var(--surface-sub);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 7px;
+  }
+
+  .gauge-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    border-radius: 999px 0 0 999px;
+    border-right: 2px solid var(--surface);
+    transition: width 0.2s ease, background-color 0.2s ease;
+    width: 0%;
+    z-index: 2;
+  }
+
+  .gauge-proj {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    border-radius: 999px;
+    background: #38bdf8;
+    opacity: 0.78;
+    transition: width 0.2s ease;
+    width: 0%;
+    z-index: 1;
+  }
+
+  .gauge-legend {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-sub);
+    margin-bottom: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .gauge-legend-items {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .legend-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  .gauge-limit-mark {
+    position: absolute;
+    left: 66.66%; /* 40% out of 60% scale */
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--text);
+    opacity: 0.45;
+    z-index: 3;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+
+  .stat-box {
+    min-width: 0;
+  }
+
+  .stat-k {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+    white-space: nowrap;
+  }
+
+  .stat-v {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Layout Grid on Wide Screens */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  @media (min-width: 740px) {
+    .main-grid {
+      grid-template-columns: 340px 1fr;
+      align-items: start;
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .btn-ghost {
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    color: var(--text-sub);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .btn-ghost:active { opacity: 0.7; }
+
+  /* Segmented Control */
+  .seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    background: var(--surface-sub);
+    padding: 4px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+  }
+
+  .seg-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .seg button {
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 6px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .seg button.active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Form Fields */
+  .field {
+    margin-bottom: 12px;
+  }
+
+  .field:last-child {
+    margin-bottom: 0;
+  }
+
+  .field-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin-bottom: 6px;
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-wrap input, .field select {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-sub);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+
+  .field select {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .input-wrap input:focus, .field select:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  .input-wrap.has-unit input {
+    padding-right: 46px;
+    text-align: right;
+  }
+
+  .input-wrap.has-unit.wide-unit input {
+    padding-right: 72px;
+  }
+
+  .unit {
+    position: absolute;
+    right: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .quick-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 7px;
+  }
+
+  .chip-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-sub);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .chip-btn:active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* Loan Item Card */
+  .loan-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .loan-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 13px;
+    background: var(--surface);
+  }
+
+  .loan-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .loan-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .loan-idx {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 2px 7px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+
+  .loan-result-pill {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .btn-del {
+    border: none;
+    background: transparent;
+    color: var(--danger);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .stress-note {
+    margin-top: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--surface-sub);
+    font-size: 12px;
+    color: var(--text-sub);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stress-note strong {
+    font-family: var(--mono);
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .btn-add {
+    width: 100%;
+    height: 44px;
+    margin-top: 10px;
+    border: 1.5px dashed var(--accent);
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-add:active { opacity: 0.8; }
+
+  /* Max Limit Calculator Box */
+  .limit-result-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(0, 132, 133, 0.25);
+  }
+
+  .limit-big {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    margin: 2px 0 4px;
+  }
+
+  .limit-sub {
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+
+  .footnote {
+    margin-top: 14px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Sticky Summary -->
+  <section class="summary-card" aria-label="DSR 계산 결과">
+    <div class="summary-top">
+      <div class="dsr-label">
+        예상 DSR
+        <span id="statusBadge" class="status-badge status-ok">여유</span>
+      </div>
+      <div id="dsrTotal" class="dsr-value ok">0.00%</div>
+    </div>
+    <div class="gauge-markers">
+      <span id="markerNow" class="gauge-marker now" style="left: 0%;">0.00%</span>
+      <span id="markerProj" class="gauge-marker proj" style="left: 66.66%;">40.00%</span>
+    </div>
+    <div class="gauge-track">
+      <div id="gaugeProj" class="gauge-proj"></div>
+      <div id="gaugeFill" class="gauge-fill"></div>
+      <div id="gaugeLimitMark" class="gauge-limit-mark" title="규제 한도"></div>
+    </div>
+    <div class="gauge-legend">
+      <div class="gauge-legend-items">
+        <span><i id="legendNowDot" class="legend-dot" style="background:var(--ok);"></i>현재</span>
+        <span id="legendProjWrap"><i class="legend-dot" style="background:#38bdf8;"></i>가능액 반영</span>
+      </div>
+      <span id="legendProjLoan" style="font-family:var(--sans); font-variant-numeric:tabular-nums; letter-spacing:-0.02em; font-weight:700; color:var(--accent);">+0원 가능</span>
+    </div>
+    <div class="summary-grid">
+      <div class="stat-box">
+        <div class="stat-k">연 원리금 합계</div>
+        <div id="annualTotal" class="stat-v">0원</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-k">월 평균 상환액</div>
+        <div id="monthlyTotal" class="stat-v">0원</div>
+      </div>
+      <div class="stat-box">
+        <div id="roomLabel" class="stat-k">40%까지 여력</div>
+        <div id="annualRoom" class="stat-v">0원/년</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="main-grid">
+    <!-- Left Column: Income & Region & Reverse Calc -->
+    <div style="display:flex; flex-direction:column; gap:14px; min-width:0;">
+      <section class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">차주 조건</h2>
+          <button class="btn-ghost" type="button" style="color:var(--danger);" onclick="resetAll()">전체 초기화</button>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>스트레스 DSR 지역 기준</span>
+            <span id="regionHint" style="font-size:11px; color:var(--accent);">2단계(지방 50% 적용)</span>
+          </div>
+          <div class="seg" role="tablist">
+            <button type="button" id="regLocal" class="active" onclick="setRegion('local')">지방 (비규제)</button>
+            <button type="button" id="regMetro" onclick="setRegion('metro')">수도권·규제지역</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>연소득 (세전)</span>
+            <span id="incomeWon" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">0원</span>
+          </div>
+          <div class="input-wrap has-unit">
+            <input id="incomeInput" type="number" inputmode="numeric" min="0" step="100" placeholder="0" oninput="onIncomeChange()">
+            <span class="unit">만원</span>
+          </div>
+          <div class="quick-row">
+            <button type="button" class="chip-btn" onclick="addIncome(1000)">+1,000만</button>
+            <button type="button" class="chip-btn" onclick="addIncome(500)">+500만</button>
+            <button type="button" class="chip-btn" onclick="addIncome(100)">+100만</button>
+            <button type="button" class="chip-btn" onclick="setIncome(5000)">5천</button>
+            <button type="button" class="chip-btn" onclick="setIncome(10000)">1억</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:12px;">
+          <div class="field-label"><span>DSR 규제 비율 기준</span></div>
+          <div class="seg" style="margin-bottom:0;">
+            <button type="button" id="lim40" class="active" onclick="setLimit(40)">은행권 40%</button>
+            <button type="button" id="lim50" onclick="setLimit(50)">2금융 50%</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reverse Max Limit Calculator -->
+      <section class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">추가 가능 주담대 한도 역산</h2>
+        </div>
+        <div class="two-col" style="margin-bottom:8px;">
+          <div class="field">
+            <div class="field-label"><span>적용 금리 (기본)</span></div>
+            <div class="input-wrap has-unit">
+              <input id="revRate" type="number" inputmode="decimal" step="0.1" min="0.1" placeholder="0" oninput="onRevChange()">
+              <span class="unit">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>대출 만기</span></div>
+            <div class="input-wrap has-unit">
+              <input id="revYears" type="number" inputmode="numeric" step="5" min="1" max="50" placeholder="0" oninput="onRevChange()">
+              <span class="unit">년</span>
+            </div>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <div class="field-label"><span>금리 유형</span></div>
+            <select id="revType" onchange="onRevChange()">
+              <option value="cycle5">주기형 (5년)</option>
+              <option value="mixed5">혼합형 (5년)</option>
+              <option value="var">변동형</option>
+              <option value="fixed">순수고정</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>상환 방식</span></div>
+            <select id="revRepay" onchange="onRevChange()">
+              <option value="epi">원리금균등</option>
+              <option value="ep_avg">원금균등 (연평균)</option>
+              <option value="ep">원금균등 (1년차)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="limit-result-box">
+          <div style="font-size:12px; font-weight:600; color:var(--text-sub);">
+            현재 보유 대출 반영 시 추가 가능 한도
+          </div>
+          <div id="revMaxLoan" class="limit-big">0원</div>
+          <div id="revMeta" class="limit-sub">스트레스 금리 포함 적용 금리 0.00%</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Loans List -->
+    <div style="min-width:0;">
+      <section class="card">
+        <div class="card-title-row" style="margin-bottom:8px;">
+          <h2 class="card-title" style="display:inline-flex; align-items:baseline; gap:6px; white-space:nowrap; flex-shrink:0; line-height:1.2;">대출 내역 <span id="loanCount" style="font-family:var(--sans); color:var(--accent); font-size:14px; font-weight:700; font-variant-numeric:tabular-nums;">0건</span></h2>
+          <button type="button" class="btn-ghost" style="padding:4px 9px; font-size:11.5px; color:var(--danger); white-space:nowrap; flex-shrink:0;" onclick="resetLoans()">부채 초기화</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+          <button type="button" class="chip-btn" onclick="addLoan('mortgage')">+ 주담대</button>
+          <button type="button" class="chip-btn" onclick="addLoan('credit')">+ 신용</button>
+          <button type="button" class="chip-btn" onclick="addLoan('direct')">+ 직접입력</button>
+        </div>
+
+        <div id="loanList" class="loan-list"></div>
+
+        <button type="button" class="btn-add" onclick="addLoan('mortgage')">+ 대출 건 추가하기</button>
+
+        <div class="footnote">
+          • 지방 주담대는 2026년 2단계 스트레스 DSR 연장 기준(기본 1.5% × 50% × 유형별 비율), 수도권·규제지역은 3단계(3.0% × 유형별 비율)를 적용합니다.<br>
+          • 신용대출은 총 잔액 1억 원 초과 시 스트레스 금리(1.5%)가 부과되며, 분할상환은 5~10년 약정만기·만기일시 및 마통(한도 전액 기준)은 5년으로 산정됩니다.<br>
+          • 전세대출은 원칙상 DSR 제외 대상이나, 1주택자 수도권·규제지역 등 이자분 산입 대상인 경우에만 추가하세요(원금 불포함·이자만 산입).
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY_INCOME = 'dsr_income_man';
+const STORAGE_KEY_REGION = 'dsr_region';
+const STORAGE_KEY_LIMIT = 'dsr_limit';
+const STORAGE_KEY_LOANS = 'dsr_loans_v1';
+const STORAGE_KEY_REV = 'dsr_rev_v1';
+
+let state = {
+  income: '',
+  region: 'local', // 'local' | 'metro'
+  limit: 40,       // 40 | 50
+  rev: { rate: '', years: '', type: 'cycle5', repay: 'epi' },
+  loans: []
+};
+
+function loadState() {
+  try {
+    const inc = localStorage.getItem(STORAGE_KEY_INCOME);
+    if (inc !== null) state.income = inc === '' ? '' : (isNaN(Number(inc)) ? '' : Number(inc));
+
+    const reg = localStorage.getItem(STORAGE_KEY_REGION);
+    if (reg === 'local' || reg === 'metro') state.region = reg;
+
+    const lim = localStorage.getItem(STORAGE_KEY_LIMIT);
+    if (lim === '40' || lim === '50') state.limit = Number(lim);
+
+    const loansRaw = localStorage.getItem(STORAGE_KEY_LOANS);
+    if (loansRaw) {
+      const parsed = JSON.parse(loansRaw);
+      if (Array.isArray(parsed)) state.loans = parsed;
+    }
+
+    const revRaw = localStorage.getItem(STORAGE_KEY_REV);
+    if (revRaw) {
+      const parsed = JSON.parse(revRaw);
+      if (parsed && typeof parsed === 'object') state.rev = parsed;
+    }
+  } catch (e) {}
+}
+
+function saveKey(key, val) {
+  try {
+    localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val));
+  } catch (e) {}
+}
+
+function getStressRate(loan, totalCreditAmount, region) {
+  // 전세대출, 중도금·이주비, 전세보증금담보, 유가증권담보, 기타담보, 기타대출(할부 등), 연간상환액 직접입력은 스트레스 가산 미적용
+  if (
+    loan.category === 'jeonse' ||
+    loan.category === 'interim' ||
+    loan.category === 'jeonse_deposit' ||
+    loan.category === 'securities' ||
+    loan.category === 'etc_col' ||
+    loan.category === 'etc_1y' ||
+    loan.category === 'direct'
+  ) {
+    return 0;
+  }
+
+  if (loan.category === 'mortgage' || loan.category === 'officetel') {
+    if (!loan.rateType) return 0;
+    const rawYears = Number(loan.years);
+    if (!rawYears || rawYears <= 0) {
+      if (loan.rateType === 'fixed') return 0;
+      if (loan.rateType === 'var') return round2((region === 'metro' ? 3.0 : 1.5) * (region === 'metro' ? 1.0 : 0.5));
+      return 0;
+    }
+    const base = region === 'metro' ? 3.0 : 1.5;
+    const stepRatio = region === 'metro' ? 1.0 : 0.5;
+    const isMetro = region === 'metro';
+    const maxYears = isMetro ? 30 : 40;
+    const years = Math.min(maxYears, Math.max(1, rawYears));
+
+    let fixedYears = 0;
+    let isCycle = false;
+    if (loan.rateType === 'var') return round2(base * stepRatio * 1.0);
+    if (loan.rateType === 'fixed') return 0;
+    if (loan.rateType === 'mixed5') { fixedYears = 5; isCycle = false; }
+    if (loan.rateType === 'cycle5') { fixedYears = 5; isCycle = true; }
+    if (loan.rateType === 'mixed10') { fixedYears = 10; isCycle = false; }
+    if (loan.rateType === 'cycle10') { fixedYears = 10; isCycle = true; }
+
+    const share = fixedYears / years;
+    let typeRatio = 1.0;
+    if (fixedYears < 5) {
+      typeRatio = 1.0;
+    } else if (share >= 0.7) {
+      typeRatio = 0;
+    } else if (share >= 0.5) {
+      typeRatio = isCycle ? (isMetro ? 0.2 : 0.1) : (isMetro ? 0.4 : 0.2);
+    } else if (share >= 0.3) {
+      typeRatio = isCycle ? (isMetro ? 0.3 : 0.2) : (isMetro ? 0.6 : 0.4);
+    } else {
+      typeRatio = isCycle ? (isMetro ? 0.4 : 0.3) : (isMetro ? 0.8 : 0.6);
+    }
+    return round2(base * stepRatio * typeRatio);
+  }
+
+  // Credit or Non-housing / Other
+  if (loan.category === 'credit' && totalCreditAmount <= 10000) {
+    return 0; // 신용대출 총 잔액 1억원 이하 미적용
+  }
+  const base = 1.5;
+  if (loan.rateType === 'credit_5plus' || loan.rateType === 'fixed') return 0;
+  if (loan.rateType === 'credit_3_5') return round2(base * 0.6);
+  return base;
+}
+
+function round2(n) {
+  return Math.round(n * 100) / 100;
+}
+
+function calcAnnualPayment(principalWon, annualRatePct, years, repay, category, region) {
+  if (principalWon <= 0) return 0;
+  const r = (annualRatePct / 100) / 12;
+
+  if (category === 'direct') {
+    // 은행 조회로 확인된 연간 원리금 상환액 직접 입력 (이미 원금+이자 합산액)
+    return principalWon;
+  }
+
+  if (category === 'jeonse') {
+    // 전세자금대출은 원금 불포함, 이자만 산입
+    return principalWon * (annualRatePct / 100);
+  }
+
+  if (category === 'nonhouse' || category === 'securities') {
+    // 오피스텔 외 비주택담보대출 및 유가증권담보대출: 대출총액 ÷ 8년 + 이자
+    return (principalWon / 8) + principalWon * (annualRatePct / 100);
+  }
+
+  if (category === 'interim') {
+    // 중도금 및 이주비(기존 부채 산정 시): 대출총액 ÷ 25년 + 이자
+    return (principalWon / 25) + principalWon * (annualRatePct / 100);
+  }
+
+  if (category === 'jeonse_deposit') {
+    // 전세보증금 담보대출: 대출총액 ÷ 4년 + 이자
+    return (principalWon / 4) + principalWon * (annualRatePct / 100);
+  }
+
+  if (category === 'etc_col') {
+    // 기타담보대출: 대출총액 ÷ 10년 + 이자
+    return (principalWon / 10) + principalWon * (annualRatePct / 100);
+  }
+
+  if (category === 'etc_1y') {
+    // 기타대출(할부·리스·학자금 등): 향후 1년간 실제 상환액(원금 ÷ 1년 + 이자)
+    return principalWon + principalWon * (annualRatePct / 100);
+  }
+
+  if (!years || years <= 0) return 0;
+
+  if (repay === 'bullet') {
+    let dsrYears = 5;
+    if (category === 'mortgage') dsrYears = Math.min(Math.max(years, 1), 10);
+    else if (category === 'officetel') dsrYears = 8;
+    else if (category === 'credit') dsrYears = 5;
+    else if (category === 'card_loan') dsrYears = Math.min(Math.max(years, 1), 3);
+    else dsrYears = 10;
+    const annualPrincipal = principalWon / dsrYears;
+    const annualInterest = principalWon * (annualRatePct / 100);
+    return annualPrincipal + annualInterest;
+  }
+
+  // 분할상환 만기 상한: 주담대(수도권 30년, 일반 40년), 오피스텔(40년), 신용대출 분할상환(5년 이상~10년 이내), 카드론(5년 이내)
+  let cappedYears = years;
+  if (category === 'mortgage') {
+    cappedYears = Math.min(years, region === 'metro' ? 30 : 40);
+  } else if (category === 'officetel') {
+    cappedYears = Math.min(years, 40);
+  } else if (category === 'credit') {
+    cappedYears = Math.min(10, Math.max(5, years));
+  } else if (category === 'card_loan') {
+    cappedYears = Math.min(5, Math.max(1, years));
+  }
+
+  const n = Math.max(1, Math.round(cappedYears * 12));
+  if (r <= 0) return (principalWon / n) * Math.min(12, n);
+
+  if (repay === 'epi') {
+    const factor = Math.pow(1 + r, n);
+    const monthly = (principalWon * r * factor) / (factor - 1);
+    return monthly * Math.min(12, n);
+  }
+
+  if (repay === 'ep_avg') {
+    // 원금균등 전체기간 연평균 (총원금/만기 + 총이자/만기) - 다수 시중은행 DSR 실무 방식
+    const annualPrincipal = principalWon / cappedYears;
+    const annualAvgInterest = principalWon * (annualRatePct / 100) * ((n + 1) / (2 * n));
+    return annualPrincipal + annualAvgInterest;
+  }
+
+  // 원금균등: 최초 1년차(1~12개월) 원리금 합산
+  const monthlyPrincipal = principalWon / n;
+  const months = Math.min(12, n);
+  let sum = 0;
+  for (let m = 0; m < months; m++) {
+    const rem = principalWon - monthlyPrincipal * m;
+    sum += monthlyPrincipal + rem * r;
+  }
+  return sum;
+}
+
+function calcMaxLoan(availAnnualWon, annualRatePct, years, repay) {
+  if (availAnnualWon <= 0) return 0;
+  const r = (annualRatePct / 100) / 12;
+  const n = Math.max(1, Math.round(years * 12));
+
+  if (r <= 0) return availAnnualWon * years;
+
+  if (repay === 'epi') {
+    const monthlyAvail = availAnnualWon / Math.min(12, n);
+    const factor = Math.pow(1 + r, n);
+    return monthlyAvail * (factor - 1) / (r * factor);
+  }
+
+  if (repay === 'ep_avg') {
+    // P/years + P * rate * (n+1)/(2n) = availAnnualWon
+    const coeff = (1 / years) + (annualRatePct / 100) * ((n + 1) / (2 * n));
+    return availAnnualWon / coeff;
+  }
+
+  // 원금균등 1년차 역산: sum_{m=0..11} (P/n + (P - m*P/n)*r) = P * [12/n + r * sum(1 - m/n)]
+  const months = Math.min(12, n);
+  let coeff = 0;
+  for (let m = 0; m < months; m++) {
+    coeff += (1 / n) + (1 - m / n) * r;
+  }
+  return availAnnualWon / coeff;
+}
+
+function formatWonShort(won) {
+  if (!isFinite(won) || won <= 0) return '0원';
+  const man = Math.round(won / 10000);
+  if (man >= 10000) {
+    const eok = Math.floor(man / 10000);
+    const rem = man % 10000;
+    if (eok >= 10000) {
+      const jo = Math.floor(eok / 10000);
+      const eokRem = eok % 10000;
+      let s = `${jo.toLocaleString()}조`;
+      if (eokRem > 0) s += ` ${eokRem.toLocaleString()}억`;
+      if (rem > 0) s += ` ${rem.toLocaleString()}만`;
+      return `${s}원`;
+    }
+    return rem > 0 ? `${eok.toLocaleString()}억 ${rem.toLocaleString()}만원` : `${eok.toLocaleString()}억 원`;
+  }
+  return `${man.toLocaleString()}만원`;
+}
+
+function formatManText(man) {
+  if (!man || man <= 0) return '0원';
+  if (man >= 10000) {
+    const eok = Math.floor(man / 10000);
+    const rem = man % 10000;
+    if (eok >= 10000) {
+      const jo = Math.floor(eok / 10000);
+      const eokRem = eok % 10000;
+      let s = `${jo.toLocaleString()}조`;
+      if (eokRem > 0) s += ` ${eokRem.toLocaleString()}억`;
+      if (rem > 0) s += ` ${rem.toLocaleString()}만`;
+      return `${s} 원`;
+    }
+    return rem > 0 ? `${eok.toLocaleString()}억 ${rem.toLocaleString()}만 원` : `${eok.toLocaleString()}억 원`;
+  }
+  return `${man.toLocaleString()}만 원`;
+}
+
+function renderLoans() {
+  const listEl = document.getElementById('loanList');
+  document.getElementById('loanCount').textContent = `${state.loans.length}건`;
+
+  if (state.loans.length === 0) {
+    listEl.innerHTML = `<div style="padding:18px 12px; text-align:center; font-size:13px; color:var(--text-muted); border:1px dashed var(--border); border-radius:12px;">등록된 부채가 없습니다. 위 버튼이나 아래 버튼으로 대출 또는 조회된 연간상환액을 추가하세요.</div>`;
+    return;
+  }
+
+  const totalCredit = state.loans
+    .filter(l => l.category === 'credit')
+    .reduce((acc, l) => acc + (Number(l.amount) || 0), 0);
+
+  listEl.innerHTML = state.loans.map((loan, idx) => {
+    const stress = getStressRate(loan, totalCredit, state.region);
+    const effRate = round2((Number(loan.rate) || 0) + stress);
+    const annual = calcAnnualPayment((Number(loan.amount) || 0) * 10000, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
+
+    const isMortgageLike = loan.category === 'mortgage' || loan.category === 'officetel';
+    const rateTypeOpts = isMortgageLike
+      ? `
+        ${loan.category === 'mortgage' ? `<option value="" ${!loan.rateType ? 'selected' : ''}>선택</option>` : ''}
+        <option value="cycle5" ${loan.rateType === 'cycle5' ? 'selected' : ''}>주기형 (5년)</option>
+        <option value="mixed5" ${loan.rateType === 'mixed5' ? 'selected' : ''}>혼합형 (5년)</option>
+        <option value="var" ${loan.rateType === 'var' ? 'selected' : ''}>변동형</option>
+        <option value="fixed" ${loan.rateType === 'fixed' ? 'selected' : ''}>순수고정</option>
+      `
+      : `
+        <option value="credit_under3" ${loan.rateType === 'credit_under3' || loan.rateType === 'var' || loan.rateType === 'cycle5' ? 'selected' : ''}>변동·단기 (100%)</option>
+        <option value="credit_3_5" ${loan.rateType === 'credit_3_5' ? 'selected' : ''}>3~5년 고정 (60%)</option>
+        <option value="credit_5plus" ${loan.rateType === 'credit_5plus' || loan.rateType === 'fixed' ? 'selected' : ''}>5년+ 고정 (0%)</option>
+      `;
+
+    const bulletLabel = loan.category === 'credit'
+      ? '만기일시 (5년산정)'
+      : loan.category === 'officetel'
+      ? '만기일시 (8년산정)'
+      : loan.category === 'card_loan'
+      ? '분할상환 외 (최대3년)'
+      : '만기일시';
+
+    return `
+      <div class="loan-item">
+        <div class="loan-head">
+          <div class="loan-title-wrap">
+            <span class="loan-idx">#${idx + 1}</span>
+            <select style="border:none; background:transparent; color:var(--text); font-family:var(--sans); font-size:14px; font-weight:700; outline:none; min-width:0; max-width:100%; flex:1; text-overflow:ellipsis;"
+              onchange="updateLoan(${loan.id}, 'category', this.value)">
+              <option value="mortgage" ${loan.category === 'mortgage' ? 'selected' : ''}>주택담보대출</option>
+              <option value="credit" ${loan.category === 'credit' ? 'selected' : ''}>신용·마통</option>
+              <option value="officetel" ${loan.category === 'officetel' ? 'selected' : ''}>오피스텔 담보</option>
+              <option value="nonhouse" ${loan.category === 'nonhouse' ? 'selected' : ''}>비주택담보 (8년)</option>
+              <option value="interim" ${loan.category === 'interim' ? 'selected' : ''}>중도금·이주비 (25년)</option>
+              <option value="jeonse" ${loan.category === 'jeonse' ? 'selected' : ''}>전세대출 (이자만)</option>
+              <option value="jeonse_deposit" ${loan.category === 'jeonse_deposit' ? 'selected' : ''}>전세보증금 담보 (4년)</option>
+              <option value="securities" ${loan.category === 'securities' ? 'selected' : ''}>유가증권담보 (8년)</option>
+              <option value="etc_col" ${loan.category === 'etc_col' ? 'selected' : ''}>기타담보 (10년)</option>
+              <option value="card_loan" ${loan.category === 'card_loan' ? 'selected' : ''}>카드론 (장기카드대출)</option>
+              <option value="etc_1y" ${loan.category === 'etc_1y' ? 'selected' : ''}>기타·할부·리스 (1년)</option>
+              <option value="direct" ${loan.category === 'direct' ? 'selected' : ''}>연간상환액 직접입력</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+            <span class="loan-result-pill">연 ${formatWonShort(annual)}</span>
+            <button type="button" class="btn-del" onclick="removeLoan(${loan.id})">삭제</button>
+          </div>
+        </div>
+
+        ${loan.category === 'direct' ? `
+        <div class="field" style="margin-bottom:8px;">
+          <div class="field-label"><span>은행 조회 연간 원리금 상환액</span></div>
+          <div class="input-wrap has-unit wide-unit">
+            <input type="number" inputmode="numeric" step="100" min="0" placeholder="0" value="${loan.amount === 0 || loan.amount === '' ? '' : loan.amount}"
+              oninput="updateLoan(${loan.id}, 'amount', this.value === '' ? '' : Number(this.value), true)">
+            <span class="unit">만원/년</span>
+          </div>
+        </div>
+        ` : `
+        <div class="two-col" style="margin-bottom:8px;">
+          <div class="field">
+            <div class="field-label"><span>${loan.category === 'credit' ? '대출/한도액' : '대출금액'}</span></div>
+            <div class="input-wrap has-unit">
+              <input type="number" inputmode="numeric" step="500" min="0" placeholder="0" value="${loan.amount === 0 || loan.amount === '' ? '' : loan.amount}"
+                oninput="updateLoan(${loan.id}, 'amount', this.value === '' ? '' : Number(this.value), true)">
+              <span class="unit">만원</span>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>기본 금리</span></div>
+            <div class="input-wrap has-unit">
+              <input type="number" inputmode="decimal" step="0.1" min="0" placeholder="0" value="${loan.rate === '' || loan.rate === undefined ? '' : loan.rate}"
+                oninput="updateLoan(${loan.id}, 'rate', this.value === '' ? '' : Number(this.value), true)">
+              <span class="unit">%</span>
+            </div>
+          </div>
+        </div>
+        `}
+
+        ${loan.category === 'mortgage' || loan.category === 'officetel' || loan.category === 'credit' || loan.category === 'card_loan' ? `
+        <div class="two-col" style="margin-bottom:8px;">
+          <div class="field">
+            <div class="field-label"><span>만기${loan.category === 'credit' ? ' (분할 5~10년)' : loan.category === 'card_loan' ? ' (분할 5년·외 3년)' : ''}</span></div>
+            <div class="input-wrap has-unit">
+              <input type="number" inputmode="numeric" step="1" min="1" max="50" placeholder="0" value="${loan.years === '' || loan.years === undefined ? '' : loan.years}"
+                oninput="updateLoan(${loan.id}, 'years', this.value === '' ? '' : Number(this.value), true)">
+              <span class="unit">년</span>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>상환방식</span></div>
+            <select onchange="updateLoan(${loan.id}, 'repay', this.value)">
+              <option value="epi" ${loan.repay === 'epi' ? 'selected' : ''}>원리금균등</option>
+              <option value="ep_avg" ${loan.repay === 'ep_avg' ? 'selected' : ''}>원금균등 (연평균)</option>
+              <option value="ep" ${loan.repay === 'ep' ? 'selected' : ''}>원금균등 (1년차)</option>
+              <option value="bullet" ${loan.repay === 'bullet' ? 'selected' : ''}>${bulletLabel}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span>금리 유형 (스트레스 가산)</span></div>
+          <select onchange="updateLoan(${loan.id}, 'rateType', this.value)">
+            ${rateTypeOpts}
+          </select>
+        </div>
+        ` : loan.category === 'nonhouse' ? `
+        <div class="field">
+          <div class="field-label"><span>금리 유형 (스트레스 가산)</span></div>
+          <select onchange="updateLoan(${loan.id}, 'rateType', this.value)">
+            ${rateTypeOpts}
+          </select>
+        </div>
+        ` : ''}
+
+        <div class="stress-note">
+          <span>${loan.category === 'direct' ? '은행 조회 연간상환액 직접 반영' : loan.category === 'jeonse' ? '원금 미포함 · 이자만 산입' : `스트레스 가산 <strong>+${stress.toFixed(2)}%</strong>`}</span>
+          <span>${loan.category === 'direct' ? `월 약 <strong>${formatWonShort(annual / 12)}</strong>` : `적용 금리 <strong>${effRate.toFixed(2)}%</strong>`}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function recalculate() {
+  const incomeWon = Math.max(0, state.income) * 10000;
+  const totalCredit = state.loans
+    .filter(l => l.category === 'credit')
+    .reduce((acc, l) => acc + (Number(l.amount) || 0), 0);
+
+  let annualSum = 0;
+  state.loans.forEach((loan, idx) => {
+    const stress = getStressRate(loan, totalCredit, state.region);
+    const effRate = (Number(loan.rate) || 0) + stress;
+    const annual = calcAnnualPayment((Number(loan.amount) || 0) * 10000, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
+    annualSum += annual;
+
+    const pills = document.querySelectorAll('.loan-result-pill');
+    if (pills[idx]) pills[idx].textContent = `연 ${formatWonShort(annual)}`;
+    const notes = document.querySelectorAll('.stress-note');
+    if (notes[idx]) {
+      notes[idx].innerHTML = loan.category === 'direct'
+        ? `<span>은행 조회 연간상환액 직접 반영</span><span>월 약 <strong>${formatWonShort(annual / 12)}</strong></span>`
+        : `<span>${loan.category === 'jeonse' ? '원금 미포함 · 이자만 산입' : `스트레스 가산 <strong>+${stress.toFixed(2)}%</strong>`}</span><span>적용 금리 <strong>${effRate.toFixed(2)}%</strong></span>`;
+    }
+  });
+
+  const dsr = incomeWon > 0 ? (annualSum / incomeWon) * 100 : 0;
+  const limitAnnualWon = incomeWon * (state.limit / 100);
+  const roomAnnualWon = limitAnnualWon - annualSum;
+
+  const dsrEl = document.getElementById('dsrTotal');
+  const badgeEl = document.getElementById('statusBadge');
+  const fillEl = document.getElementById('gaugeFill');
+
+  dsrEl.textContent = `${dsr.toFixed(2)}%`;
+
+  let cls = 'ok';
+  let badgeTxt = '여유';
+  if (dsr > 70) {
+    cls = 'danger';
+    badgeTxt = '고DSR (70% 초과)';
+  } else if (dsr > state.limit) {
+    cls = 'danger';
+    badgeTxt = `${state.limit}% 초과`;
+  } else if (dsr >= state.limit - 5) {
+    cls = 'warn';
+    badgeTxt = '한도 임박';
+  }
+
+  dsrEl.className = `dsr-value ${cls}`;
+  badgeEl.className = `status-badge status-${cls}`;
+  badgeEl.textContent = badgeTxt;
+
+  const pctWidth = Math.min(100, (dsr / 60) * 100);
+  fillEl.style.width = `${pctWidth}%`;
+  fillEl.style.backgroundColor = cls === 'danger' ? 'var(--danger)' : cls === 'warn' ? 'var(--warn)' : 'var(--ok)';
+  document.getElementById('gaugeLimitMark').style.left = `${(state.limit / 60) * 100}%`;
+  document.getElementById('roomLabel').textContent = `${state.limit}%까지 여력`;
+
+  document.getElementById('annualTotal').textContent = formatWonShort(annualSum);
+  document.getElementById('monthlyTotal').textContent = formatWonShort(annualSum / 12);
+  document.getElementById('annualRoom').textContent = roomAnnualWon >= 0
+    ? `${formatWonShort(roomAnnualWon)}/년`
+    : `-${formatWonShort(Math.abs(roomAnnualWon))}/년`;
+
+  // Reverse Max Loan (with regional max maturity cap: metro 30y, local 40y)
+  const revMaxYears = state.region === 'metro' ? 30 : 40;
+  const revRawYears = Number(state.rev.years);
+  const revRawRate = Number(state.rev.rate);
+  const hasRevInputs = revRawYears > 0 && state.rev.rate !== '' && !isNaN(revRawRate);
+  const revCappedYears = hasRevInputs ? Math.min(revMaxYears, Math.max(1, revRawYears)) : 0;
+  const pseudoLoan = { category: 'mortgage', years: revCappedYears, rateType: state.rev.type };
+  const revStress = hasRevInputs ? getStressRate(pseudoLoan, 0, state.region) : 0;
+  const revEff = hasRevInputs ? round2(revRawRate + revStress) : 0;
+  const maxLoanWon = hasRevInputs ? calcMaxLoan(roomAnnualWon, revEff, revCappedYears, state.rev.repay) : 0;
+
+  const capNote = hasRevInputs && revRawYears > revMaxYears ? ` (산정만기 ${revMaxYears}년 상한)` : '';
+  document.getElementById('revMaxLoan').textContent = !hasRevInputs
+    ? '금리·만기 입력'
+    : (maxLoanWon > 0 ? formatWonShort(maxLoanWon) : '추가 여력 없음');
+  document.getElementById('revMeta').textContent = hasRevInputs
+    ? `기본 ${revRawRate.toFixed(2)}% + 스트레스 ${revStress.toFixed(2)}% = 적용 금리 ${revEff.toFixed(2)}%${capNote}`
+    : '역산할 금리와 만기를 입력해 주세요';
+
+  // Update Gauge Projection & Boundary Markers
+  const projEl = document.getElementById('gaugeProj');
+  const markerNow = document.getElementById('markerNow');
+  const markerProj = document.getElementById('markerProj');
+  const legendNowDot = document.getElementById('legendNowDot');
+  const legendProjWrap = document.getElementById('legendProjWrap');
+  const legendProjLoan = document.getElementById('legendProjLoan');
+
+  const barColor = cls === 'danger' ? 'var(--danger)' : cls === 'warn' ? 'var(--warn)' : 'var(--ok)';
+  const barSoft = cls === 'danger' ? 'var(--danger-soft)' : cls === 'warn' ? 'var(--warn-soft)' : 'var(--ok-soft)';
+  legendNowDot.style.background = barColor;
+  markerNow.style.color = barColor;
+  markerNow.style.background = barSoft;
+
+  const nowLeft = Math.min(92, Math.max(6, pctWidth));
+  markerNow.textContent = `${dsr.toFixed(2)}%`;
+  markerNow.style.left = `${nowLeft}%`;
+
+  if (maxLoanWon > 0 && incomeWon > 0 && hasRevInputs) {
+    const projAnnual = calcAnnualPayment(maxLoanWon, revEff, revCappedYears, state.rev.repay, 'mortgage', state.region);
+    const projDsr = ((annualSum + projAnnual) / incomeWon) * 100;
+    const projWidth = Math.min(100, (projDsr / 60) * 100);
+    const projLeft = Math.min(92, Math.max(6, projWidth));
+    projEl.style.width = `${projWidth}%`;
+    legendProjWrap.style.display = '';
+    legendProjLoan.textContent = `+${formatWonShort(maxLoanWon)} 가능`;
+    legendProjLoan.style.color = 'var(--accent)';
+
+    markerProj.style.display = '';
+    markerProj.textContent = `${projDsr.toFixed(2)}%`;
+    markerProj.style.left = `${projLeft}%`;
+    if (Math.abs(projLeft - nowLeft) < 15) {
+      markerNow.style.transform = 'translateX(-95%)';
+      markerProj.style.transform = 'translateX(-5%)';
+    } else {
+      markerNow.style.transform = 'translateX(-50%)';
+      markerProj.style.transform = 'translateX(-50%)';
+    }
+  } else {
+    projEl.style.width = '0%';
+    legendProjWrap.style.display = 'none';
+    legendProjLoan.textContent = dsr >= state.limit ? '추가 여력 없음' : '여력 0원';
+    legendProjLoan.style.color = 'var(--text-muted)';
+    markerProj.style.display = 'none';
+    markerNow.style.transform = 'translateX(-50%)';
+  }
+}
+
+function syncControlsUI() {
+  document.getElementById('incomeInput').value = state.income === '' ? '' : state.income;
+  document.getElementById('incomeWon').textContent = formatManText(Number(state.income) || 0);
+
+  document.getElementById('regLocal').classList.toggle('active', state.region === 'local');
+  document.getElementById('regMetro').classList.toggle('active', state.region === 'metro');
+  document.getElementById('regionHint').textContent = state.region === 'local'
+    ? '2단계 (지방 50% 적용)'
+    : '3단계 (수도권 100% 적용)';
+
+  document.getElementById('lim40').classList.toggle('active', state.limit === 40);
+  document.getElementById('lim50').classList.toggle('active', state.limit === 50);
+
+  document.getElementById('revRate').value = state.rev.rate;
+  document.getElementById('revYears').value = state.rev.years;
+  document.getElementById('revType').value = state.rev.type;
+  document.getElementById('revRepay').value = state.rev.repay;
+}
+
+function setRegion(r) {
+  state.region = r;
+  saveKey(STORAGE_KEY_REGION, r);
+  syncControlsUI();
+  recalculate();
+}
+
+function setLimit(l) {
+  state.limit = l;
+  saveKey(STORAGE_KEY_LIMIT, String(l));
+  syncControlsUI();
+  recalculate();
+}
+
+function onIncomeChange() {
+  const raw = document.getElementById('incomeInput').value;
+  if (raw === '') {
+    state.income = '';
+    document.getElementById('incomeWon').textContent = '0원';
+    saveKey(STORAGE_KEY_INCOME, '');
+    recalculate();
+    return;
+  }
+  const val = Number(raw);
+  state.income = isNaN(val) ? '' : Math.max(0, val);
+  document.getElementById('incomeWon').textContent = formatManText(Number(state.income) || 0);
+  saveKey(STORAGE_KEY_INCOME, String(state.income));
+  recalculate();
+}
+
+function addIncome(delta) {
+  state.income = Math.max(0, (Number(state.income) || 0) + delta);
+  saveKey(STORAGE_KEY_INCOME, String(state.income));
+  syncControlsUI();
+  recalculate();
+}
+
+function setIncome(val) {
+  state.income = val;
+  saveKey(STORAGE_KEY_INCOME, String(state.income));
+  syncControlsUI();
+  recalculate();
+}
+
+function onRevChange() {
+  const rRaw = document.getElementById('revRate').value;
+  const yRaw = document.getElementById('revYears').value;
+  state.rev = {
+    rate: rRaw === '' ? '' : Number(rRaw),
+    years: yRaw === '' ? '' : Number(yRaw),
+    type: document.getElementById('revType').value,
+    repay: document.getElementById('revRepay').value
+  };
+  saveKey(STORAGE_KEY_REV, state.rev);
+  recalculate();
+}
+
+function updateLoan(id, field, value, skipRender) {
+  const loan = state.loans.find(l => l.id === id);
+  if (!loan) return;
+  loan[field] = value;
+
+  if (field === 'category') {
+    if (value === 'credit') {
+      loan.years = 5;
+      loan.repay = 'bullet';
+      loan.rateType = 'credit_under3';
+    } else if (value === 'mortgage') {
+      loan.years = '';
+      loan.repay = 'epi';
+      loan.rateType = '';
+    } else if (value === 'officetel') {
+      loan.years = '';
+      loan.repay = 'epi';
+      loan.rateType = 'var';
+    } else if (value === 'nonhouse') {
+      loan.years = 8;
+      loan.repay = 'bullet';
+      loan.rateType = 'credit_under3';
+    } else if (value === 'interim') {
+      loan.years = 25;
+      loan.repay = 'bullet';
+      loan.rateType = 'fixed';
+    } else if (value === 'jeonse') {
+      loan.years = 2;
+      loan.repay = 'bullet';
+      loan.rateType = 'fixed';
+    } else if (value === 'jeonse_deposit') {
+      loan.years = 4;
+      loan.repay = 'bullet';
+      loan.rateType = 'fixed';
+    } else if (value === 'securities') {
+      loan.years = 8;
+      loan.repay = 'bullet';
+      loan.rateType = 'fixed';
+    } else if (value === 'etc_col') {
+      loan.years = 10;
+      loan.repay = 'bullet';
+      loan.rateType = 'fixed';
+    } else if (value === 'card_loan') {
+      loan.years = '';
+      loan.repay = 'epi';
+      loan.rateType = 'credit_under3';
+    } else if (value === 'etc_1y') {
+      loan.years = 1;
+      loan.repay = 'bullet';
+      loan.rateType = 'fixed';
+    } else if (value === 'direct') {
+      loan.years = 1;
+      loan.repay = 'bullet';
+      loan.rateType = 'fixed';
+    }
+  }
+
+  saveKey(STORAGE_KEY_LOANS, state.loans);
+  if (!skipRender) renderLoans();
+  recalculate();
+}
+
+function addLoan(category) {
+  const nextId = state.loans.reduce((m, l) => Math.max(m, l.id), 0) + 1;
+  state.loans.push({
+    id: nextId,
+    category,
+    amount: '',
+    rate: '',
+    years: category === 'credit' ? 5 : '',
+    repay: category === 'credit' || category === 'direct' ? 'bullet' : 'epi',
+    rateType: category === 'mortgage' ? '' : category === 'officetel' ? 'var' : category === 'direct' ? 'fixed' : 'credit_under3'
+  });
+  saveKey(STORAGE_KEY_LOANS, state.loans);
+  renderLoans();
+  recalculate();
+}
+
+function removeLoan(id) {
+  state.loans = state.loans.filter(l => l.id !== id);
+  saveKey(STORAGE_KEY_LOANS, state.loans);
+  renderLoans();
+  recalculate();
+}
+
+function resetLoans() {
+  state.loans = [];
+  saveKey(STORAGE_KEY_LOANS, state.loans);
+  renderLoans();
+  recalculate();
+}
+
+function resetAll() {
+  state = {
+    income: '',
+    region: 'local',
+    limit: 40,
+    rev: { rate: '', years: '', type: 'cycle5', repay: 'epi' },
+    loans: []
+  };
+  saveKey(STORAGE_KEY_INCOME, '');
+  saveKey(STORAGE_KEY_REGION, state.region);
+  saveKey(STORAGE_KEY_LIMIT, String(state.limit));
+  saveKey(STORAGE_KEY_LOANS, state.loans);
+  saveKey(STORAGE_KEY_REV, state.rev);
+  syncControlsUI();
+  renderLoans();
+  recalculate();
+}
+
+loadState();
+syncControlsUI();
+renderLoans();
+recalculate();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
