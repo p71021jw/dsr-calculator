@@ -975,6 +975,10 @@
               <span id="spouseWon" style="font-family:var(--mono); font-size:11px; color:var(--text-muted);">0원</span>
             </div>
             <div class="input-wrap has-unit short-unit">
+              <button type="button" id="undoSpouseIncomeBtn" onclick="undoSpouseIncome()" disabled aria-label="배우자 소득 입력 되돌리기" title="되돌리기"
+                style="margin-right:7px; width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border-strong, #9ca3af); background:var(--surface-sub); color:var(--text); border-radius:7px; cursor:pointer; flex-shrink:0; opacity:0.9;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+              </button>
               <input id="spouseIncomeInput" type="text" inputmode="numeric" placeholder="배우자 연소득 0" oninput="onSpouseIncomeChange()" style="flex:0 1 auto;">
               <span class="unit" style="margin-right:8px;">원</span>
               <button type="button" id="clearSpouseIncomeBtn" onclick="clearSpouseIncome()" disabled aria-label="배우자 연소득 지우기" title="지우기"
@@ -1784,22 +1788,31 @@ function toggleSpouseIncome() {
 }
 
 const incomeUndoStack = [];
+const spouseIncomeUndoStack = [];
 
 function pushIncomeHistory() {
-  const snap = { income: state.income, spouseIncome: state.spouseIncome };
+  const snap = state.income;
   const last = incomeUndoStack[incomeUndoStack.length - 1];
-  if (last && last.income === snap.income && last.spouseIncome === snap.spouseIncome) return;
+  if (last === snap) return;
   incomeUndoStack.push(snap);
   if (incomeUndoStack.length > 30) incomeUndoStack.shift();
   updateUndoIncomeBtn();
 }
 
+function pushSpouseIncomeHistory() {
+  const snap = state.spouseIncome;
+  const last = spouseIncomeUndoStack[spouseIncomeUndoStack.length - 1];
+  if (last === snap) return;
+  spouseIncomeUndoStack.push(snap);
+  if (spouseIncomeUndoStack.length > 30) spouseIncomeUndoStack.shift();
+  updateUndoIncomeBtn();
+}
+
 function updateUndoIncomeBtn() {
   const btn = document.getElementById('undoIncomeBtn');
-  if (btn) {
-    const has = incomeUndoStack.length > 0;
-    btn.disabled = !has;
-  }
+  if (btn) btn.disabled = incomeUndoStack.length === 0;
+  const sBtn = document.getElementById('undoSpouseIncomeBtn');
+  if (sBtn) sBtn.disabled = spouseIncomeUndoStack.length === 0;
   const clr = document.getElementById('clearIncomeBtn');
   if (clr) {
     const hasVal = state.income !== '' && Number(state.income) > 0;
@@ -1825,7 +1838,7 @@ function clearIncome() {
 function clearSpouseIncome() {
   if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
   if (state.spouseIncome === '' || state.spouseIncome === null || state.spouseIncome === undefined) return;
-  pushIncomeHistory();
+  pushSpouseIncomeHistory();
   state.spouseIncome = '';
   saveKey(STORAGE_KEY_SPOUSE_INCOME, '');
   syncControlsUI();
@@ -1835,10 +1848,16 @@ function clearSpouseIncome() {
 function undoIncome() {
   if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
   if (incomeUndoStack.length === 0) return;
-  const prev = incomeUndoStack.pop();
-  state.income = prev.income;
-  state.spouseIncome = prev.spouseIncome;
+  state.income = incomeUndoStack.pop();
   saveKey(STORAGE_KEY_INCOME, state.income === '' ? '' : String(state.income));
+  syncControlsUI();
+  recalculate();
+}
+
+function undoSpouseIncome() {
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+  if (spouseIncomeUndoStack.length === 0) return;
+  state.spouseIncome = spouseIncomeUndoStack.pop();
   saveKey(STORAGE_KEY_SPOUSE_INCOME, state.spouseIncome === '' ? '' : String(state.spouseIncome));
   syncControlsUI();
   recalculate();
@@ -1869,7 +1888,7 @@ function onSpouseIncomeChange() {
   const el = document.getElementById('spouseIncomeInput');
   const digits = (el.value || '').replace(/[^0-9]/g, '');
   const nextVal = digits === '' ? '' : Math.max(0, Math.round(Number(digits)));
-  if (nextVal !== state.spouseIncome) pushIncomeHistory();
+  if (nextVal !== state.spouseIncome) pushSpouseIncomeHistory();
   if (digits === '') {
     el.value = '';
     state.spouseIncome = '';
