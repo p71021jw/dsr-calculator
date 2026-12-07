@@ -910,15 +910,15 @@
     </div>
     <div class="summary-grid">
       <div class="stat-box">
-        <div class="stat-k">현 부채 연간상환액</div>
+        <div class="stat-k">현 대출 연간상환액</div>
         <div id="annualTotal" class="stat-v">0원</div>
       </div>
       <div class="stat-box">
-        <div class="stat-k">신규 부채 연간상환액</div>
+        <div class="stat-k">신규 대출 연간상환액</div>
         <div id="monthlyTotal" class="stat-v">0원</div>
       </div>
       <div class="stat-box">
-        <div id="roomLabel" class="stat-k">총 부채 연간상환액</div>
+        <div id="roomLabel" class="stat-k">총 대출 연간상환액</div>
         <div id="annualRoom" class="stat-v">0원</div>
       </div>
     </div>
@@ -1626,7 +1626,7 @@ function recalculate() {
   const capNote = hasRevInputs && revRawYears > revMaxYears ? ` (산정만기 ${revMaxYears}년 상한)` : '';
   document.getElementById('revMaxLoan').textContent = !hasRevInputs
     ? '0원'
-    : (maxLoanWon > 0 ? `${maxLoanWon.toLocaleString('ko-KR')}원` : '추가 여력 없음');
+    : (maxLoanWon > 0 ? `${maxLoanWon.toLocaleString('ko-KR')}원` : '예상 가능액 없음');
   document.getElementById('revMeta').textContent = hasRevInputs
     ? `기본 ${revRawRate.toFixed(2)}% + 스트레스 ${revStress.toFixed(2)}% = DSR 적용금리 ${revEff.toFixed(2)}%${capNote}`
     : '대출 조건을 입력해 주세요';
@@ -1725,7 +1725,7 @@ function recalculate() {
     document.getElementById('annualRoom').textContent = formatWonShort(annualSum);
     projEl.style.width = '0%';
     legendProjWrap.style.display = 'none';
-    legendProjLoan.textContent = dsr >= state.limit ? '추가 여력 없음' : '여력 0원';
+    legendProjLoan.textContent = dsr >= state.limit ? '예상 가능액 없음' : '예상 가능액 0원';
     legendProjLoan.style.color = 'var(--text-muted)';
     markerProj.style.display = 'none';
     markerNow.style.transform = 'translateX(-50%)';
