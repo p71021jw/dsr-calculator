@@ -8,6 +8,31 @@ REPO=dsr-calculator
 DIR="$(cd "$(dirname "$0")" && pwd)"
 BRANCH=main
 
+echo "== 0) mini-apps/dsr-calculator/index.html 동기화 및 PWA 태그 주입 =="
+python3 - <<PY
+from pathlib import Path
+src = Path("$DIR/../../mini-apps/dsr-calculator/index.html").read_text(encoding="utf-8")
+pwa_head = """<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#006667">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1415">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DSR 계산기">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">"""
+pwa_sw = """<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js').catch(function() {});
+  });
+}
+</script>
+</body>"""
+out = src.replace('<meta name="color-scheme" content="light dark">', pwa_head, 1).replace('</body>', pwa_sw, 1)
+Path("$DIR/index.html").write_text(out, encoding="utf-8")
+PY
+
 echo "== 1) 저장소 접근 확인 =="
 if ! gh api "repos/$OWNER/$REPO" --jq '.full_name' 2>/dev/null; then
   echo "REPO_NOT_ACCESSIBLE: 저장소가 없거나 GitHub 연결 권한 범위에 없습니다."
