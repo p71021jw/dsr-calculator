@@ -2234,6 +2234,11 @@ function updateLoan(id, field, value, skipRender) {
   loan[field] = value;
 
   if (field === 'category') {
+    loan.amount = '';
+    loan.monthlyAmount = '';
+    loan.directAnnualWon = '';
+    loan.directMonthlyWon = '';
+    loan.rate = '';
     if (value === 'credit') {
       loan.years = 5;
       loan.repay = 'bullet';
@@ -2282,9 +2287,6 @@ function updateLoan(id, field, value, skipRender) {
       loan.years = 1;
       loan.repay = 'bullet';
       loan.rateType = 'fixed';
-      const aWon = loan.amount > 0 ? Math.round(Number(loan.amount) * 10000) : '';
-      loan.directAnnualWon = aWon;
-      loan.directMonthlyWon = aWon > 0 ? Math.round(aWon / 12) : '';
     }
   }
 
