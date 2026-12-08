@@ -1538,7 +1538,7 @@ function renderLoans() {
             </select>
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-            <span class="loan-result-pill">연 ${formatWonShort(annual)}</span>
+            ${loan.category === 'direct' ? '' : `<span class="loan-result-pill">연 ${formatWonShort(annual)}</span>`}
             <button type="button" class="toggle-pill ${isExcluded ? '' : 'active'}" onclick="toggleLoanInclude(${loan.id})">${isExcluded ? '제외' : '포함'}</button>
             <button ${dis} type="button" class="btn-del" onclick="removeLoan(${loan.id})">삭제</button>
           </div>
@@ -1631,7 +1631,7 @@ function renderLoans() {
 
         <div class="stress-note">
           <span>${loan.category === 'direct' ? '연간 · 월 납입액 자동 연동' : loan.category === 'jeonse' ? '원금 미포함 · 이자만 산입' : `스트레스 가산 <strong>+${stress.toFixed(2)}%</strong>`}</span>
-          <span>${loan.category === 'direct' ? '스트레스 가산 <strong>없음</strong>' : `적용 금리 <strong>${effRate.toFixed(2)}%</strong>`}</span>
+          ${loan.category === 'direct' ? '' : `<span>적용 금리 <strong>${effRate.toFixed(2)}%</strong></span>`}
         </div>
       </div>
     `;
@@ -1669,7 +1669,7 @@ function recalculate() {
     const noteEl = loanItem ? loanItem.querySelector('.stress-note') : null;
     if (noteEl) {
       noteEl.innerHTML = loan.category === 'direct'
-        ? `<span>연간 · 월 납입액 자동 연동</span><span>스트레스 가산 <strong>없음</strong></span>`
+        ? `<span>연간 · 월 납입액 자동 연동</span>`
         : `<span>${loan.category === 'jeonse' ? '원금 미포함 · 이자만 산입' : `스트레스 가산 <strong>+${stress.toFixed(2)}%</strong>`}</span><span>적용 금리 <strong>${effRate.toFixed(2)}%</strong></span>`;
     }
   });
