@@ -1529,11 +1529,11 @@ function renderLoans() {
         </div>
 
         ${loan.category === 'direct' ? `
-        <div class="two-col" style="margin-bottom:8px;">
-          <div class="field">
-            <div class="field-label">
-              <span>연간 상환액</span>
-              <span class="loan-amt-won" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${formatWonExact(Number(directAnnualWon) || 0)}</span>
+        <div class="two-col" style="margin-bottom:8px; align-items:end;">
+          <div class="field" style="min-width:0;">
+            <div class="field-label" style="gap:4px; white-space:nowrap;">
+              <span>연 상환액</span>
+              <span class="loan-amt-won" style="font-family:var(--mono); font-size:10.5px; letter-spacing:-0.02em; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis;">${formatWonExact(Number(directAnnualWon) || 0)}</span>
             </div>
             <div class="input-wrap has-unit wide-unit">
               <input ${dis} id="directAnnual_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${directAnnualWon === 0 || directAnnualWon === '' ? '' : Number(directAnnualWon).toLocaleString('ko-KR')}"
@@ -1541,10 +1541,10 @@ function renderLoans() {
               <span class="unit">원/년</span>
             </div>
           </div>
-          <div class="field">
-            <div class="field-label">
+          <div class="field" style="min-width:0;">
+            <div class="field-label" style="gap:4px; white-space:nowrap;">
               <span>월 납입액</span>
-              <span id="directMonthlyWon_${loan.id}" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${formatWonExact(Number(directMonthlyWon) || 0)}</span>
+              <span id="directMonthlyWon_${loan.id}" style="font-family:var(--mono); font-size:10.5px; letter-spacing:-0.02em; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis;">${formatWonExact(Number(directMonthlyWon) || 0)}</span>
             </div>
             <div class="input-wrap has-unit wide-unit">
               <input ${dis} id="directMonthly_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${directMonthlyWon === 0 || directMonthlyWon === '' ? '' : Number(directMonthlyWon).toLocaleString('ko-KR')}"
