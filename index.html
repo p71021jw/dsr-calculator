@@ -1515,27 +1515,47 @@ function renderLoans() {
       ? '분할상환 외 (최대 3년)'
       : '만기일시';
 
+    const catLabels = {
+      mortgage: '주택담보대출',
+      credit: '신용·마통',
+      officetel: '오피스텔 담보',
+      nonhouse: '비주택 담보 (8년)',
+      interim: '중도금·이주비 (25년)',
+      jeonse: '전세대출 (이자만)',
+      jeonse_deposit: '전세보증금 담보 (4년)',
+      securities: '유가증권 담보 (8년)',
+      etc_col: '기타 담보 (10년)',
+      card_loan: '카드론 (장기카드대출)',
+      etc_1y: '기타·할부·리스 (1년)',
+      direct: '연간상환액 직접입력'
+    };
+    const catLabel = catLabels[loan.category] || '주택담보대출';
+
     const dis = isExcluded ? 'disabled' : '';
     return `
       <div class="loan-item ${isExcluded ? 'excluded' : ''}">
         <div class="loan-head">
           <div class="loan-title-wrap">
             <span class="loan-color-dot" style="display:none; width:10px; height:10px; border-radius:50%; flex-shrink:0;"></span>
-            <select ${dis} style="border:none; background:transparent; color:var(--text); font-family:var(--sans); font-size:14px; font-weight:700; outline:none; min-width:0; max-width:100%; flex:1; text-overflow:ellipsis;"
-              onchange="updateLoan(${loan.id}, 'category', this.value)">
-              <option value="mortgage" ${loan.category === 'mortgage' ? 'selected' : ''}>주택담보대출</option>
-              <option value="credit" ${loan.category === 'credit' ? 'selected' : ''}>신용·마통</option>
-              <option value="officetel" ${loan.category === 'officetel' ? 'selected' : ''}>오피스텔 담보</option>
-              <option value="nonhouse" ${loan.category === 'nonhouse' ? 'selected' : ''}>비주택 담보 (8년)</option>
-              <option value="interim" ${loan.category === 'interim' ? 'selected' : ''}>중도금·이주비 (25년)</option>
-              <option value="jeonse" ${loan.category === 'jeonse' ? 'selected' : ''}>전세대출 (이자만)</option>
-              <option value="jeonse_deposit" ${loan.category === 'jeonse_deposit' ? 'selected' : ''}>전세보증금 담보 (4년)</option>
-              <option value="securities" ${loan.category === 'securities' ? 'selected' : ''}>유가증권 담보 (8년)</option>
-              <option value="etc_col" ${loan.category === 'etc_col' ? 'selected' : ''}>기타 담보 (10년)</option>
-              <option value="card_loan" ${loan.category === 'card_loan' ? 'selected' : ''}>카드론 (장기카드대출)</option>
-              <option value="etc_1y" ${loan.category === 'etc_1y' ? 'selected' : ''}>기타·할부·리스 (1년)</option>
-              <option value="direct" ${loan.category === 'direct' ? 'selected' : ''}>연간상환액 직접입력</option>
-            </select>
+            <div style="position:relative; display:inline-flex; align-items:center; gap:3px; min-width:0; max-width:100%;">
+              <span style="font-family:var(--sans); font-size:14px; font-weight:700; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${catLabel}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; color:var(--text-sub); margin-top:1px;" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              <select ${dis} style="position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px;"
+                onchange="updateLoan(${loan.id}, 'category', this.value)">
+                <option value="mortgage" ${loan.category === 'mortgage' ? 'selected' : ''}>주택담보대출</option>
+                <option value="credit" ${loan.category === 'credit' ? 'selected' : ''}>신용·마통</option>
+                <option value="officetel" ${loan.category === 'officetel' ? 'selected' : ''}>오피스텔 담보</option>
+                <option value="nonhouse" ${loan.category === 'nonhouse' ? 'selected' : ''}>비주택 담보 (8년)</option>
+                <option value="interim" ${loan.category === 'interim' ? 'selected' : ''}>중도금·이주비 (25년)</option>
+                <option value="jeonse" ${loan.category === 'jeonse' ? 'selected' : ''}>전세대출 (이자만)</option>
+                <option value="jeonse_deposit" ${loan.category === 'jeonse_deposit' ? 'selected' : ''}>전세보증금 담보 (4년)</option>
+                <option value="securities" ${loan.category === 'securities' ? 'selected' : ''}>유가증권 담보 (8년)</option>
+                <option value="etc_col" ${loan.category === 'etc_col' ? 'selected' : ''}>기타 담보 (10년)</option>
+                <option value="card_loan" ${loan.category === 'card_loan' ? 'selected' : ''}>카드론 (장기카드대출)</option>
+                <option value="etc_1y" ${loan.category === 'etc_1y' ? 'selected' : ''}>기타·할부·리스 (1년)</option>
+                <option value="direct" ${loan.category === 'direct' ? 'selected' : ''}>연간상환액 직접입력</option>
+              </select>
+            </div>
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
             ${loan.category === 'direct' ? '' : `<span class="loan-result-pill">연 ${formatWonShort(annual)}</span>`}
