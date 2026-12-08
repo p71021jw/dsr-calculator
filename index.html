@@ -687,7 +687,7 @@
   }
 
   .loan-result-pill {
-    font-family: var(--mono);
+    font-family: var(--sans);
     font-size: 12px;
     font-weight: 700;
     color: var(--text);
@@ -1454,9 +1454,12 @@ function formatWonExact(won) {
   if (!isFinite(won) || won <= 0) return '0원';
   const man = Math.floor(won / 10000);
   const tail = won % 10000;
-  if (man <= 0) return `${won.toLocaleString()}원`;
+  const tailText = tail > 0
+    ? (tail % 1000 === 0 ? `${tail / 1000}천원` : `${tail.toLocaleString()}원`)
+    : '';
+  if (man <= 0) return tailText || `${won.toLocaleString()}원`;
   const manPart = formatManText(man).replace(/원$/, '');
-  return tail > 0 ? `${manPart} ${tail.toLocaleString()}원` : `${manPart}원`;
+  return tail > 0 ? `${manPart}${tailText}` : `${manPart}원`;
 }
 
 function renderLoans() {
@@ -1537,7 +1540,7 @@ function renderLoans() {
           <div class="field" style="min-width:0;">
             <div class="field-label" style="gap:4px; white-space:nowrap;">
               <span>연간 상환액</span>
-              <span class="loan-amt-won" style="font-family:var(--mono); font-size:10px; letter-spacing:-0.02em; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis;">${formatWonExact(Number(directAnnualWon) || 0)}</span>
+              <span class="loan-amt-won" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:10.5px; letter-spacing:-0.02em; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis;">${formatWonExact(Number(directAnnualWon) || 0)}</span>
             </div>
             <div class="input-wrap has-unit wide-unit">
               <input ${dis} id="directAnnual_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${directAnnualWon === 0 || directAnnualWon === '' ? '' : Number(directAnnualWon).toLocaleString('ko-KR')}"
@@ -1548,7 +1551,7 @@ function renderLoans() {
           <div class="field" style="min-width:0;">
             <div class="field-label" style="gap:4px; white-space:nowrap;">
               <span>월 납입액</span>
-              <span id="directMonthlyWon_${loan.id}" style="font-family:var(--mono); font-size:10.5px; letter-spacing:-0.02em; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis;">${formatWonExact(Number(directMonthlyWon) || 0)}</span>
+              <span id="directMonthlyWon_${loan.id}" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:10.5px; letter-spacing:-0.02em; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis;">${formatWonExact(Number(directMonthlyWon) || 0)}</span>
             </div>
             <div class="input-wrap has-unit wide-unit">
               <input ${dis} id="directMonthly_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${directMonthlyWon === 0 || directMonthlyWon === '' ? '' : Number(directMonthlyWon).toLocaleString('ko-KR')}"
