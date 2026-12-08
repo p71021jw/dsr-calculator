@@ -1473,6 +1473,7 @@ function renderLoans() {
     const stress = getStressRate(loan, totalCredit, state.region);
     const effRate = round2((Number(loan.rate) || 0) + stress);
     const annual = calcAnnualPayment((Number(loan.amount) || 0) * 10000, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
+    const directMonthly = loan.monthlyAmount !== undefined ? loan.monthlyAmount : (loan.amount > 0 ? Math.round((Number(loan.amount) / 12) * 10) / 10 : '');
 
     const isMortgageLike = loan.category === 'mortgage' || loan.category === 'officetel';
     const rateTypeOpts = isMortgageLike
@@ -1527,15 +1528,28 @@ function renderLoans() {
         </div>
 
         ${loan.category === 'direct' ? `
-        <div class="field" style="margin-bottom:8px;">
-          <div class="field-label">
-            <span>은행 조회 연간 원리금 상환액</span>
-            <span class="loan-amt-won" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${formatManText(Number(loan.amount) || 0)}</span>
+        <div class="two-col" style="margin-bottom:8px;">
+          <div class="field">
+            <div class="field-label">
+              <span>연간 상환액</span>
+              <span class="loan-amt-won" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${formatManText(Number(loan.amount) || 0)}</span>
+            </div>
+            <div class="input-wrap has-unit wide-unit">
+              <input ${dis} id="directAnnual_${loan.id}" type="number" inputmode="decimal" step="any" min="0" placeholder="0" value="${loan.amount === 0 || loan.amount === '' ? '' : loan.amount}"
+                oninput="updateDirectAmount(${loan.id}, 'annual', this.value)">
+              <span class="unit">만원/년</span>
+            </div>
           </div>
-          <div class="input-wrap has-unit wide-unit">
-            <input ${dis} type="number" inputmode="numeric" step="100" min="0" placeholder="0" value="${loan.amount === 0 || loan.amount === '' ? '' : loan.amount}"
-              oninput="updateLoan(${loan.id}, 'amount', this.value === '' ? '' : Number(this.value), true)">
-            <span class="unit">만원/년</span>
+          <div class="field">
+            <div class="field-label">
+              <span>월 납입액</span>
+              <span id="directMonthlyWon_${loan.id}" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${formatManText(Number(directMonthly) || 0)}</span>
+            </div>
+            <div class="input-wrap has-unit wide-unit">
+              <input ${dis} id="directMonthly_${loan.id}" type="number" inputmode="decimal" step="any" min="0" placeholder="0" value="${directMonthly === 0 || directMonthly === '' ? '' : directMonthly}"
+                oninput="updateDirectAmount(${loan.id}, 'monthly', this.value)">
+              <span class="unit">만원/월</span>
+            </div>
           </div>
         </div>
         ` : `
@@ -1599,7 +1613,7 @@ function renderLoans() {
         ` : ''}
 
         <div class="stress-note">
-          <span>${loan.category === 'direct' ? '은행 조회 연간상환액 직접 반영' : loan.category === 'jeonse' ? '원금 미포함 · 이자만 산입' : `스트레스 가산 <strong>+${stress.toFixed(2)}%</strong>`}</span>
+          <span>${loan.category === 'direct' ? '연간 · 월 납입액 자동 연동' : loan.category === 'jeonse' ? '원금 미포함 · 이자만 산입' : `스트레스 가산 <strong>+${stress.toFixed(2)}%</strong>`}</span>
           <span>${loan.category === 'direct' ? `월 약 <strong>${formatWonShort(annual / 12)}</strong>` : `적용 금리 <strong>${effRate.toFixed(2)}%</strong>`}</span>
         </div>
       </div>
@@ -1637,7 +1651,7 @@ function recalculate() {
     const notes = document.querySelectorAll('.stress-note');
     if (notes[idx]) {
       notes[idx].innerHTML = loan.category === 'direct'
-        ? `<span>은행 조회 연간상환액 직접 반영</span><span>월 약 <strong>${formatWonShort(annual / 12)}</strong></span>`
+        ? `<span>연간 · 월 납입액 자동 연동</span><span>월 약 <strong>${formatWonShort(annual / 12)}</strong></span>`
         : `<span>${loan.category === 'jeonse' ? '원금 미포함 · 이자만 산입' : `스트레스 가산 <strong>+${stress.toFixed(2)}%</strong>`}</span><span>적용 금리 <strong>${effRate.toFixed(2)}%</strong></span>`;
     }
   });
@@ -2229,11 +2243,37 @@ function updateLoan(id, field, value, skipRender) {
       loan.years = 1;
       loan.repay = 'bullet';
       loan.rateType = 'fixed';
+      loan.monthlyAmount = loan.amount > 0 ? Math.round((Number(loan.amount) / 12) * 10) / 10 : '';
     }
   }
 
   saveKey(STORAGE_KEY_LOANS, state.loans);
   if (!skipRender) renderLoans();
+  recalculate();
+}
+
+function updateDirectAmount(id, mode, rawValue) {
+  const loan = state.loans.find(l => l.id === id);
+  if (!loan) return;
+  const val = rawValue === '' ? '' : Number(rawValue);
+  if (mode === 'annual') {
+    loan.amount = val;
+    const m = val === '' || isNaN(val) ? '' : Math.round((val / 12) * 10) / 10;
+    loan.monthlyAmount = m;
+    const mInput = document.getElementById(`directMonthly_${id}`);
+    if (mInput) mInput.value = m === 0 || m === '' ? '' : m;
+    const mWon = document.getElementById(`directMonthlyWon_${id}`);
+    if (mWon) mWon.textContent = formatManText(Number(m) || 0);
+  } else {
+    loan.monthlyAmount = val;
+    const a = val === '' || isNaN(val) ? '' : Math.round(val * 12 * 10) / 10;
+    loan.amount = a;
+    const aInput = document.getElementById(`directAnnual_${id}`);
+    if (aInput) aInput.value = a === 0 || a === '' ? '' : a;
+    const mWon = document.getElementById(`directMonthlyWon_${id}`);
+    if (mWon) mWon.textContent = formatManText(Number(val) || 0);
+  }
+  saveKey(STORAGE_KEY_LOANS, state.loans);
   recalculate();
 }
 
@@ -2243,6 +2283,7 @@ function addLoan(category) {
     id: nextId,
     category,
     amount: '',
+    monthlyAmount: '',
     rate: '',
     years: category === 'credit' ? 5 : '',
     repay: category === 'credit' || category === 'direct' ? 'bullet' : 'epi',
