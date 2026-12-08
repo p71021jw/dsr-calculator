@@ -1749,6 +1749,7 @@ function recalculate() {
   const revEff = hasRevInputs ? round2(revRawRate + revStress) : 0;
   const maxLoanRaw = hasRevInputs ? calcMaxLoan(roomAnnualWon, revEff, revCappedYears, state.rev.repay) : 0;
   const maxLoanWon = maxLoanRaw > 0 ? Math.floor(maxLoanRaw / 100000) * 100000 : 0;
+  window._lastMaxLoanWon = maxLoanWon;
 
   const capNote = hasRevInputs && revRawYears > revMaxYears ? ` (산정만기 ${revMaxYears}년 상한)` : '';
   document.getElementById('revMaxLoan').textContent = !hasRevInputs
@@ -2085,7 +2086,8 @@ function buildSummaryText() {
 
   const dsrText = `${(window._lastCurrentDsr || 0).toFixed(2)}%`;
   const annText = document.getElementById('annualTotal').textContent;
-  const revMax = document.getElementById('revMaxLoan').textContent;
+  const maxLoanWon = window._lastMaxLoanWon || 0;
+  const revMaxText = maxLoanWon > 0 ? `약 ${formatWonShort(maxLoanWon)}` : '예상 가능액 없음';
 
   const CAT_FULL = {
     mortgage: '주택담보대출', credit: '신용·마통', officetel: '오피스텔 담보', nonhouse: '비주택 담보',
@@ -2126,7 +2128,7 @@ function buildSummaryText() {
     const revRepayEl = document.getElementById('revRepay');
     const revTypeText = revTypeEl && revTypeEl.selectedIndex >= 0 ? revTypeEl.options[revTypeEl.selectedIndex].text : '';
     const revRepayText = revRepayEl && revRepayEl.selectedIndex >= 0 ? revRepayEl.options[revRepayEl.selectedIndex].text : '';
-    lines.push(`• 신청 가능 예상 금액 : 약 ${revMax} (${state.rev.years}년 · ${revRepayText} · ${revTypeText} · 금리 ${state.rev.rate}%)`);
+    lines.push(`• 신청 가능 예상 금액 : ${revMaxText} (${state.rev.years}년 · ${revRepayText} · ${revTypeText} · 금리 ${state.rev.rate}%)`);
   }
   lines.push('※ 위 금액은 단순 예상치이며, 실제 은행 심사 시 신용 · 부채 · 상품 조건 등에 따라 달라질 수 있습니다.');
   return lines.join('\n');
