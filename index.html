@@ -1473,7 +1473,8 @@ function renderLoans() {
     const stress = getStressRate(loan, totalCredit, state.region);
     const effRate = round2((Number(loan.rate) || 0) + stress);
     const annual = calcAnnualPayment((Number(loan.amount) || 0) * 10000, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
-    const directMonthly = loan.monthlyAmount !== undefined ? loan.monthlyAmount : (loan.amount > 0 ? Math.round((Number(loan.amount) / 12) * 10) / 10 : '');
+    const directAnnualWon = loan.directAnnualWon !== undefined ? loan.directAnnualWon : (loan.amount > 0 ? Math.round(Number(loan.amount) * 10000) : '');
+    const directMonthlyWon = loan.directMonthlyWon !== undefined ? loan.directMonthlyWon : (directAnnualWon > 0 ? Math.round(Number(directAnnualWon) / 12) : '');
 
     const isMortgageLike = loan.category === 'mortgage' || loan.category === 'officetel';
     const rateTypeOpts = isMortgageLike
@@ -1532,23 +1533,23 @@ function renderLoans() {
           <div class="field">
             <div class="field-label">
               <span>연간 상환액</span>
-              <span class="loan-amt-won" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${formatManText(Number(loan.amount) || 0)}</span>
+              <span class="loan-amt-won" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${formatWonExact(Number(directAnnualWon) || 0)}</span>
             </div>
             <div class="input-wrap has-unit wide-unit">
-              <input ${dis} id="directAnnual_${loan.id}" type="number" inputmode="decimal" step="any" min="0" placeholder="0" value="${loan.amount === 0 || loan.amount === '' ? '' : loan.amount}"
+              <input ${dis} id="directAnnual_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${directAnnualWon === 0 || directAnnualWon === '' ? '' : Number(directAnnualWon).toLocaleString('ko-KR')}"
                 oninput="updateDirectAmount(${loan.id}, 'annual', this.value)">
-              <span class="unit">만원/년</span>
+              <span class="unit">원/년</span>
             </div>
           </div>
           <div class="field">
             <div class="field-label">
               <span>월 납입액</span>
-              <span id="directMonthlyWon_${loan.id}" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${formatManText(Number(directMonthly) || 0)}</span>
+              <span id="directMonthlyWon_${loan.id}" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${formatWonExact(Number(directMonthlyWon) || 0)}</span>
             </div>
             <div class="input-wrap has-unit wide-unit">
-              <input ${dis} id="directMonthly_${loan.id}" type="number" inputmode="decimal" step="any" min="0" placeholder="0" value="${directMonthly === 0 || directMonthly === '' ? '' : directMonthly}"
+              <input ${dis} id="directMonthly_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${directMonthlyWon === 0 || directMonthlyWon === '' ? '' : Number(directMonthlyWon).toLocaleString('ko-KR')}"
                 oninput="updateDirectAmount(${loan.id}, 'monthly', this.value)">
-              <span class="unit">만원/월</span>
+              <span class="unit">원/월</span>
             </div>
           </div>
         </div>
@@ -1645,7 +1646,11 @@ function recalculate() {
     }
 
     const amtWons = document.querySelectorAll('.loan-amt-won');
-    if (amtWons[idx]) amtWons[idx].textContent = formatManText(Number(loan.amount) || 0);
+    if (amtWons[idx]) {
+      amtWons[idx].textContent = loan.category === 'direct'
+        ? formatWonExact(loan.directAnnualWon !== undefined ? (Number(loan.directAnnualWon) || 0) : Math.round((Number(loan.amount) || 0) * 10000))
+        : formatManText(Number(loan.amount) || 0);
+    }
     const pills = document.querySelectorAll('.loan-result-pill');
     if (pills[idx]) pills[idx].textContent = `연 ${formatWonShort(annual)}`;
     const notes = document.querySelectorAll('.stress-note');
@@ -2243,7 +2248,9 @@ function updateLoan(id, field, value, skipRender) {
       loan.years = 1;
       loan.repay = 'bullet';
       loan.rateType = 'fixed';
-      loan.monthlyAmount = loan.amount > 0 ? Math.round((Number(loan.amount) / 12) * 10) / 10 : '';
+      const aWon = loan.amount > 0 ? Math.round(Number(loan.amount) * 10000) : '';
+      loan.directAnnualWon = aWon;
+      loan.directMonthlyWon = aWon > 0 ? Math.round(aWon / 12) : '';
     }
   }
 
@@ -2255,23 +2262,28 @@ function updateLoan(id, field, value, skipRender) {
 function updateDirectAmount(id, mode, rawValue) {
   const loan = state.loans.find(l => l.id === id);
   if (!loan) return;
-  const val = rawValue === '' ? '' : Number(rawValue);
+  const digits = String(rawValue || '').replace(/[^0-9]/g, '');
+  const valWon = digits === '' ? '' : Math.max(0, Math.round(Number(digits)));
+  const aInput = document.getElementById(`directAnnual_${id}`);
+  const mInput = document.getElementById(`directMonthly_${id}`);
+  const mWonLabel = document.getElementById(`directMonthlyWon_${id}`);
+
   if (mode === 'annual') {
-    loan.amount = val;
-    const m = val === '' || isNaN(val) ? '' : Math.round((val / 12) * 10) / 10;
-    loan.monthlyAmount = m;
-    const mInput = document.getElementById(`directMonthly_${id}`);
-    if (mInput) mInput.value = m === 0 || m === '' ? '' : m;
-    const mWon = document.getElementById(`directMonthlyWon_${id}`);
-    if (mWon) mWon.textContent = formatManText(Number(m) || 0);
+    if (aInput) aInput.value = valWon === '' ? '' : valWon.toLocaleString('ko-KR');
+    loan.directAnnualWon = valWon;
+    loan.amount = valWon === '' ? '' : (valWon / 10000);
+    const mWon = valWon === '' ? '' : Math.round(valWon / 12);
+    loan.directMonthlyWon = mWon;
+    if (mInput) mInput.value = mWon === '' ? '' : mWon.toLocaleString('ko-KR');
+    if (mWonLabel) mWonLabel.textContent = formatWonExact(Number(mWon) || 0);
   } else {
-    loan.monthlyAmount = val;
-    const a = val === '' || isNaN(val) ? '' : Math.round(val * 12 * 10) / 10;
-    loan.amount = a;
-    const aInput = document.getElementById(`directAnnual_${id}`);
-    if (aInput) aInput.value = a === 0 || a === '' ? '' : a;
-    const mWon = document.getElementById(`directMonthlyWon_${id}`);
-    if (mWon) mWon.textContent = formatManText(Number(val) || 0);
+    if (mInput) mInput.value = valWon === '' ? '' : valWon.toLocaleString('ko-KR');
+    loan.directMonthlyWon = valWon;
+    const aWon = valWon === '' ? '' : valWon * 12;
+    loan.directAnnualWon = aWon;
+    loan.amount = aWon === '' ? '' : (aWon / 10000);
+    if (aInput) aInput.value = aWon === '' ? '' : aWon.toLocaleString('ko-KR');
+    if (mWonLabel) mWonLabel.textContent = formatWonExact(Number(valWon) || 0);
   }
   saveKey(STORAGE_KEY_LOANS, state.loans);
   recalculate();
