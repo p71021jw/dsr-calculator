@@ -281,7 +281,7 @@
   }
 
   .stat-v {
-    font-family: var(--mono);
+    font-family: var(--sans);
     font-size: 13.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -1718,9 +1718,10 @@ function recalculate() {
   limitMarkEl.style.left = `${(state.limit / 60) * 100}%`;
   limitMarkEl.style.opacity = isIdle ? '0.18' : '0.45';
 
-  document.getElementById('annualTotal').textContent = formatWonShort(annualSum);
+  const fmtApprox = won => won > 0 ? `약 ${formatWonShort(won)}` : '0원';
+  document.getElementById('annualTotal').textContent = fmtApprox(annualSum);
   document.getElementById('monthlyTotal').textContent = '0원';
-  document.getElementById('annualRoom').textContent = formatWonShort(annualSum);
+  document.getElementById('annualRoom').textContent = fmtApprox(annualSum);
 
   // Reverse Max Loan (with regional max maturity cap: metro 30y, local 40y)
   const revMaxYears = state.region === 'metro' ? 30 : 40;
@@ -1810,8 +1811,8 @@ function recalculate() {
 
   if (hasProj) {
     const projAnnual = calcAnnualPayment(maxLoanWon, revEff, revCappedYears, state.rev.repay, 'mortgage', state.region);
-    document.getElementById('monthlyTotal').textContent = formatWonShort(projAnnual);
-    document.getElementById('annualRoom').textContent = formatWonShort(annualSum + projAnnual);
+    document.getElementById('monthlyTotal').textContent = fmtApprox(projAnnual);
+    document.getElementById('annualRoom').textContent = fmtApprox(annualSum + projAnnual);
     const projDsr = ((annualSum + projAnnual) / incomeWon) * 100;
     dsrEl.textContent = `${projDsr.toFixed(2)}%`;
     const projWidth = Math.min(100, (projDsr / 60) * 100);
@@ -1833,7 +1834,7 @@ function recalculate() {
     }
   } else {
     document.getElementById('monthlyTotal').textContent = '0원';
-    document.getElementById('annualRoom').textContent = formatWonShort(annualSum);
+    document.getElementById('annualRoom').textContent = fmtApprox(annualSum);
     projEl.style.width = '0%';
     legendProjWrap.style.display = 'none';
     legendProjLoan.textContent = dsr >= state.limit ? '예상 가능액 없음' : '예상 가능액 0원';
