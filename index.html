@@ -252,7 +252,7 @@
 
   .gauge-limit-mark {
     position: absolute;
-    left: 66.66%; /* 40% out of 60% scale */
+    left: 57.14%; /* 40% out of 70% scale */
     top: 0;
     bottom: 0;
     width: 2px;
@@ -964,7 +964,7 @@
     </div>
     <div id="gaugeMarkers" class="gauge-markers" style="display: none;">
       <span id="markerNow" class="gauge-marker now" style="left: 0%; display: none;">0.00%</span>
-      <span id="markerProj" class="gauge-marker proj" style="left: 66.66%; display: none;">40.00%</span>
+      <span id="markerProj" class="gauge-marker proj" style="left: 57.14%; display: none;">40.00%</span>
     </div>
     <div class="gauge-track">
       <div id="gaugeProj" class="gauge-proj"></div>
@@ -1707,10 +1707,10 @@ function recalculate() {
   badgeEl.className = `status-badge status-${cls}`;
   badgeEl.textContent = badgeTxt;
 
-  const pctWidth = Math.min(100, (dsr / 60) * 100);
+  const pctWidth = Math.min(100, (dsr / 70) * 100);
   fillEl.style.width = `${pctWidth}%`;
   fillEl.style.backgroundColor = cls === 'danger' ? 'var(--danger)' : cls === 'warn' ? 'var(--warn)' : 'var(--ok)';
-  limitMarkEl.style.left = `${(state.limit / 60) * 100}%`;
+  limitMarkEl.style.left = `${(state.limit / 70) * 100}%`;
   limitMarkEl.style.opacity = isIdle ? '0.18' : '0.45';
 
   const fmtApprox = won => won > 0 ? `약 ${formatWonShort(won)}` : '0원';
@@ -1765,7 +1765,7 @@ function recalculate() {
     let legHtml = '';
     activeLoans.forEach((al, k) => {
       const col = LOAN_COLORS[k % LOAN_COLORS.length];
-      const pct = Math.max(0, ((al.annual / incomeWon) * 100 / 60) * 100);
+      const pct = Math.max(0, ((al.annual / incomeWon) * 100 / 70) * 100);
       const drawW = Math.max(0, Math.min(100 - accLeft, pct));
       if (drawW > 0) {
         segHtml += `<div style="position:absolute; top:0; bottom:0; left:${accLeft.toFixed(3)}%; width:${drawW.toFixed(3)}%; background:${col}; box-shadow: inset -1.5px 0 0 var(--surface);"></div>`;
@@ -1810,7 +1810,7 @@ function recalculate() {
     document.getElementById('annualRoom').textContent = fmtApprox(annualSum + projAnnual);
     const projDsr = ((annualSum + projAnnual) / incomeWon) * 100;
     dsrEl.textContent = `${projDsr.toFixed(2)}%`;
-    const projWidth = Math.min(100, (projDsr / 60) * 100);
+    const projWidth = Math.min(100, (projDsr / 70) * 100);
     const projLeft = Math.min(92, Math.max(6, projWidth));
     projEl.style.width = `${projWidth}%`;
     legendProjWrap.style.display = '';
