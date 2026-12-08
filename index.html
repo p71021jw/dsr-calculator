@@ -2104,7 +2104,7 @@ function buildSummaryText() {
   if (activeList.length === 0) {
     lines.push(`• 기존 부채 : 없음 (현재 DSR 0.00%)${exCount > 0 ? ` · ${exCount}건 제외` : ''}`);
   } else {
-    lines.push(`• 기존 부채 연간상환액 : 약 ${annText} (현재 DSR 약 ${dsrText})`);
+    lines.push(`• 기존 부채 연간상환액 : ${annText} (현재 DSR 약 ${dsrText})`);
     activeList.forEach(loan => {
       const stress = getStressRate(loan, totalCredit, state.region);
       const effRate = (Number(loan.rate) || 0) + stress;
