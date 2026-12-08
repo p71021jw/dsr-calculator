@@ -1547,9 +1547,8 @@ function renderLoans() {
         ${loan.category === 'direct' ? `
         <div class="two-col" style="margin-bottom:8px; align-items:end;">
           <div class="field" style="min-width:0;">
-            <div class="field-label" style="gap:4px; white-space:nowrap;">
+            <div class="field-label">
               <span>연간 상환액</span>
-              <span class="loan-amt-won" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:10.5px; letter-spacing:-0.02em; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis;">${formatWonExact(Number(directAnnualWon) || 0)}</span>
             </div>
             <div class="input-wrap has-unit wide-unit">
               <input ${dis} id="directAnnual_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${directAnnualWon === 0 || directAnnualWon === '' ? '' : Number(directAnnualWon).toLocaleString('ko-KR')}"
@@ -1559,9 +1558,8 @@ function renderLoans() {
             </div>
           </div>
           <div class="field" style="min-width:0;">
-            <div class="field-label" style="gap:4px; white-space:nowrap;">
+            <div class="field-label">
               <span>월 납입액</span>
-              <span id="directMonthlyWon_${loan.id}" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:10.5px; letter-spacing:-0.02em; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis;">${formatWonExact(Number(directMonthlyWon) || 0)}</span>
             </div>
             <div class="input-wrap has-unit wide-unit">
               <input ${dis} id="directMonthly_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${directMonthlyWon === 0 || directMonthlyWon === '' ? '' : Number(directMonthlyWon).toLocaleString('ko-KR')}"
@@ -1633,7 +1631,7 @@ function renderLoans() {
 
         <div class="stress-note">
           <span>${loan.category === 'direct' ? '연간 · 월 납입액 자동 연동' : loan.category === 'jeonse' ? '원금 미포함 · 이자만 산입' : `스트레스 가산 <strong>+${stress.toFixed(2)}%</strong>`}</span>
-          <span>${loan.category === 'direct' ? `월 약 <strong>${formatWonShort(annual / 12)}</strong>` : `적용 금리 <strong>${effRate.toFixed(2)}%</strong>`}</span>
+          <span>${loan.category === 'direct' ? '스트레스 가산 <strong>없음</strong>' : `적용 금리 <strong>${effRate.toFixed(2)}%</strong>`}</span>
         </div>
       </div>
     `;
@@ -1663,18 +1661,15 @@ function recalculate() {
       if (annual > 0) activeLoans.push({ idx, annual, category: loan.category });
     }
 
-    const amtWons = document.querySelectorAll('.loan-amt-won');
-    if (amtWons[idx]) {
-      amtWons[idx].textContent = loan.category === 'direct'
-        ? formatWonExact(loan.directAnnualWon !== undefined ? (Number(loan.directAnnualWon) || 0) : Math.round((Number(loan.amount) || 0) * 10000))
-        : formatManText(Number(loan.amount) || 0);
-    }
-    const pills = document.querySelectorAll('.loan-result-pill');
-    if (pills[idx]) pills[idx].textContent = `연 ${formatWonShort(annual)}`;
-    const notes = document.querySelectorAll('.stress-note');
-    if (notes[idx]) {
-      notes[idx].innerHTML = loan.category === 'direct'
-        ? `<span>연간 · 월 납입액 자동 연동</span><span>월 약 <strong>${formatWonShort(annual / 12)}</strong></span>`
+    const loanItem = document.querySelectorAll('.loan-item')[idx];
+    const amtWonEl = loanItem ? loanItem.querySelector('.loan-amt-won') : null;
+    if (amtWonEl) amtWonEl.textContent = formatManText(Number(loan.amount) || 0);
+    const pillEl = loanItem ? loanItem.querySelector('.loan-result-pill') : null;
+    if (pillEl) pillEl.textContent = `연 ${formatWonShort(annual)}`;
+    const noteEl = loanItem ? loanItem.querySelector('.stress-note') : null;
+    if (noteEl) {
+      noteEl.innerHTML = loan.category === 'direct'
+        ? `<span>연간 · 월 납입액 자동 연동</span><span>스트레스 가산 <strong>없음</strong></span>`
         : `<span>${loan.category === 'jeonse' ? '원금 미포함 · 이자만 산입' : `스트레스 가산 <strong>+${stress.toFixed(2)}%</strong>`}</span><span>적용 금리 <strong>${effRate.toFixed(2)}%</strong></span>`;
     }
   });
