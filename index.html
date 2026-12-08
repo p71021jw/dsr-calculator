@@ -2078,8 +2078,8 @@ function buildSummaryText() {
   if (totalInc <= 0) return '';
   const regionLabel = state.region === 'metro' ? '수도권·규제지역' : '지방·비규제지역';
   const incomeLine = state.spouseOpen && (Number(state.spouseIncome) || 0) > 0
-    ? `연소득 ${formatWonExact(totalInc)} (본인 ${formatWonExact(Number(state.income) || 0)} + 배우자 ${formatWonExact(Number(state.spouseIncome) || 0)})`
-    : `연소득 ${formatWonExact(totalInc)}`;
+    ? `연소득 : ${formatWonExact(totalInc)} (본인 ${formatWonExact(Number(state.income) || 0)} + 배우자 ${formatWonExact(Number(state.spouseIncome) || 0)})`
+    : `연소득 : ${formatWonExact(totalInc)}`;
   const activeList = state.loans.filter(l => !l.excluded);
   const exCount = state.loans.length - activeList.length;
 
@@ -2111,7 +2111,7 @@ function buildSummaryText() {
       const annual = calcAnnualPayment((Number(loan.amount) || 0) * 10000, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
       const catName = CAT_FULL[loan.category] || '대출';
       if (loan.category === 'direct') {
-        lines.push(`  - ${catName} : 연 약 ${formatWonShort(annual)}`);
+        lines.push(`  - ${catName} : 약 ${formatWonShort(annual)}`);
       } else {
         const amtTxt = formatManText(Number(loan.amount) || 0);
         const repayTxt = loan.category === 'jeonse' ? '이자만' : (REPAY_FULL[loan.repay] || '원리금균등');
