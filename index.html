@@ -2282,7 +2282,7 @@ function getDirectFontSize(won) {
   if (n >= 1000000000) return '10.5px'; // 10억 이상
   if (n >= 100000000) return '12px';    // 억 단위
   if (n >= 10000000) return '14.5px';   // 천만 단위
-  return '17.5px';                      // 백만 단위 이하: 칸에 꽉 차는 기본 크기
+  return '17px';                        // 백만 단위 이하: 전체 입력칸 기본 크기와 동일
 }
 
 function setFormattedValueKeepCaret(inputEl, formatted) {
