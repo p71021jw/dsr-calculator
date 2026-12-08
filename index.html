@@ -520,6 +520,10 @@
     gap: 8px;
   }
 
+  .two-col > .field {
+    margin-bottom: 0;
+  }
+
   /* Loan Item Card */
   .loan-list {
     display: flex;
@@ -1518,7 +1522,7 @@ function renderLoans() {
               <option value="etc_col" ${loan.category === 'etc_col' ? 'selected' : ''}>기타 담보 (10년)</option>
               <option value="card_loan" ${loan.category === 'card_loan' ? 'selected' : ''}>카드론 (장기카드대출)</option>
               <option value="etc_1y" ${loan.category === 'etc_1y' ? 'selected' : ''}>기타·할부·리스 (1년)</option>
-              <option value="direct" ${loan.category === 'direct' ? 'selected' : ''}>연간상환액 직접입력</option>
+              <option value="direct" ${loan.category === 'direct' ? 'selected' : ''}>직접입력 (연·월)</option>
             </select>
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
