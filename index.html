@@ -2231,63 +2231,92 @@ function onRevChange() {
 function updateLoan(id, field, value, skipRender) {
   const loan = state.loans.find(l => l.id === id);
   if (!loan) return;
-  loan[field] = value;
 
   if (field === 'category') {
-    loan.amount = '';
-    loan.monthlyAmount = '';
-    loan.directAnnualWon = '';
-    loan.directMonthlyWon = '';
-    loan.rate = '';
-    if (value === 'credit') {
-      loan.years = 5;
-      loan.repay = 'bullet';
-      loan.rateType = 'credit_under3';
-    } else if (value === 'mortgage') {
-      loan.years = '';
-      loan.repay = 'epi';
-      loan.rateType = '';
-    } else if (value === 'officetel') {
-      loan.years = '';
-      loan.repay = 'epi';
-      loan.rateType = 'var';
-    } else if (value === 'nonhouse') {
-      loan.years = 8;
-      loan.repay = 'bullet';
-      loan.rateType = 'credit_under3';
-    } else if (value === 'interim') {
-      loan.years = 25;
-      loan.repay = 'bullet';
-      loan.rateType = 'fixed';
-    } else if (value === 'jeonse') {
-      loan.years = 2;
-      loan.repay = 'bullet';
-      loan.rateType = 'fixed';
-    } else if (value === 'jeonse_deposit') {
-      loan.years = 4;
-      loan.repay = 'bullet';
-      loan.rateType = 'fixed';
-    } else if (value === 'securities') {
-      loan.years = 8;
-      loan.repay = 'bullet';
-      loan.rateType = 'fixed';
-    } else if (value === 'etc_col') {
-      loan.years = 10;
-      loan.repay = 'bullet';
-      loan.rateType = 'fixed';
-    } else if (value === 'card_loan') {
-      loan.years = '';
-      loan.repay = 'epi';
-      loan.rateType = 'credit_under3';
-    } else if (value === 'etc_1y') {
-      loan.years = 1;
-      loan.repay = 'bullet';
-      loan.rateType = 'fixed';
-    } else if (value === 'direct') {
-      loan.years = 1;
-      loan.repay = 'bullet';
-      loan.rateType = 'fixed';
+    const prevCat = loan.category;
+    if (prevCat && prevCat !== value) {
+      if (!loan.catCache) loan.catCache = {};
+      loan.catCache[prevCat] = {
+        amount: loan.amount,
+        monthlyAmount: loan.monthlyAmount,
+        directAnnualWon: loan.directAnnualWon,
+        directMonthlyWon: loan.directMonthlyWon,
+        rate: loan.rate,
+        years: loan.years,
+        repay: loan.repay,
+        rateType: loan.rateType
+      };
     }
+    loan.category = value;
+
+    const cached = loan.catCache && loan.catCache[value];
+    if (cached) {
+      loan.amount = cached.amount ?? '';
+      loan.monthlyAmount = cached.monthlyAmount ?? '';
+      loan.directAnnualWon = cached.directAnnualWon ?? '';
+      loan.directMonthlyWon = cached.directMonthlyWon ?? '';
+      loan.rate = cached.rate ?? '';
+      loan.years = cached.years ?? '';
+      loan.repay = cached.repay ?? 'epi';
+      loan.rateType = cached.rateType ?? '';
+    } else {
+      loan.amount = '';
+      loan.monthlyAmount = '';
+      loan.directAnnualWon = '';
+      loan.directMonthlyWon = '';
+      loan.rate = '';
+      if (value === 'credit') {
+        loan.years = 5;
+        loan.repay = 'bullet';
+        loan.rateType = 'credit_under3';
+      } else if (value === 'mortgage') {
+        loan.years = '';
+        loan.repay = 'epi';
+        loan.rateType = '';
+      } else if (value === 'officetel') {
+        loan.years = '';
+        loan.repay = 'epi';
+        loan.rateType = 'var';
+      } else if (value === 'nonhouse') {
+        loan.years = 8;
+        loan.repay = 'bullet';
+        loan.rateType = 'credit_under3';
+      } else if (value === 'interim') {
+        loan.years = 25;
+        loan.repay = 'bullet';
+        loan.rateType = 'fixed';
+      } else if (value === 'jeonse') {
+        loan.years = 2;
+        loan.repay = 'bullet';
+        loan.rateType = 'fixed';
+      } else if (value === 'jeonse_deposit') {
+        loan.years = 4;
+        loan.repay = 'bullet';
+        loan.rateType = 'fixed';
+      } else if (value === 'securities') {
+        loan.years = 8;
+        loan.repay = 'bullet';
+        loan.rateType = 'fixed';
+      } else if (value === 'etc_col') {
+        loan.years = 10;
+        loan.repay = 'bullet';
+        loan.rateType = 'fixed';
+      } else if (value === 'card_loan') {
+        loan.years = '';
+        loan.repay = 'epi';
+        loan.rateType = 'credit_under3';
+      } else if (value === 'etc_1y') {
+        loan.years = 1;
+        loan.repay = 'bullet';
+        loan.rateType = 'fixed';
+      } else if (value === 'direct') {
+        loan.years = 1;
+        loan.repay = 'bullet';
+        loan.rateType = 'fixed';
+      }
+    }
+  } else {
+    loan[field] = value;
   }
 
   saveKey(STORAGE_KEY_LOANS, state.loans);
