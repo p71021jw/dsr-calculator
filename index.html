@@ -1094,10 +1094,11 @@
           <h2 class="card-title" style="display:inline-flex; align-items:baseline; gap:6px; white-space:nowrap; flex-shrink:0; line-height:1.2;">대출 내역 <span id="loanCount" style="font-family:var(--sans); color:var(--accent); font-size:14px; font-weight:700; font-variant-numeric:tabular-nums;">0건</span></h2>
           <button type="button" class="btn-ghost" style="padding:4px 10px; font-size:11.5px; color:var(--danger); border:1px solid var(--danger); background:var(--surface); border-radius:999px; font-weight:700; white-space:nowrap; flex-shrink:0;" onclick="resetLoans()">부채 초기화</button>
         </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
           <button type="button" class="chip-btn" onclick="addLoan('mortgage')">+ 주담대</button>
           <button type="button" class="chip-btn" onclick="addLoan('credit')">+ 신용</button>
           <button type="button" class="chip-btn" onclick="addLoan('direct')">+ 직접입력</button>
+          <a href="https://www.credit4u.or.kr/" target="_blank" rel="noopener noreferrer" class="ref-btn" style="margin-left:auto; padding:4px 10px; font-size:11.5px; text-decoration:none; display:inline-flex; align-items:center; gap:3px; white-space:nowrap;">크레딧4유 ↗</a>
         </div>
 
         <div id="loanList" class="loan-list"></div>
