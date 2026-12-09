@@ -444,7 +444,7 @@
 
   .input-wrap.has-unit.wide-unit {
     padding: 0 8px 0 9px;
-    gap: 2px;
+    gap: 4px;
   }
 
   .input-wrap.has-unit.wide-unit .unit {
@@ -1528,6 +1528,14 @@ function loadState() {
       if (migrated) localStorage.setItem(STORAGE_KEY_LOANS, JSON.stringify(state.loans));
       localStorage.setItem('dsr_loans_unit_v2', 'won');
     }
+    let fixedDirect = false;
+    state.loans.forEach(l => {
+      if (l.category === 'direct' && Number(l.directAnnualWon) > 0 && Number(l.amount) !== Number(l.directAnnualWon)) {
+        l.amount = Number(l.directAnnualWon);
+        fixedDirect = true;
+      }
+    });
+    if (fixedDirect) localStorage.setItem(STORAGE_KEY_LOANS, JSON.stringify(state.loans));
 
     const revRaw = localStorage.getItem(STORAGE_KEY_REV);
     if (revRaw) {
@@ -3458,7 +3466,7 @@ function updateDirectAmount(id, mode, rawValue) {
     setFormattedValueKeepCaret(aInput, valWon === '' ? '' : valWon.toLocaleString('ko-KR'));
     if (aInput) aInput.style.fontSize = getDirectFontSize(valWon);
     loan.directAnnualWon = valWon;
-    loan.amount = valWon === '' ? '' : (valWon / 10000);
+    loan.amount = valWon === '' ? '' : valWon;
     const mWon = valWon === '' ? '' : Math.round(valWon / 12);
     loan.directMonthlyWon = mWon;
     if (mInput) {
@@ -3472,7 +3480,7 @@ function updateDirectAmount(id, mode, rawValue) {
     loan.directMonthlyWon = valWon;
     const aWon = valWon === '' ? '' : valWon * 12;
     loan.directAnnualWon = aWon;
-    loan.amount = aWon === '' ? '' : (aWon / 10000);
+    loan.amount = aWon === '' ? '' : aWon;
     if (aInput) {
       aInput.value = aWon === '' ? '' : aWon.toLocaleString('ko-KR');
       aInput.style.fontSize = getDirectFontSize(aWon);
