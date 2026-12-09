@@ -2534,6 +2534,10 @@ function updateSummaryBox() {
     modal.classList.remove('open');
     return;
   }
+  const shareBtnEl = document.getElementById('summaryShareBtn');
+  if (shareBtnEl) {
+    shareBtnEl.style.display = (typeof navigator.share === 'function') ? '' : 'none';
+  }
   const d = getSummaryData();
 
   if (!d) {
