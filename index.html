@@ -1356,7 +1356,18 @@
       <!-- Reverse Max Limit Calculator -->
       <section class="card">
         <div class="card-title-row">
-          <h2 class="card-title">신규 주담대 한도 계산</h2>
+          <h2 class="card-title">신규 주담대 계산</h2>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <div class="field-label">
+            <span>희망 대출금액 <span style="font-weight:500; color:var(--text-muted); font-size:11px;">(선택)</span></span>
+            <button type="button" id="clearRevWishBtn" class="ref-btn" onclick="clearRevWish()" disabled>최대한도</button>
+          </div>
+          <div class="input-wrap has-unit short-unit">
+            <input id="revWishInput" type="text" inputmode="numeric" placeholder="미입력 시 최대 한도 자동 산출" oninput="onRevWishInput(this)">
+            <span class="unit">원</span>
+          </div>
+          <div id="revWishWon" class="won-hint" style="min-height:14px;"></div>
         </div>
         <div class="two-col" style="margin-bottom:8px;">
           <div class="field">
@@ -1395,10 +1406,12 @@
         </div>
 
         <div class="limit-result-box">
-          <div style="font-size:12px; font-weight:600; color:var(--text-sub);">
-            현재 보유 대출 반영 시 신규 주담대 가능액
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span id="revResultTitle" style="font-size:12px; font-weight:600; color:var(--text-sub);">현재 보유 대출 반영 시 신규 주담대 가능액</span>
+            <span id="revLimitStatus" class="status-badge" style="display:none; font-size:10.5px; padding:2px 7px;"></span>
           </div>
           <div id="revMaxLoan" class="limit-big">0원</div>
+          <div id="revMaxSub" class="limit-sub" style="display:none; font-weight:600; color:var(--text-sub); margin-top:2px;"></div>
           <div id="revMeta" class="limit-sub">기본 + 스트레스 = DSR 적용금리 0.00%</div>
         </div>
       </section>
@@ -1498,7 +1511,15 @@ function loadState() {
     const revRaw = localStorage.getItem(STORAGE_KEY_REV);
     if (revRaw) {
       const parsed = JSON.parse(revRaw);
-      if (parsed && typeof parsed === 'object') state.rev = parsed;
+      if (parsed && typeof parsed === 'object') {
+        state.rev = {
+          rate: parsed.rate ?? '',
+          years: parsed.years ?? '',
+          type: parsed.type ?? 'cycle5',
+          repay: parsed.repay ?? 'epi',
+          wishAmount: parsed.wishAmount ?? ''
+        };
+      }
     }
   } catch (e) {}
 }
@@ -2024,12 +2045,56 @@ function recalculate() {
   const revEff = hasRevInputs ? round2(revRawRate + revStress) : 0;
   const maxLoanRaw = hasRevInputs ? calcMaxLoan(roomAnnualWon, revEff, revCappedYears, state.rev.repay) : 0;
   const maxLoanWon = maxLoanRaw > 0 ? Math.floor(maxLoanRaw / 100000) * 100000 : 0;
+  const wishWon = Number(state.rev.wishAmount) || 0;
+  const isWishMode = wishWon > 0;
+  const targetLoanWon = isWishMode ? wishWon : maxLoanWon;
   window._lastMaxLoanWon = maxLoanWon;
+  window._lastWishWon = wishWon;
+  window._lastTargetLoanWon = targetLoanWon;
 
   const capNote = hasRevInputs && revRawYears > revMaxYears ? ` (산정만기 ${revMaxYears}년 상한)` : '';
-  document.getElementById('revMaxLoan').textContent = !hasRevInputs
-    ? '0원'
-    : (maxLoanWon > 0 ? `${maxLoanWon.toLocaleString('ko-KR')}원` : '예상 가능액 없음');
+  const revTitleEl = document.getElementById('revResultTitle');
+  const revStatusEl = document.getElementById('revLimitStatus');
+  const revMaxSubEl = document.getElementById('revMaxSub');
+  const revBigEl = document.getElementById('revMaxLoan');
+
+  if (isWishMode) {
+    if (revTitleEl) revTitleEl.textContent = '희망 금액 기준 신규 대출';
+    if (revBigEl) {
+      revBigEl.textContent = `${wishWon.toLocaleString('ko-KR')}원`;
+      revBigEl.style.color = (hasRevInputs && incomeWon > 0 && wishWon > maxLoanWon) ? 'var(--danger)' : '';
+    }
+    if (revStatusEl) {
+      if (hasRevInputs && incomeWon > 0) {
+        const over = wishWon > maxLoanWon;
+        revStatusEl.style.display = '';
+        revStatusEl.className = `status-badge ${over ? 'status-danger' : 'status-ok'}`;
+        revStatusEl.textContent = over ? '한도 초과' : '한도 이내';
+      } else {
+        revStatusEl.style.display = 'none';
+      }
+    }
+    if (revMaxSubEl) {
+      if (hasRevInputs && incomeWon > 0) {
+        revMaxSubEl.style.display = '';
+        revMaxSubEl.textContent = maxLoanWon > 0
+          ? `최대 가능 한도 약 ${formatWonShort(maxLoanWon)}`
+          : '최대 가능 한도 없음';
+      } else {
+        revMaxSubEl.style.display = 'none';
+      }
+    }
+  } else {
+    if (revTitleEl) revTitleEl.textContent = '현재 보유 대출 반영 시 신규 주담대 가능액';
+    if (revStatusEl) revStatusEl.style.display = 'none';
+    if (revMaxSubEl) revMaxSubEl.style.display = 'none';
+    if (revBigEl) {
+      revBigEl.style.color = '';
+      revBigEl.textContent = !hasRevInputs
+        ? '0원'
+        : (maxLoanWon > 0 ? `${maxLoanWon.toLocaleString('ko-KR')}원` : '예상 가능액 없음');
+    }
+  }
   document.getElementById('revMeta').textContent = hasRevInputs
     ? `기본 ${revRawRate.toFixed(2)}% + 스트레스 ${revStress.toFixed(2)}% = DSR 적용금리 ${revEff.toFixed(2)}%${capNote}`
     : '대출 조건을 입력해 주세요';
@@ -2043,7 +2108,7 @@ function recalculate() {
   const legendProjWrap = document.getElementById('legendProjWrap');
   const legendProjLoan = document.getElementById('legendProjLoan');
 
-  const hasProj = maxLoanWon > 0 && incomeWon > 0 && hasRevInputs;
+  const hasProj = targetLoanWon > 0 && incomeWon > 0 && hasRevInputs;
   const showMarkers = !isIdle && (annualSum > 0 || hasProj);
 
   const barColor = isIdle ? 'var(--text-muted)' : (cls === 'danger' ? 'var(--danger)' : cls === 'warn' ? 'var(--warn)' : 'var(--ok)');
@@ -2101,17 +2166,30 @@ function recalculate() {
   }
 
   if (hasProj) {
-    const projAnnual = calcAnnualPayment(maxLoanWon, revEff, revCappedYears, state.rev.repay, 'mortgage', state.region);
+    const projAnnual = calcAnnualPayment(targetLoanWon, revEff, revCappedYears, state.rev.repay, 'mortgage', state.region);
     document.getElementById('monthlyTotal').textContent = fmtApprox(projAnnual);
     document.getElementById('annualRoom').textContent = fmtApprox(annualSum + projAnnual);
     const projDsr = ((annualSum + projAnnual) / incomeWon) * 100;
     dsrEl.textContent = `${projDsr.toFixed(2)}%`;
+    if (isWishMode) {
+      const over = projDsr > state.limit;
+      const projCls = over ? 'danger' : (projDsr >= state.limit * 0.85 ? 'warn' : 'ok');
+      dsrEl.className = `dsr-value ${projCls}`;
+      badgeEl.className = `status-badge status-${projCls}`;
+      badgeEl.textContent = over ? '한도 초과' : '가능';
+    }
     const projWidth = Math.min(100, (projDsr / 70) * 100);
     const projLeft = Math.min(92, Math.max(6, projWidth));
     projEl.style.width = `${projWidth}%`;
     legendProjWrap.style.display = '';
-    legendProjLoan.textContent = `약 ${formatWonShort(maxLoanWon)} 가능`;
-    legendProjLoan.style.color = 'var(--accent)';
+    if (isWishMode) {
+      const over = projDsr > state.limit;
+      legendProjLoan.textContent = `희망 약 ${formatWonShort(targetLoanWon)}${over ? ' (초과)' : ''}`;
+      legendProjLoan.style.color = over ? 'var(--danger)' : 'var(--accent)';
+    } else {
+      legendProjLoan.textContent = `약 ${formatWonShort(targetLoanWon)} 가능`;
+      legendProjLoan.style.color = 'var(--accent)';
+    }
 
     markerProj.style.display = '';
     markerProj.textContent = `${projDsr.toFixed(2)}%`;
@@ -2154,6 +2232,19 @@ function syncControlsUI() {
 
   document.getElementById('lim40').classList.toggle('active', state.limit === 40);
   document.getElementById('lim50').classList.toggle('active', state.limit === 50);
+
+  const wishEl = document.getElementById('revWishInput');
+  if (wishEl) {
+    const wv = state.rev.wishAmount;
+    wishEl.value = (wv === '' || wv === null || wv === undefined) ? '' : Number(wv).toLocaleString('ko-KR');
+  }
+  const wishWonEl = document.getElementById('revWishWon');
+  if (wishWonEl) {
+    const wNum = Number(state.rev.wishAmount) || 0;
+    wishWonEl.textContent = wNum > 0 ? formatWonExact(wNum) : '';
+  }
+  const clearWishBtn = document.getElementById('clearRevWishBtn');
+  if (clearWishBtn) clearWishBtn.disabled = !(Number(state.rev.wishAmount) > 0);
 
   document.getElementById('revRate').value = state.rev.rate;
   document.getElementById('revYears').value = state.rev.years;
@@ -2432,6 +2523,9 @@ function getSummaryData() {
   });
 
   const maxLoanWon = window._lastMaxLoanWon || 0;
+  const wishWon = Number(state.rev.wishAmount) || 0;
+  const isWishMode = wishWon > 0;
+  const targetLoanWon = isWishMode ? wishWon : maxLoanWon;
   const revRawYears = Number(state.rev.years);
   const revRawRate = Number(state.rev.rate);
   const hasRev = state.rev.rate !== '' && !isNaN(revRawRate) && revRawYears > 0;
@@ -2451,11 +2545,11 @@ function getSummaryData() {
     revRepayText = revRepayEl && revRepayEl.selectedIndex >= 0 ? revRepayEl.options[revRepayEl.selectedIndex].text : '';
     const pseudoLoan = { category: 'mortgage', years: revCappedYears, rateType: state.rev.type };
     revStress = getStressRate(pseudoLoan, 0, state.region);
-    if (maxLoanWon > 0) {
+    if (targetLoanWon > 0) {
       const revEff = round2(revRawRate + revStress);
-      const newAnnualDsrWon = calcAnnualPayment(maxLoanWon, revEff, revCappedYears, state.rev.repay, 'mortgage', state.region);
+      const newAnnualDsrWon = calcAnnualPayment(targetLoanWon, revEff, revCappedYears, state.rev.repay, 'mortgage', state.region);
       projDsr = ((annualSum + newAnnualDsrWon) / totalInc) * 100;
-      newMonthlyWon = calcNewMonthlyPayment(maxLoanWon, revRawRate, revRawYears, state.rev.repay);
+      newMonthlyWon = calcNewMonthlyPayment(targetLoanWon, revRawRate, revRawYears, state.rev.repay);
     }
   }
 
@@ -2467,8 +2561,8 @@ function getSummaryData() {
   const fullRepayCondition = state.loans.some(l =>
     l.category === 'mortgage' && Number(l.amount) > 0 && l.excluded === true
   );
-  const schedule = (hasRev && maxLoanWon > 0)
-    ? buildScheduleRows(maxLoanWon, revRawRate, revRawYears, repayValue)
+  const schedule = (hasRev && targetLoanWon > 0)
+    ? buildScheduleRows(targetLoanWon, revRawRate, revRawYears, repayValue)
     : [];
 
   return {
@@ -2479,12 +2573,14 @@ function getSummaryData() {
     projDsr,
     totalDsrText: `${projDsr.toFixed(1)}%`,
     maxLoanWon,
+    targetLoanWon,
+    isWishMode,
     ymd,
     repayValue,
     repayBadge,
     fullRepayCondition,
     schedule,
-    maxLoanText: !hasRev ? '조건 미입력' : (maxLoanWon > 0 ? `약 ${formatWonShort(maxLoanWon)}` : '예상 가능액 없음'),
+    maxLoanText: !hasRev ? '조건 미입력' : (targetLoanWon > 0 ? `약 ${formatWonShort(targetLoanWon)}` : '예상 가능액 없음'),
     debts,
     exCount,
     hasRev,
@@ -2494,16 +2590,17 @@ function getSummaryData() {
     revTypeText,
     revRepayText,
     newMonthlyWon,
-    newMonthlyText: newMonthlyWon > 0 ? `약 ${formatWonShort(newMonthlyWon)}` : (hasRev && maxLoanWon <= 0 ? '예상 가능액 없음' : '-')
+    newMonthlyText: newMonthlyWon > 0 ? `약 ${formatWonShort(newMonthlyWon)}` : (hasRev && targetLoanWon <= 0 ? '예상 가능액 없음' : '-')
   };
 }
 
 function buildSummaryText() {
   const d = getSummaryData();
   if (!d) return '';
+  const amtTitle = d.isWishMode ? '신청 희망 금액' : '신청 가능 예상 금액';
   const lines = [
     `[DSR 산출 안내서 · DSR ${d.limit}% 기준]`,
-    `• 신청 가능 예상 금액 : ${d.maxLoanText} (예상 총 DSR ${d.totalDsrText})`,
+    `• ${amtTitle} : ${d.maxLoanText} (예상 총 DSR ${d.totalDsrText})`,
     `• 연소득 : ${d.incomeText}`,
   ];
   if (d.debts.length === 0) {
@@ -2544,9 +2641,10 @@ function updateSummaryBox() {
     bodyEl.innerHTML = '<div style="background:#FFFFFF;border-radius:18px;text-align:center;color:#6B7684;padding:28px 12px;font-size:13.5px;line-height:1.5;">연소득을 입력하면<br>결과를 확인할 수 있습니다.</div>';
   } else {
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const amtLabel = d.isWishMode ? 'DSR 기준 주택담보대출 희망금액' : 'DSR 기준 주택담보대출 가능금액';
     const amtDisplay = !d.hasRev
       ? '조건 미입력'
-      : (d.maxLoanWon > 0 ? `${d.maxLoanWon.toLocaleString('ko-KR')}원` : '0원');
+      : (d.targetLoanWon > 0 ? `${d.targetLoanWon.toLocaleString('ko-KR')}원` : '0원');
     const curW = Math.min(100, (d.currentDsr / 70) * 100).toFixed(2);
     const incW = Math.min(100, (d.projDsr / 70) * 100).toFixed(2);
 
@@ -2578,7 +2676,7 @@ function updateSummaryBox() {
         <div class="dsr-sheet">
           <div class="dsr-main">
             <div class="dsr-top">
-              <div class="dsr-amt-label">DSR 기준 주택담보대출 가능금액</div>
+              <div class="dsr-amt-label">${amtLabel}</div>
               <div class="dsr-val">${esc(amtDisplay)}</div>
               <div class="dsr-div"></div>
               <div class="dsr-note"><span class="dsr-note-line">※ 안내된 대출 가능금액은 스트레스 금리를 반영한 DSR 기준 대출</span><span class="dsr-note-line">가능금액으로, 신용평가 없이 입력 조건을 기준으로 한 단순 예상치이며</span><span class="dsr-note-line">실제 대출 가능금액과 금리는 심사 결과에 따라 달라질 수 있습니다.</span></div>
@@ -2795,9 +2893,10 @@ function renderSummaryCanvas(d) {
   ];
   const BLUE = '※ 실제 대출 가능금액은 LTV 등의 규제 및 개별 상품의 한도에 따라 달라질 수 있습니다.';
 
+  const amtLabel = d.isWishMode ? 'DSR 기준 주택담보대출 희망금액' : 'DSR 기준 주택담보대출 가능금액';
   const amtDisplay = !d.hasRev
     ? '조건 미입력'
-    : (d.maxLoanWon > 0 ? `${d.maxLoanWon.toLocaleString('ko-KR')}원` : '0원');
+    : (d.targetLoanWon > 0 ? `${d.targetLoanWon.toLocaleString('ko-KR')}원` : '0원');
 
   const condRows = [
     ['신청할 대출', '주택담보대출', 'rose'],
@@ -2820,7 +2919,7 @@ function renderSummaryCanvas(d) {
     return maxW > availW ? base * (availW / maxW) : base;
   };
   const innerAvail = CARD_W - 2 - 12;
-  const labelSize = fitSize(21.5, 700, ['DSR 기준 주택담보대출 가능금액'], innerAvail);
+  const labelSize = fitSize(21.5, 700, [amtLabel], innerAvail);
   const noteSize = fitSize(13.3, 500, NOTE_LINES, innerAvail);
   const blueSize = fitSize(12.4, 600, [BLUE], CARD_W);
 
@@ -2903,7 +3002,7 @@ function renderSummaryCanvas(d) {
     const inX = CARD_X + 1;
     const inW = CARD_W - 2;
     let ty = cardTop + 1;
-    txt('DSR 기준 주택담보대출 가능금액', CARD_X + CARD_W / 2, ty + 13 + labelH / 2, font(labelSize, 700), INK, 'center');
+    txt(amtLabel, CARD_X + CARD_W / 2, ty + 13 + labelH / 2, font(labelSize, 700), INK, 'center');
     txt(amtDisplay, CARD_X + CARD_W / 2, ty + 13 + labelH + 4 + valH / 2, font(30, 800), ROSE, 'center');
     if (paint) fillRect(CARD_X + CARD_W / 2 - 20, ty + 13 + labelH + 4 + valH + 8, 40, 1, '#B8C0CC');
     const noteTop = ty + 13 + labelH + 4 + valH + 8 + 1 + 8;
@@ -3108,6 +3207,39 @@ function saveSummaryImage() {
   setTimeout(() => { if (btn) btn.innerHTML = origHtml; }, 1600);
 }
 
+function onRevWishInput(el) {
+  const digits = el.value.replace(/[^0-9]/g, '');
+  if (digits === '') {
+    el.value = '';
+    state.rev.wishAmount = '';
+  } else {
+    const num = Number(digits);
+    const prevLen = el.value.length;
+    const prevPos = el.selectionStart || 0;
+    const formatted = num.toLocaleString('ko-KR');
+    el.value = formatted;
+    const diff = formatted.length - prevLen;
+    try { el.setSelectionRange(Math.max(0, prevPos + diff), Math.max(0, prevPos + diff)); } catch (e) {}
+    state.rev.wishAmount = num;
+  }
+  const wishWonEl = document.getElementById('revWishWon');
+  if (wishWonEl) {
+    const wNum = Number(state.rev.wishAmount) || 0;
+    wishWonEl.textContent = wNum > 0 ? formatWonExact(wNum) : '';
+  }
+  const clearWishBtn = document.getElementById('clearRevWishBtn');
+  if (clearWishBtn) clearWishBtn.disabled = !(Number(state.rev.wishAmount) > 0);
+  saveKey(STORAGE_KEY_REV, state.rev);
+  recalculate();
+}
+
+function clearRevWish() {
+  state.rev.wishAmount = '';
+  saveKey(STORAGE_KEY_REV, state.rev);
+  syncControlsUI();
+  recalculate();
+}
+
 function onRevChange() {
   const rRaw = document.getElementById('revRate').value;
   const yRaw = document.getElementById('revYears').value;
@@ -3115,7 +3247,8 @@ function onRevChange() {
     rate: rRaw === '' ? '' : Number(rRaw),
     years: yRaw === '' ? '' : Number(yRaw),
     type: document.getElementById('revType').value,
-    repay: document.getElementById('revRepay').value
+    repay: document.getElementById('revRepay').value,
+    wishAmount: state.rev.wishAmount ?? ''
   };
   saveKey(STORAGE_KEY_REV, state.rev);
   recalculate();
@@ -3329,7 +3462,7 @@ function resetAll() {
     spouseOpen: false,
     region: 'local',
     limit: 40,
-    rev: { rate: '', years: '', type: 'cycle5', repay: 'epi' },
+    rev: { rate: '', years: '', type: 'cycle5', repay: 'epi', wishAmount: '' },
     loans: []
   };
   saveKey(STORAGE_KEY_INCOME, '');
