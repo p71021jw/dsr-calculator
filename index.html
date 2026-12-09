@@ -655,6 +655,137 @@
     user-select: none;
   }
 
+  .sr-report {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .sr-head-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: #008485;
+    background: #E6F6F5;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-left: auto;
+    margin-right: 8px;
+  }
+  .sr-hero {
+    background: linear-gradient(135deg, #F0FAF9 0%, #E8F4FF 100%);
+    border: 1px solid #D1ECE9;
+    border-radius: 13px;
+    padding: 13px 15px;
+  }
+  .sr-hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .sr-hero-label {
+    font-size: 12px;
+    color: #4E5968;
+    font-weight: 600;
+  }
+  .sr-hero-dsr {
+    font-size: 12px;
+    color: #007A7B;
+    font-weight: 700;
+  }
+  .sr-hero-val {
+    font-size: 22px;
+    font-weight: 800;
+    color: #007A7B;
+    letter-spacing: -0.5px;
+    margin-top: 4px;
+  }
+  .sr-sec {
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 13px;
+  }
+  .sr-sec-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 7px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sr-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    line-height: 1.45;
+    padding: 2px 0;
+    gap: 8px;
+  }
+  .sr-row .k { color: var(--text-muted); }
+  .sr-row .v { color: var(--text); font-weight: 600; text-align: right; }
+  .sr-debt-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .sr-debt-tbl th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 0 0 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sr-debt-tbl th:nth-child(2),
+  .sr-debt-tbl th:nth-child(3) { text-align: right; }
+  .sr-debt-tbl td {
+    padding: 6px 0 2px;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .sr-debt-tbl td:first-child { color: var(--text-sub); font-weight: 500; }
+  .sr-debt-tbl td:nth-child(2),
+  .sr-debt-tbl td:nth-child(3) { text-align: right; white-space: nowrap; }
+  .sr-monthly-hi {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sr-monthly-hi .k { font-size: 13px; font-weight: 700; color: var(--text); }
+  .sr-monthly-hi .v { font-size: 14.5px; font-weight: 800; color: #007A7B; }
+  .sr-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .sr-btn {
+    flex: 1;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+  .sr-btn.primary {
+    flex: 1.25;
+    background: #008485;
+    border-color: #008485;
+    color: #FFFFFF;
+  }
+
   .spouse-row {
     margin-top: 8px;
   }
@@ -2076,61 +2207,122 @@ function toggleLoanInclude(id) {
 
 let summaryBoxOpen = false;
 
-function buildSummaryText() {
+function calcNewMonthlyPayment(principalWon, annualRatePct, years, repay) {
+  if (!(principalWon > 0) || !(years > 0)) return 0;
+  const r = (Math.max(0, annualRatePct) / 100) / 12;
+  const n = Math.max(1, Math.round(years * 12));
+  if (repay === 'ep' || repay === 'ep_y1') {
+    if (repay === 'ep') {
+      return (principalWon / n) + (principalWon * r * (n + 1)) / (2 * n);
+    }
+    return (principalWon / n) + (principalWon * r);
+  }
+  if (r === 0) return principalWon / n;
+  const pow = Math.pow(1 + r, n);
+  return (principalWon * r * pow) / (pow - 1);
+}
+
+function getSummaryData() {
   const totalInc = getTotalIncomeWon();
-  if (totalInc <= 0) return '';
-  const regionLabel = state.region === 'metro' ? '수도권·규제지역' : '지방·비규제지역';
-  const incomeLine = state.spouseOpen && (Number(state.spouseIncome) || 0) > 0
-    ? `연소득 : ${formatWonExact(totalInc)} (본인 ${formatWonExact(Number(state.income) || 0)} + 배우자 ${formatWonExact(Number(state.spouseIncome) || 0)})`
-    : `연소득 : ${formatWonExact(totalInc)}`;
+  if (totalInc <= 0) return null;
+
+  const hasSpouse = state.spouseOpen && (Number(state.spouseIncome) || 0) > 0;
+  const incomeText = hasSpouse
+    ? `${formatWonExact(totalInc)} (본인 ${formatWonExact(Number(state.income) || 0)} + 배우자 ${formatWonExact(Number(state.spouseIncome) || 0)})`
+    : formatWonExact(totalInc);
+
   const activeList = state.loans.filter(l => !l.excluded);
   const exCount = state.loans.length - activeList.length;
-
-  const dsrText = `${(window._lastCurrentDsr || 0).toFixed(2)}%`;
-  const annText = document.getElementById('annualTotal').textContent;
-  const maxLoanWon = window._lastMaxLoanWon || 0;
-  const revMaxText = maxLoanWon > 0 ? `약 ${formatWonShort(maxLoanWon)}` : '예상 가능액 없음';
 
   const CAT_FULL = {
     mortgage: '주택담보대출', credit: '신용·마통', officetel: '오피스텔 담보', nonhouse: '비주택 담보',
     interim: '중도금·이주비', jeonse: '전세대출', jeonse_deposit: '전세보증금 담보', securities: '유가증권 담보',
     etc_col: '기타 담보', card_loan: '카드론', etc_1y: '기타·할부·리스', direct: '연간상환액 직접입력'
   };
-  const REPAY_FULL = { epi: '원리금균등', ep: '원금균등', bullet: '만기일시' };
   const totalCredit = activeList
     .filter(l => l.category === 'credit')
     .reduce((acc, l) => acc + (Number(l.amount) || 0), 0);
 
-  const lines = [
-    `[주담대 한도 산출 · ${regionLabel} · DSR ${state.limit}% 기준]`,
-    `• ${incomeLine}`,
-  ];
-  if (activeList.length === 0) {
-    lines.push(`• 기존 부채 : 없음 (현재 DSR 0.00%)${exCount > 0 ? ` · ${exCount}건 제외` : ''}`);
-  } else {
-    lines.push(`• 기존 부채 연간상환액 : ${annText} (현재 DSR 약 ${dsrText})`);
-    activeList.forEach(loan => {
-      const stress = getStressRate(loan, totalCredit, state.region);
-      const effRate = (Number(loan.rate) || 0) + stress;
-      const annual = calcAnnualPayment((Number(loan.amount) || 0) * 10000, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
-      const catName = CAT_FULL[loan.category] || '대출';
-      if (loan.category === 'direct') {
-        lines.push(`  - ${catName} : 약 ${formatWonShort(annual)}`);
-      } else {
-        const amtTxt = formatManText(Number(loan.amount) || 0);
-        const repayTxt = loan.category === 'jeonse' ? '이자만' : (REPAY_FULL[loan.repay] || '원리금균등');
-        const yrPart = loan.category === 'jeonse' ? '' : `${Number(loan.years) || 0}년 · `;
-        lines.push(`  - ${catName} ${amtTxt} (${yrPart}${repayTxt} · 금리 ${Number(loan.rate) || 0}%) : 연 약 ${formatWonShort(annual)}`);
-      }
-    });
-    if (exCount > 0) lines.push(`  - 제외 부채 ${exCount}건 별도`);
-  }
-  if (state.rev.rate !== '' && Number(state.rev.years) > 0) {
+  let annualSum = 0;
+  const debts = activeList.map(loan => {
+    const stress = getStressRate(loan, totalCredit, state.region);
+    const effRate = (Number(loan.rate) || 0) + stress;
+    const annual = calcAnnualPayment((Number(loan.amount) || 0) * 10000, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
+    annualSum += annual;
+    const catName = CAT_FULL[loan.category] || '대출';
+    const amtText = loan.category === 'direct' ? '-' : (Number(loan.amount) > 0 ? formatManText(Number(loan.amount)) : '0원');
+    const annText = annual > 0 ? `약 ${formatWonShort(annual)}` : '0원';
+    return { catName, amtText, annText, annual };
+  });
+
+  const maxLoanWon = window._lastMaxLoanWon || 0;
+  const revRawYears = Number(state.rev.years);
+  const revRawRate = Number(state.rev.rate);
+  const hasRev = state.rev.rate !== '' && !isNaN(revRawRate) && revRawYears > 0;
+  const revMaxYears = state.region === 'metro' ? 30 : 40;
+  const revCappedYears = hasRev ? Math.min(revMaxYears, Math.max(1, revRawYears)) : 0;
+
+  let projDsr = window._lastCurrentDsr || 0;
+  let newMonthlyWon = 0;
+  let revTypeText = '';
+  let revRepayText = '';
+
+  if (hasRev) {
     const revTypeEl = document.getElementById('revType');
     const revRepayEl = document.getElementById('revRepay');
-    const revTypeText = revTypeEl && revTypeEl.selectedIndex >= 0 ? revTypeEl.options[revTypeEl.selectedIndex].text : '';
-    const revRepayText = revRepayEl && revRepayEl.selectedIndex >= 0 ? revRepayEl.options[revRepayEl.selectedIndex].text : '';
-    lines.push(`• 신청 가능 예상 금액 : ${revMaxText} (${state.rev.years}년 · ${revRepayText} · ${revTypeText} · 금리 ${state.rev.rate}%)`);
+    revTypeText = revTypeEl && revTypeEl.selectedIndex >= 0 ? revTypeEl.options[revTypeEl.selectedIndex].text.replace(/\s+/g, '') : '';
+    revRepayText = revRepayEl && revRepayEl.selectedIndex >= 0 ? revRepayEl.options[revRepayEl.selectedIndex].text : '';
+    if (maxLoanWon > 0) {
+      const pseudoLoan = { category: 'mortgage', years: revCappedYears, rateType: state.rev.type };
+      const revStress = getStressRate(pseudoLoan, 0, state.region);
+      const revEff = round2(revRawRate + revStress);
+      const newAnnualDsrWon = calcAnnualPayment(maxLoanWon, revEff, revCappedYears, state.rev.repay, 'mortgage', state.region);
+      projDsr = ((annualSum + newAnnualDsrWon) / totalInc) * 100;
+      newMonthlyWon = calcNewMonthlyPayment(maxLoanWon, revRawRate, revRawYears, state.rev.repay);
+    }
+  }
+
+  return {
+    limit: state.limit,
+    incomeText,
+    totalDsrText: `${projDsr.toFixed(1)}%`,
+    maxLoanWon,
+    maxLoanText: !hasRev ? '조건 미입력' : (maxLoanWon > 0 ? `약 ${formatWonShort(maxLoanWon)}` : '예상 가능액 없음'),
+    debts,
+    exCount,
+    hasRev,
+    revRate: revRawRate,
+    revYears: revRawYears,
+    revTypeText,
+    revRepayText,
+    newMonthlyWon,
+    newMonthlyText: newMonthlyWon > 0 ? `약 ${formatWonShort(newMonthlyWon)}` : (hasRev && maxLoanWon <= 0 ? '예상 가능액 없음' : '-')
+  };
+}
+
+function buildSummaryText() {
+  const d = getSummaryData();
+  if (!d) return '';
+  const lines = [
+    `[DSR 산출 안내서 · DSR ${d.limit}% 기준]`,
+    `• 신청 가능 예상 금액 : ${d.maxLoanText} (예상 총 DSR ${d.totalDsrText})`,
+    `• 연소득 : ${d.incomeText}`,
+  ];
+  if (d.debts.length === 0) {
+    lines.push(`• 기존 부채 내역 : 없음${d.exCount > 0 ? ` (${d.exCount}건 제외)` : ''}`);
+  } else {
+    lines.push(`• 기존 부채 내역 (${d.debts.length}건)`);
+    d.debts.forEach(item => {
+      const mid = item.amtText === '-' ? '' : ` · ${item.amtText}`;
+      lines.push(`  - ${item.catName}${mid} : 연 ${item.annText}`);
+    });
+    if (d.exCount > 0) lines.push(`  - 제외 부채 ${d.exCount}건 별도`);
+  }
+  if (d.hasRev) {
+    lines.push(`• 신규 주담대 조건 : 연 ${d.revRate}% · ${d.revTypeText} · ${d.revYears}년 · ${d.revRepayText}`);
+    if (d.newMonthlyWon > 0) {
+      lines.push(`• 예상 월 상환액 : ${d.newMonthlyText}`);
+    }
   }
   lines.push('※ 위 금액은 단순 예상치이며, 실제 은행 심사 시 신용 · 부채 · 상품 조건 등에 따라 달라질 수 있습니다.');
   return lines.join('\n');
@@ -2138,32 +2330,58 @@ function buildSummaryText() {
 
 function updateSummaryBox() {
   const modal = document.getElementById('summaryModalBackdrop');
-  const textEl = document.getElementById('summaryBoxText');
-  if (!modal || !textEl) return;
+  const bodyEl = document.getElementById('summaryReportBody');
+  const badgeEl = document.getElementById('summaryLimitBadge');
+  if (!modal || !bodyEl) return;
   if (!summaryBoxOpen) {
     modal.classList.remove('open');
     return;
   }
-  const txt = buildSummaryText();
-  if (!txt) {
-    textEl.textContent = '연소득을 입력하면 상담 요약 문구가 생성됩니다.';
+  const d = getSummaryData();
+  if (badgeEl) badgeEl.textContent = `DSR ${state.limit}% 기준`;
+
+  if (!d) {
+    bodyEl.innerHTML = '<div class="sr-sec" style="text-align:center;color:var(--text-muted);padding:20px 12px;">연소득을 입력하면 DSR 산출 안내서가 생성됩니다.</div>';
   } else {
-    const formatLine = (s) => s
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/([\[\]()])/g, '<span class="paren">$1</span>')
-      .replace(/ · /g, ' <span class="mid-dot">·</span> ')
-      .replace(/ : /g, ' <span class="colon-sep">:</span> ');
-    const nl = txt.indexOf('\n');
-    if (nl >= 0) {
-      const titleHtml = `<span class="summary-title-line">${formatLine(txt.slice(0, nl))}</span>`;
-      const bodyHtml = formatLine(txt.slice(nl + 1));
-      textEl.innerHTML = titleHtml + bodyHtml;
-    } else {
-      textEl.innerHTML = formatLine(txt);
-    }
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const debtHtml = d.debts.length === 0
+      ? `<div class="sr-row"><span class="k">보유 부채</span><span class="v">없음${d.exCount > 0 ? ` (${d.exCount}건 제외)` : ''}</span></div>`
+      : `<table class="sr-debt-tbl">
+          <thead><tr><th>부채 종류</th><th>대출 총액</th><th>연간 상환액</th></tr></thead>
+          <tbody>
+            ${d.debts.map(it => `<tr><td>${esc(it.catName)}</td><td>${esc(it.amtText)}</td><td>${esc(it.annText)}</td></tr>`).join('')}
+          </tbody>
+        </table>${d.exCount > 0 ? `<div style="margin-top:6px;font-size:11px;color:var(--text-muted);">제외 부채 ${d.exCount}건 별도</div>` : ''}`;
+
+    const revHtml = d.hasRev
+      ? `<div class="sr-sec">
+          <div class="sr-sec-title"><span>신규 주담대 조건</span></div>
+          <div class="sr-row"><span class="k">금리 · 유형</span><span class="v">연 ${esc(d.revRate)}% · ${esc(d.revTypeText)}</span></div>
+          <div class="sr-row"><span class="k">만기 · 상환방식</span><span class="v">${esc(d.revYears)}년 · ${esc(d.revRepayText)}</span></div>
+          <div class="sr-monthly-hi"><span class="k">예상 월 상환액</span><span class="v">${esc(d.newMonthlyText)}</span></div>
+        </div>`
+      : '';
+
+    bodyEl.innerHTML = `
+      <div class="sr-hero">
+        <div class="sr-hero-top">
+          <span class="sr-hero-label">신청 가능 예상 금액</span>
+          <span class="sr-hero-dsr">예상 총 DSR ${esc(d.totalDsrText)}</span>
+        </div>
+        <div class="sr-hero-val">${esc(d.maxLoanText)}</div>
+      </div>
+      <div class="sr-sec">
+        <div class="sr-sec-title"><span>소득 정보</span></div>
+        <div class="sr-row"><span class="k">연소득</span><span class="v">${esc(d.incomeText)}</span></div>
+      </div>
+      <div class="sr-sec">
+        <div class="sr-sec-title"><span>기존 부채 내역</span><span>${d.debts.length}건</span></div>
+        ${debtHtml}
+      </div>
+      ${revHtml}
+    `;
   }
+
   const shareBtn = document.getElementById('summaryShareBtn');
   if (shareBtn) {
     shareBtn.style.display = (typeof navigator.share === 'function') ? 'inline-flex' : 'none';
@@ -2215,8 +2433,8 @@ function copySummaryBox() {
     } catch (e) {}
   }
   if (btn) {
-    const copySvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
-    const checkSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+    const copySvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>복사</span>';
+    const checkSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span>복사됨</span>';
     btn.innerHTML = ok ? checkSvg : copySvg;
     if (ok) btn.style.color = 'var(--ok)';
     setTimeout(() => { btn.innerHTML = copySvg; btn.style.color = ''; }, 1600);
@@ -2227,10 +2445,10 @@ async function shareSummaryBox() {
   const txt = buildSummaryText();
   const btn = document.getElementById('summaryShareBtn');
   if (!txt || !navigator.share) return;
-  const shareSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>';
-  const checkSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+  const shareSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg><span>공유</span>';
+  const checkSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span>공유됨</span>';
   try {
-    await navigator.share({ title: 'DSR 상담 요약', text: txt });
+    await navigator.share({ title: 'DSR 산출 안내서', text: txt });
     if (btn) {
       btn.innerHTML = checkSvg;
       btn.style.color = 'var(--ok)';
@@ -2240,6 +2458,248 @@ async function shareSummaryBox() {
     if (e && e.name === 'AbortError') return;
     copySummaryBox();
   }
+}
+
+function renderSummaryCanvas(d) {
+  const scale = 2;
+  const w = 390;
+  const pad = 16;
+  const cardW = w - pad * 2;
+
+  const debtRows = d.debts.length > 0 ? d.debts.length : 1;
+  const debtH = 44 + (d.debts.length > 0 ? 24 + debtRows * 26 : 24) + (d.exCount > 0 ? 18 : 0);
+  const revH = d.hasRev ? 124 : 0;
+  const h = 16 + 20 + 30 + 82 + 12 + 72 + 10 + debtH + (d.hasRev ? 10 + revH : 0) + 34 + 16;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = w * scale;
+  canvas.height = h * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+
+  const fontSans = "'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+  const roundRect = (x, y, rw, rh, r, fill, stroke) => {
+    ctx.beginPath();
+    ctx.roundRect(x, y, rw, rh, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+  };
+
+  ctx.fillStyle = '#F4F6F9';
+  ctx.fillRect(0, 0, w, h);
+
+  roundRect(pad, pad, cardW, h - pad * 2, 18, '#FFFFFF', '#E5E8EB');
+
+  let y = pad + 20;
+  const lx = pad + 18;
+  const rx = pad + cardW - 18;
+
+  // Title & Badge
+  ctx.font = `800 16.5px ${fontSans}`;
+  ctx.fillStyle = '#191F28';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.fillText('DSR 산출 안내서', lx, y + 11);
+
+  const badgeTxt = `DSR ${d.limit}% 기준`;
+  ctx.font = `700 11px ${fontSans}`;
+  const bw = ctx.measureText(badgeTxt).width + 18;
+  roundRect(rx - bw, y, bw, 22, 11, '#E6F6F5', null);
+  ctx.fillStyle = '#008485';
+  ctx.textAlign = 'center';
+  ctx.fillText(badgeTxt, rx - bw / 2, y + 11);
+
+  y += 34;
+
+  // Hero Box
+  const grad = ctx.createLinearGradient(lx, y, rx, y + 78);
+  grad.addColorStop(0, '#F0FAF9');
+  grad.addColorStop(1, '#E8F4FF');
+  roundRect(lx, y, cardW - 36, 78, 14, grad, '#D1ECE9');
+
+  ctx.textAlign = 'left';
+  ctx.font = `600 12px ${fontSans}`;
+  ctx.fillStyle = '#4E5968';
+  ctx.fillText('신청 가능 예상 금액', lx + 15, y + 20);
+
+  ctx.textAlign = 'right';
+  ctx.font = `700 12px ${fontSans}`;
+  ctx.fillStyle = '#007A7B';
+  ctx.fillText(`예상 총 DSR ${d.totalDsrText}`, rx - 15, y + 20);
+
+  ctx.textAlign = 'left';
+  ctx.font = `800 22px ${fontSans}`;
+  ctx.fillStyle = '#007A7B';
+  ctx.fillText(d.maxLoanText, lx + 15, y + 52);
+
+  y += 90;
+
+  // Income Box
+  roundRect(lx, y, cardW - 36, 70, 12, '#F9FAFB', '#EDF0F3');
+  ctx.font = `700 12px ${fontSans}`;
+  ctx.fillStyle = '#4E5968';
+  ctx.textAlign = 'left';
+  ctx.fillText('소득 정보', lx + 14, y + 20);
+
+  ctx.font = `500 13px ${fontSans}`;
+  ctx.fillStyle = '#6B7684';
+  ctx.fillText('연소득', lx + 14, y + 48);
+  ctx.textAlign = 'right';
+  ctx.font = `600 13px ${fontSans}`;
+  ctx.fillStyle = '#191F28';
+  ctx.fillText(d.incomeText, rx - 14, y + 48);
+
+  y += 80;
+
+  // Debt Box
+  roundRect(lx, y, cardW - 36, debtH, 12, '#F9FAFB', '#EDF0F3');
+  ctx.textAlign = 'left';
+  ctx.font = `700 12px ${fontSans}`;
+  ctx.fillStyle = '#4E5968';
+  ctx.fillText('기존 부채 내역', lx + 14, y + 20);
+  ctx.textAlign = 'right';
+  ctx.fillText(`${d.debts.length}건`, rx - 14, y + 20);
+
+  let dy = y + 42;
+  if (d.debts.length === 0) {
+    ctx.textAlign = 'left';
+    ctx.font = `500 13px ${fontSans}`;
+    ctx.fillStyle = '#6B7684';
+    ctx.fillText('보유 부채 없음', lx + 14, dy + 4);
+  } else {
+    ctx.font = `600 11px ${fontSans}`;
+    ctx.fillStyle = '#8B95A1';
+    ctx.textAlign = 'left';
+    ctx.fillText('부채 종류', lx + 14, dy);
+    ctx.textAlign = 'right';
+    ctx.fillText('대출 총액', rx - 104, dy);
+    ctx.fillText('연간 상환액', rx - 14, dy);
+
+    ctx.strokeStyle = '#E5E8EB';
+    ctx.beginPath();
+    ctx.moveTo(lx + 14, dy + 10);
+    ctx.lineTo(rx - 14, dy + 10);
+    ctx.stroke();
+
+    dy += 24;
+    d.debts.forEach(it => {
+      ctx.font = `500 12.5px ${fontSans}`;
+      ctx.fillStyle = '#4E5968';
+      ctx.textAlign = 'left';
+      ctx.fillText(it.catName, lx + 14, dy);
+
+      ctx.font = `600 12.5px ${fontSans}`;
+      ctx.fillStyle = '#191F28';
+      ctx.textAlign = 'right';
+      ctx.fillText(it.amtText, rx - 104, dy);
+      ctx.fillText(it.annText, rx - 14, dy);
+      dy += 26;
+    });
+    if (d.exCount > 0) {
+      ctx.textAlign = 'left';
+      ctx.font = `500 11px ${fontSans}`;
+      ctx.fillStyle = '#8B95A1';
+      ctx.fillText(`제외 부채 ${d.exCount}건 별도`, lx + 14, dy - 6);
+    }
+  }
+
+  y += debtH + 10;
+
+  // New Mortgage Box
+  if (d.hasRev) {
+    roundRect(lx, y, cardW - 36, revH, 12, '#F9FAFB', '#EDF0F3');
+    ctx.textAlign = 'left';
+    ctx.font = `700 12px ${fontSans}`;
+    ctx.fillStyle = '#4E5968';
+    ctx.fillText('신규 주담대 조건', lx + 14, y + 20);
+
+    ctx.font = `500 13px ${fontSans}`;
+    ctx.fillStyle = '#6B7684';
+    ctx.fillText('금리 · 유형', lx + 14, y + 46);
+    ctx.textAlign = 'right';
+    ctx.font = `600 13px ${fontSans}`;
+    ctx.fillStyle = '#191F28';
+    ctx.fillText(`연 ${d.revRate}% · ${d.revTypeText}`, rx - 14, y + 46);
+
+    ctx.textAlign = 'left';
+    ctx.font = `500 13px ${fontSans}`;
+    ctx.fillStyle = '#6B7684';
+    ctx.fillText('만기 · 상환방식', lx + 14, y + 70);
+    ctx.textAlign = 'right';
+    ctx.font = `600 13px ${fontSans}`;
+    ctx.fillStyle = '#191F28';
+    ctx.fillText(`${d.revYears}년 · ${d.revRepayText}`, rx - 14, y + 70);
+
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = '#DCE2E8';
+    ctx.beginPath();
+    ctx.moveTo(lx + 14, y + 86);
+    ctx.lineTo(rx - 14, y + 86);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.textAlign = 'left';
+    ctx.font = `700 13px ${fontSans}`;
+    ctx.fillStyle = '#191F28';
+    ctx.fillText('예상 월 상환액', lx + 14, y + 105);
+    ctx.textAlign = 'right';
+    ctx.font = `800 14.5px ${fontSans}`;
+    ctx.fillStyle = '#007A7B';
+    ctx.fillText(d.newMonthlyText, rx - 14, y + 105);
+
+    y += revH + 10;
+  }
+
+  ctx.textAlign = 'center';
+  ctx.font = `500 10.5px ${fontSans}`;
+  ctx.fillStyle = '#8B95A1';
+  ctx.fillText('※ 입력 조건 기준 단순 예상치이며, 실제 심사 시 달라질 수 있습니다.', w / 2, y + 14);
+
+  return canvas;
+}
+
+async function saveSummaryImage() {
+  const d = getSummaryData();
+  if (!d) return;
+  const canvas = renderSummaryCanvas(d);
+  const btn = document.getElementById('summaryImgBtn');
+  const origHtml = btn ? btn.innerHTML : '';
+
+  canvas.toBlob(async (blob) => {
+    if (!blob) return;
+    const now = new Date();
+    const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+    const filename = `DSR_산출안내서_${ymd}.png`;
+
+    if (typeof File === 'function' && navigator.canShare) {
+      try {
+        const file = new File([blob], filename, { type: 'image/png' });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'DSR 산출 안내서' });
+          if (btn) {
+            btn.innerHTML = '<span>완료!</span>';
+            setTimeout(() => { btn.innerHTML = origHtml; }, 1600);
+          }
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    if (btn) {
+      btn.innerHTML = '<span>저장됨</span>';
+      setTimeout(() => { btn.innerHTML = origHtml; }, 1600);
+    }
+  }, 'image/png');
 }
 
 function onRevChange() {
@@ -2653,23 +3113,26 @@ document.addEventListener('keydown', (e) => {
 </div>
 
 <div id="summaryModalBackdrop" class="stress-modal-backdrop" onclick="closeSummaryModal(event)">
-  <div class="stress-modal" role="dialog" aria-modal="true" aria-label="상담 요약 문구">
+  <div class="stress-modal" role="dialog" aria-modal="true" aria-label="DSR 산출 안내서">
     <div class="stress-modal-head">
-      <div class="stress-modal-title">상담 요약 문구</div>
+      <div class="stress-modal-title">DSR 산출 안내서</div>
+      <span id="summaryLimitBadge" class="sr-head-badge">DSR 40% 기준</span>
       <button type="button" class="stress-modal-close" onclick="closeSummaryModal()">닫기</button>
     </div>
-    <div style="position:relative;">
-      <div id="summaryBoxText" class="copy-box"></div>
-      <div style="position:absolute; top:11px; right:8px; display:inline-flex; flex-direction:column; align-items:center; gap:6px;">
-        <button type="button" id="summaryCopyBtn" class="btn-copy-summary" onclick="copySummaryBox()" aria-label="요약 문구 복사" title="복사하기"
-          style="width:28px; height:28px; padding:0; display:inline-flex; align-items:center; justify-content:center; border-radius:7px;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-        </button>
-        <button type="button" id="summaryShareBtn" class="btn-copy-summary" onclick="shareSummaryBox()" aria-label="요약 문구 공유" title="공유하기"
-          style="width:28px; height:28px; padding:0; display:none; align-items:center; justify-content:center; border-radius:7px;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
-        </button>
-      </div>
+    <div id="summaryReportBody" class="sr-report"></div>
+    <div class="sr-actions">
+      <button type="button" id="summaryCopyBtn" class="sr-btn" onclick="copySummaryBox()" aria-label="요약 문구 복사">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        <span>복사</span>
+      </button>
+      <button type="button" id="summaryShareBtn" class="sr-btn" onclick="shareSummaryBox()" aria-label="요약 문구 공유" style="display:none;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+        <span>공유</span>
+      </button>
+      <button type="button" id="summaryImgBtn" class="sr-btn primary" onclick="saveSummaryImage()" aria-label="안내서 이미지 저장">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+        <span>이미지 저장</span>
+      </button>
     </div>
   </div>
 </div>
