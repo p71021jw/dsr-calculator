@@ -2199,16 +2199,7 @@ async function shareSummaryBox() {
   }
   let ok = false;
   try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(txt);
-      ok = true;
-    }
-  } catch (e) {
-    ok = false;
-  }
-  if (!ok) {
-    try {
-      const ta = document.createElement('textarea');
+    const ta = document.createElement('textarea');
       ta.value = txt;
       ta.setAttribute('readonly', '');
       ta.style.position = 'fixed';
@@ -2219,9 +2210,8 @@ async function shareSummaryBox() {
       ta.setSelectionRange(0, txt.length);
       ok = document.execCommand('copy');
       document.body.removeChild(ta);
-    } catch (e) {
-      ok = false;
-    }
+  } catch (e) {
+    ok = false;
   }
   if (!ok) {
     try {
