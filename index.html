@@ -1509,6 +1509,25 @@ function loadState() {
       const parsed = JSON.parse(loansRaw);
       if (Array.isArray(parsed)) state.loans = parsed;
     }
+    if (localStorage.getItem('dsr_loans_unit_v2') !== 'won') {
+      let migrated = false;
+      state.loans.forEach(l => {
+        if (typeof l.amount === 'number' && l.amount > 0 && l.amount < 1000000) {
+          l.amount = l.amount * 10000;
+          migrated = true;
+        }
+        if (l.catCache && typeof l.catCache === 'object') {
+          Object.values(l.catCache).forEach(c => {
+            if (c && typeof c.amount === 'number' && c.amount > 0 && c.amount < 1000000) {
+              c.amount = c.amount * 10000;
+              migrated = true;
+            }
+          });
+        }
+      });
+      if (migrated) localStorage.setItem(STORAGE_KEY_LOANS, JSON.stringify(state.loans));
+      localStorage.setItem('dsr_loans_unit_v2', 'won');
+    }
 
     const revRaw = localStorage.getItem(STORAGE_KEY_REV);
     if (revRaw) {
@@ -1586,7 +1605,7 @@ function getStressRate(loan, totalCreditAmount, region) {
   }
 
   // Credit or Non-housing / Other
-  if (loan.category === 'credit' && totalCreditAmount <= 10000) {
+  if (loan.category === 'credit' && totalCreditAmount <= 100000000) {
     return 0; // 신용대출 총 잔액 1억원 이하 미적용
   }
   const base = 1.5;
@@ -1786,8 +1805,8 @@ function renderLoans() {
     const isExcluded = !!loan.excluded;
     const stress = getStressRate(loan, totalCredit, state.region);
     const effRate = round2((Number(loan.rate) || 0) + stress);
-    const annual = calcAnnualPayment((Number(loan.amount) || 0) * 10000, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
-    const directAnnualWon = loan.directAnnualWon !== undefined ? loan.directAnnualWon : (loan.amount > 0 ? Math.round(Number(loan.amount) * 10000) : '');
+    const annual = calcAnnualPayment(Number(loan.amount) || 0, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
+    const directAnnualWon = loan.directAnnualWon !== undefined ? loan.directAnnualWon : (loan.amount > 0 ? Math.round(Number(loan.amount)) : '');
     const directMonthlyWon = loan.directMonthlyWon !== undefined ? loan.directMonthlyWon : (directAnnualWon > 0 ? Math.round(Number(directAnnualWon) / 12) : '');
 
     const isMortgageLike = loan.category === 'mortgage' || loan.category === 'officetel';
@@ -1892,12 +1911,12 @@ function renderLoans() {
           <div class="field">
             <div class="field-label">
               <span>${loan.category === 'credit' ? '대출/한도액' : '대출금액'}</span>
-              <span class="loan-amt-won" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${formatManText(Number(loan.amount) || 0)}</span>
+              <span class="loan-amt-won" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${Number(loan.amount) > 0 ? formatWonExact(Number(loan.amount)) : ''}</span>
             </div>
-            <div class="input-wrap has-unit">
-              <input ${dis} type="number" inputmode="numeric" step="500" min="0" placeholder="0" value="${loan.amount === 0 || loan.amount === '' ? '' : loan.amount}"
-                oninput="updateLoan(${loan.id}, 'amount', this.value === '' ? '' : Number(this.value), true)">
-              <span class="unit">만원</span>
+            <div class="input-wrap has-unit short-unit">
+              <input ${dis} type="text" inputmode="numeric" placeholder="0" value="${loan.amount === 0 || loan.amount === '' ? '' : Number(loan.amount).toLocaleString('ko-KR')}"
+                oninput="onLoanAmountInput(${loan.id}, this)">
+              <span class="unit">원</span>
             </div>
           </div>
           <div class="field">
@@ -1973,7 +1992,7 @@ function recalculate() {
   state.loans.forEach((loan, idx) => {
     const stress = getStressRate(loan, totalCredit, state.region);
     const effRate = (Number(loan.rate) || 0) + stress;
-    const annual = calcAnnualPayment((Number(loan.amount) || 0) * 10000, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
+    const annual = calcAnnualPayment(Number(loan.amount) || 0, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
     if (!loan.excluded) {
       annualSum += annual;
       if (annual > 0) activeLoans.push({ idx, annual, category: loan.category });
@@ -1981,7 +2000,7 @@ function recalculate() {
 
     const loanItem = document.querySelectorAll('.loan-item')[idx];
     const amtWonEl = loanItem ? loanItem.querySelector('.loan-amt-won') : null;
-    if (amtWonEl) amtWonEl.textContent = formatManText(Number(loan.amount) || 0);
+    if (amtWonEl) amtWonEl.textContent = Number(loan.amount) > 0 ? formatWonExact(Number(loan.amount)) : '';
     const pillEl = loanItem ? loanItem.querySelector('.loan-result-pill') : null;
     if (pillEl) pillEl.textContent = `연 ${formatWonShort(annual)}`;
     const noteEl = loanItem ? loanItem.querySelector('.stress-note') : null;
@@ -2514,10 +2533,10 @@ function getSummaryData() {
   const debts = activeList.map(loan => {
     const stress = getStressRate(loan, totalCredit, state.region);
     const effRate = (Number(loan.rate) || 0) + stress;
-    const annual = calcAnnualPayment((Number(loan.amount) || 0) * 10000, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
+    const annual = calcAnnualPayment(Number(loan.amount) || 0, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
     annualSum += annual;
     const catName = CAT_FULL[loan.category] || '대출';
-    const amtText = loan.category === 'direct' ? '-' : (Number(loan.amount) > 0 ? formatManText(Number(loan.amount)) : '0원');
+    const amtText = loan.category === 'direct' ? '-' : (Number(loan.amount) > 0 ? formatWonExact(Number(loan.amount)) : '0원');
     const annText = annual > 0 ? `약 ${formatWonShort(annual)}` : '0원';
     return { catName, amtText, annText, annual };
   });
@@ -3252,6 +3271,23 @@ function onRevChange() {
   };
   saveKey(STORAGE_KEY_REV, state.rev);
   recalculate();
+}
+
+function onLoanAmountInput(id, el) {
+  const digits = el.value.replace(/[^0-9]/g, '');
+  if (digits === '') {
+    el.value = '';
+    updateLoan(id, 'amount', '', true);
+  } else {
+    const num = Number(digits);
+    const prevLen = el.value.length;
+    const prevPos = el.selectionStart || 0;
+    const formatted = num.toLocaleString('ko-KR');
+    el.value = formatted;
+    const diff = formatted.length - prevLen;
+    try { el.setSelectionRange(Math.max(0, prevPos + diff), Math.max(0, prevPos + diff)); } catch (e) {}
+    updateLoan(id, 'amount', num, true);
+  }
 }
 
 function updateLoan(id, field, value, skipRender) {
