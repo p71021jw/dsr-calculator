@@ -333,6 +333,8 @@
     background: var(--surface-sub);
     color: var(--text-sub);
     font-family: var(--sans);
+  }
+  .btn-ghost:disabled { opacity: 0.38; cursor: default; }
     font-size: 12px;
     font-weight: 600;
     padding: 5px 10px;
@@ -1355,9 +1357,9 @@
 
       <!-- Reverse Max Limit Calculator -->
       <section class="card">
-        <div class="card-title-row">
-          <h2 class="card-title">신규 주담대 계산</h2>
-          <button type="button" id="clearRevBtn" class="ref-btn" onclick="clearRevInputs()" disabled>조건초기화</button>
+        <div class="card-title-row" style="margin-bottom:10px;">
+          <h2 class="card-title" style="line-height:1.2;">신규 주담대 계산</h2>
+          <button type="button" id="clearRevBtn" class="btn-ghost" style="display:inline-flex; align-items:center; justify-content:center; padding:4px 10px; font-size:11.5px; line-height:normal; color:var(--danger); border:1px solid var(--danger); background:var(--surface); border-radius:999px; font-weight:700; white-space:nowrap; flex-shrink:0;" onclick="clearRevInputs()" disabled>조건초기화</button>
         </div>
         <div class="field" style="margin-bottom:8px;">
           <div class="field-label">
