@@ -2604,6 +2604,10 @@ function updateSummaryBox() {
   fitDsrSheet(bodyEl);
   modal.classList.add('open');
   requestAnimationFrame(() => fitDsrSheet(bodyEl));
+  // 웹폰트(SUIT/Pretendard)가 늦게 도착하면 폭이 달라지므로 도착 후 다시 맞춘다
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => { if (summaryBoxOpen) fitDsrSheet(bodyEl); });
+  }
 }
 
 // 안내서 시트(440px 설계)를 모달 폭에 맞춰 비율 축소
@@ -3048,6 +3052,9 @@ function canvasToOptimizedBlob(canvas) {
 async function saveSummaryImage() {
   const d = getSummaryData();
   if (!d) return;
+  if (document.fonts && document.fonts.ready) {
+    try { await document.fonts.ready; } catch (e) {}
+  }
   const btn = document.getElementById('summaryImgBtn');
   const origHtml = btn ? btn.innerHTML : '';
   const setBtn = (txt) => { if (btn) btn.innerHTML = `<span>${txt}</span>`; };
