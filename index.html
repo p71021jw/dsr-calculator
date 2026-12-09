@@ -1300,7 +1300,7 @@
               style="margin-right:7px; width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border-strong, #9ca3af); background:var(--surface-sub); color:var(--text); border-radius:7px; cursor:pointer; flex-shrink:0; opacity:0.9;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
             </button>
-            <input id="incomeInput" type="text" inputmode="numeric" placeholder="본인 연소득 0" oninput="onIncomeChange()" style="flex:0 1 auto;">
+            <input id="incomeInput" type="text" inputmode="numeric" placeholder="0" oninput="onIncomeChange()" style="flex:0 1 auto;">
             <span class="unit" style="margin-right:8px;">원</span>
             <button type="button" id="clearIncomeBtn" onclick="clearIncome()" disabled aria-label="본인 연소득 지우기" title="지우기"
               style="margin-left:auto; width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border-strong, #9ca3af); background:var(--surface-sub); color:var(--text); border-radius:7px; cursor:pointer; flex-shrink:0; opacity:0.9;">
@@ -1327,7 +1327,7 @@
                 style="margin-right:7px; width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border-strong, #9ca3af); background:var(--surface-sub); color:var(--text); border-radius:7px; cursor:pointer; flex-shrink:0; opacity:0.9;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
               </button>
-              <input id="spouseIncomeInput" type="text" inputmode="numeric" placeholder="배우자 연소득 0" oninput="onSpouseIncomeChange()" style="flex:0 1 auto;">
+              <input id="spouseIncomeInput" type="text" inputmode="numeric" placeholder="0" oninput="onSpouseIncomeChange()" style="flex:0 1 auto;">
               <span class="unit" style="margin-right:8px;">원</span>
               <button type="button" id="clearSpouseIncomeBtn" onclick="clearSpouseIncome()" disabled aria-label="배우자 연소득 지우기" title="지우기"
                 style="margin-left:auto; width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border-strong, #9ca3af); background:var(--surface-sub); color:var(--text); border-radius:7px; cursor:pointer; flex-shrink:0; opacity:0.9;">
@@ -1357,11 +1357,11 @@
       <section class="card">
         <div class="card-title-row">
           <h2 class="card-title">신규 주담대 계산</h2>
+          <button type="button" id="clearRevBtn" class="ref-btn" onclick="clearRevInputs()" disabled>초기화</button>
         </div>
         <div class="field" style="margin-bottom:8px;">
           <div class="field-label">
             <span>희망 대출금액</span>
-            <button type="button" id="clearRevWishBtn" class="ref-btn" onclick="clearRevWish()" disabled>최대한도</button>
           </div>
           <div class="input-wrap has-unit short-unit">
             <input id="revWishInput" type="text" inputmode="numeric" placeholder="0" oninput="onRevWishInput(this)">
@@ -2243,8 +2243,11 @@ function syncControlsUI() {
     const wNum = Number(state.rev.wishAmount) || 0;
     wishWonEl.textContent = wNum > 0 ? formatWonExact(wNum) : '';
   }
-  const clearWishBtn = document.getElementById('clearRevWishBtn');
-  if (clearWishBtn) clearWishBtn.disabled = !(Number(state.rev.wishAmount) > 0);
+  const clearRevBtn = document.getElementById('clearRevBtn');
+  if (clearRevBtn) {
+    const hasRevVal = (Number(state.rev.wishAmount) > 0) || (state.rev.rate !== '' && state.rev.rate !== null && state.rev.rate !== undefined) || (state.rev.years !== '' && state.rev.years !== null && state.rev.years !== undefined);
+    clearRevBtn.disabled = !hasRevVal;
+  }
 
   document.getElementById('revRate').value = state.rev.rate;
   document.getElementById('revYears').value = state.rev.years;
@@ -3227,14 +3230,19 @@ function onRevWishInput(el) {
     const wNum = Number(state.rev.wishAmount) || 0;
     wishWonEl.textContent = wNum > 0 ? formatWonExact(wNum) : '';
   }
-  const clearWishBtn = document.getElementById('clearRevWishBtn');
-  if (clearWishBtn) clearWishBtn.disabled = !(Number(state.rev.wishAmount) > 0);
+  const clearRevBtn = document.getElementById('clearRevBtn');
+  if (clearRevBtn) {
+    const hasRevVal = (Number(state.rev.wishAmount) > 0) || (state.rev.rate !== '' && state.rev.rate !== null && state.rev.rate !== undefined) || (state.rev.years !== '' && state.rev.years !== null && state.rev.years !== undefined);
+    clearRevBtn.disabled = !hasRevVal;
+  }
   saveKey(STORAGE_KEY_REV, state.rev);
   recalculate();
 }
 
-function clearRevWish() {
+function clearRevInputs() {
   state.rev.wishAmount = '';
+  state.rev.rate = '';
+  state.rev.years = '';
   saveKey(STORAGE_KEY_REV, state.rev);
   syncControlsUI();
   recalculate();
@@ -3250,6 +3258,11 @@ function onRevChange() {
     repay: document.getElementById('revRepay').value,
     wishAmount: state.rev.wishAmount ?? ''
   };
+  const clearRevBtn = document.getElementById('clearRevBtn');
+  if (clearRevBtn) {
+    const hasRevVal = (Number(state.rev.wishAmount) > 0) || (state.rev.rate !== '') || (state.rev.years !== '');
+    clearRevBtn.disabled = !hasRevVal;
+  }
   saveKey(STORAGE_KEY_REV, state.rev);
   recalculate();
 }
