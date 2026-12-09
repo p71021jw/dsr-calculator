@@ -609,7 +609,7 @@
 
   .copy-box {
     margin-top: 0;
-    padding: 12px 74px 12px 12px;
+    padding: 12px 44px 12px 12px;
     border: 1px solid var(--border);
     border-radius: 10px;
     background: var(--surface-sub);
@@ -2660,14 +2660,14 @@ document.addEventListener('keydown', (e) => {
     </div>
     <div style="position:relative;">
       <div id="summaryBoxText" class="copy-box"></div>
-      <div style="position:absolute; top:11px; right:8px; display:inline-flex; align-items:center; gap:4px;">
-        <button type="button" id="summaryShareBtn" class="btn-copy-summary" onclick="shareSummaryBox()" aria-label="요약 문구 공유" title="공유하기"
-          style="width:28px; height:28px; padding:0; display:none; align-items:center; justify-content:center; border-radius:7px;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
-        </button>
+      <div style="position:absolute; top:11px; right:8px; display:inline-flex; flex-direction:column; align-items:center; gap:6px;">
         <button type="button" id="summaryCopyBtn" class="btn-copy-summary" onclick="copySummaryBox()" aria-label="요약 문구 복사" title="복사하기"
           style="width:28px; height:28px; padding:0; display:inline-flex; align-items:center; justify-content:center; border-radius:7px;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        </button>
+        <button type="button" id="summaryShareBtn" class="btn-copy-summary" onclick="shareSummaryBox()" aria-label="요약 문구 공유" title="공유하기"
+          style="width:28px; height:28px; padding:0; display:none; align-items:center; justify-content:center; border-radius:7px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
         </button>
       </div>
     </div>
