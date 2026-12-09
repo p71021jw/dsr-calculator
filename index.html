@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="DSR 계산기">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/static/woff2/SUIT.css">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>
@@ -655,149 +656,153 @@
     user-select: none;
   }
 
-  .hana-modal-head {
+  /* ── DSR 산출 안내서 (2026-12-10 확정 디자인) ── */
+  .dsr-modal {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    padding: 4px 0 16px;
+    flex-direction: column;
+    width: 100%;
+    max-width: 464px;
+    max-height: 90vh;
+    background: transparent;
   }
-  .hana-modal-x {
-    position: absolute;
-    left: 0;
-    background: none;
-    border: none;
-    font-size: 20px;
-    line-height: 1;
-    color: #333D4B;
-    cursor: pointer;
-    padding: 4px;
+  .dsr-modal-body {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 10px 12px 0;
   }
-  .hana-modal-title {
-    font-size: 16.5px;
-    font-weight: 700;
-    color: #191F28;
-  }
-  .hana-card {
+  .dsr-sheet-wrap { width: 100%; }
+  .dsr-sheet {
+    width: 440px;
     background: #FFFFFF;
-    border: 1px solid #E5E7EB;
-    border-radius: 14px;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    border-radius: 18px;
+    padding: 13px 13px 14px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+    font-family: 'SUIT', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    color: #111111;
+    letter-spacing: -0.15px;
+    -webkit-font-smoothing: antialiased;
+    transform-origin: top left;
+    text-align: left;
+  }
+  .dsr-main {
+    background: #FFFFFF;
+    border: 1px solid #DFE3E8;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
     overflow: hidden;
   }
-  .hana-card-top {
-    padding: 22px 16px 18px;
-    text-align: center;
+  .dsr-top { padding: 13px 6px 11px; text-align: center; }
+  .dsr-amt-label { font-size: 21.5px; font-weight: 700; color: #111111; line-height: 1.25; white-space: nowrap; }
+  .dsr-val {
+    font-size: 30px; font-weight: 800; color: #C23B5A;
+    margin-top: 4px; line-height: 1.18; font-variant-numeric: tabular-nums;
   }
-  .hana-card-label {
-    font-size: 15.5px;
-    font-weight: 700;
-    color: #191F28;
-    letter-spacing: -0.3px;
+  .dsr-div { width: 40px; height: 1px; background: #B8C0CC; margin: 8px auto; }
+  .dsr-note { font-size: 13.3px; font-weight: 500; color: #111111; line-height: 1.44; letter-spacing: -0.15px; }
+  .dsr-note-line { display: block; white-space: nowrap; }
+  .dsr-bars { background: #F5F7FA; padding: 11px 13px; display: flex; flex-direction: column; gap: 8px; }
+  .dsr-bar-row { display: grid; grid-template-columns: 130px 1fr 68px; align-items: center; gap: 8px; }
+  .dsr-bar-lbl {
+    font-size: 16.5px; font-weight: 700; color: #00756A;
+    height: 18px; line-height: 18px; padding-top: 1px;
+    display: inline-flex; align-items: center; white-space: nowrap;
   }
-  .hana-card-val {
-    font-size: 22px;
-    font-weight: 800;
-    color: #D64560;
-    margin-top: 6px;
-    letter-spacing: -0.4px;
+  .dsr-bar-lbl.inc { color: #364D99; }
+  .dsr-bar-track { height: 18px; background: #E5E9F0; overflow: hidden; }
+  .dsr-bar-now { height: 100%; background: #009B8A; }
+  .dsr-bar-inc { height: 100%; background: #4C68BC; }
+  .dsr-bar-pct {
+    font-size: 16.5px; font-weight: 700; color: #00756A;
+    height: 18px; line-height: 18px; padding-top: 1px;
+    display: inline-flex; align-items: center; justify-content: flex-end;
     font-variant-numeric: tabular-nums;
   }
-  .hana-card-div {
-    width: 34px;
-    height: 1px;
-    background: #D1D5DB;
-    margin: 14px auto;
+  .dsr-bar-pct.inc { color: #364D99; }
+  .dsr-date {
+    text-align: right; font-size: 13.5px; font-weight: 600; color: #222222;
+    margin-top: 7px; line-height: 1.25; font-variant-numeric: tabular-nums;
   }
-  .hana-card-note {
-    font-size: 12px;
-    color: #333D4B;
-    line-height: 1.5;
-  }
-  .hana-bars {
-    background: #F7F8FA;
-    padding: 14px 16px;
-    border-top: 1px solid #F0F2F5;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    font-variant-numeric: tabular-nums;
-  }
-  .hana-bar-row {
-    display: grid;
-    grid-template-columns: 88px 1fr 50px;
-    align-items: center;
-    gap: 8px;
-  }
-  .hana-bar-lbl { font-size: 12px; font-weight: 600; color: #008485; }
-  .hana-bar-lbl.inc { color: #4A65B5; }
-  .hana-bar-track { height: 12px; background: #E9ECEF; border-radius: 2px; overflow: hidden; }
-  .hana-bar-fill-now { height: 100%; background: #00A896; }
-  .hana-bar-fill-inc { height: 100%; background: #5B78C7; }
-  .hana-bar-pct { font-size: 12px; font-weight: 600; color: #008485; text-align: right; }
-  .hana-bar-pct.inc { color: #4A65B5; }
-  .hana-date-row {
-    text-align: right;
-    font-size: 11px;
-    color: #8B95A1;
-    margin-top: 10px;
-    font-variant-numeric: tabular-nums;
-  }
-  .hana-blue-note {
-    font-size: 11.5px;
-    color: #3B60B6;
-    line-height: 1.45;
-    margin-top: 6px;
-  }
-  .hana-cond-sec { margin-top: 18px; font-variant-numeric: tabular-nums; }
-  .hana-cond-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-bottom: 10px;
-    border-bottom: 1.5px solid #333D4B;
-  }
-  .hana-cond-title { font-size: 15px; font-weight: 700; color: #191F28; }
-  .hana-recalc-btn {
-    background: #FFFFFF;
-    border: 1px solid #D1D5DB;
-    border-radius: 999px;
-    padding: 4px 10px;
-    font-size: 12px;
-    color: #4E5968;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-  .hana-cond-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 11px 0;
-    border-bottom: 1px solid #EDF0F3;
-    font-size: 13.5px;
-  }
-  .hana-cond-row .k { color: #6B7684; }
-  .hana-cond-row .v { color: #191F28; font-weight: 700; text-align: right; }
-  .hana-cond-row .v.rose { color: #D64560; }
-  .hana-confirm-btn {
+  .dsr-blue {
     width: 100%;
-    height: 46px;
-    margin-top: 16px;
+    text-align: justify;
+    text-align-last: justify;
+    font-size: 12.4px;
+    font-weight: 600;
+    color: #1E3A8A;
+    line-height: 1.35;
+    margin-top: 4px;
+    letter-spacing: -0.2px;
+    white-space: nowrap;
+  }
+  .dsr-cond { margin-top: 11px; }
+  .dsr-cond-title { font-size: 20px; font-weight: 700; color: #111111; line-height: 1.25; margin-bottom: 5px; }
+  .dsr-cond-list { display: flex; flex-direction: column; border-top: 1px solid #E5E8EB; }
+  .dsr-cond-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    font-size: 17.5px; padding: 6.5px 0; border-bottom: 1px solid #E5E8EB; line-height: 1.25;
+  }
+  .dsr-cond-row .k { color: #222222; font-weight: 600; }
+  .dsr-cond-row .v { color: #111111; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .dsr-cond-row .v.rose { color: #C23B5A; }
+  .dsr-sched {
+    margin-top: 11px;
+    background: #F5F7FA;
+    border: 1px solid #DFE3E8;
+    border-radius: 12px;
+    padding: 11px 12px;
+  }
+  .dsr-sched-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .dsr-sched-title { font-size: 17.5px; font-weight: 700; color: #111111; line-height: 1.25; }
+  .dsr-sched-badge {
+    font-size: 14px; font-weight: 700; color: #00756A; background: #DCF2EF;
+    height: 24px; padding: 0 11px; padding-top: 1px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+  }
+  .dsr-sched-tbl { width: 100%; border-collapse: collapse; font-size: 16.5px; }
+  .dsr-sched-tbl th {
+    text-align: right; color: #222222; font-weight: 700;
+    padding: 3px 0 4.5px; border-bottom: 1px solid #D5DAE0; line-height: 1.2;
+  }
+  .dsr-sched-tbl th:first-child { text-align: left; }
+  .dsr-sched-tbl td {
+    text-align: right; color: #111111; font-weight: 600;
+    padding: 4.5px 0; border-bottom: 1px solid #E5E8EB;
+    font-variant-numeric: tabular-nums; line-height: 1.2;
+  }
+  .dsr-sched-tbl td:first-child { text-align: left; color: #222222; }
+  .dsr-sched-tbl td:nth-child(2) { font-weight: 700; }
+  .dsr-sched-tbl tr:last-child td { border-bottom: none; padding-bottom: 0; }
+  .dsr-actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    margin: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    padding: 5px;
+    background: rgba(255, 255, 255, 0.97);
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  }
+  .dsr-act {
+    height: 38px;
     border: none;
     border-radius: 10px;
-    background: #00A896;
-    color: #FFFFFF;
-    font-size: 15px;
+    background: transparent;
+    color: #3E4A4D;
+    font-family: var(--sans);
+    font-size: 12.5px;
     font-weight: 700;
+    letter-spacing: -0.02em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 2px;
+    white-space: nowrap;
     cursor: pointer;
   }
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    font-variant-numeric: tabular-nums;
-  }
+  .dsr-act:active { opacity: 0.6; }
+  .dsr-act.primary { background: #008485; color: #FFFFFF; }
   .sr-head-badge {
     font-size: 11px;
     font-weight: 700;
@@ -2344,19 +2349,53 @@ function toggleLoanInclude(id) {
 
 let summaryBoxOpen = false;
 
+// 상환방식 select 값: 'epi' 원리금균등 / 'ep_avg' 원금균등(연평균) / 'ep' 원금균등(1년차)
 function calcNewMonthlyPayment(principalWon, annualRatePct, years, repay) {
   if (!(principalWon > 0) || !(years > 0)) return 0;
   const r = (Math.max(0, annualRatePct) / 100) / 12;
   const n = Math.max(1, Math.round(years * 12));
-  if (repay === 'ep' || repay === 'ep_y1') {
-    if (repay === 'ep') {
-      return (principalWon / n) + (principalWon * r * (n + 1)) / (2 * n);
-    }
+  if (repay === 'ep_avg') {
+    return (principalWon / n) + (principalWon * r * (n + 1)) / (2 * n);
+  }
+  if (repay === 'ep') {
     return (principalWon / n) + (principalWon * r);
   }
   if (r === 0) return principalWon / n;
   const pow = Math.pow(1 + r, n);
   return (principalWon * r * pow) / (pow - 1);
+}
+
+// 1~6개월 예상 상환 스케줄(회차·총액·원금·이자)
+function buildScheduleRows(principalWon, annualRatePct, years, repay) {
+  const rows = [];
+  if (!(principalWon > 0) || !(years > 0)) return rows;
+  const r = (Math.max(0, annualRatePct) / 100) / 12;
+  const n = Math.max(1, Math.round(years * 12));
+  const months = Math.min(6, n);
+
+  if (repay === 'epi') {
+    const pmt = calcNewMonthlyPayment(principalWon, annualRatePct, years, 'epi');
+    let bal = principalWon;
+    for (let m = 1; m <= months; m++) {
+      const interest = Math.round(bal * r);
+      const total = Math.round(pmt);
+      const principal = total - interest;
+      bal -= principal;
+      rows.push({ m, total, principal, interest });
+    }
+    return rows;
+  }
+
+  const monthlyPrincipal = principalWon / n;
+  let bal = principalWon;
+  for (let m = 1; m <= months; m++) {
+    const interest = Math.round(bal * r);
+    const principal = Math.round(monthlyPrincipal);
+    const total = principal + interest;
+    bal -= monthlyPrincipal;
+    rows.push({ m, total, principal, interest });
+  }
+  return rows;
 }
 
 function getSummaryData() {
@@ -2408,7 +2447,7 @@ function getSummaryData() {
   if (hasRev) {
     const revTypeEl = document.getElementById('revType');
     const revRepayEl = document.getElementById('revRepay');
-    revTypeText = revTypeEl && revTypeEl.selectedIndex >= 0 ? revTypeEl.options[revTypeEl.selectedIndex].text.replace(/\s+/g, '') : '';
+    revTypeText = revTypeEl && revTypeEl.selectedIndex >= 0 ? revTypeEl.options[revTypeEl.selectedIndex].text : '';
     revRepayText = revRepayEl && revRepayEl.selectedIndex >= 0 ? revRepayEl.options[revRepayEl.selectedIndex].text : '';
     const pseudoLoan = { category: 'mortgage', years: revCappedYears, rateType: state.rev.type };
     revStress = getStressRate(pseudoLoan, 0, state.region);
@@ -2420,6 +2459,18 @@ function getSummaryData() {
     }
   }
 
+  const nowD = new Date();
+  const ymd = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`;
+  const repayValue = state.rev.repay;
+  const repayBadge = repayValue === 'epi' ? '원리금균등' : '원금균등';
+  // 기존 주택담보대출을 '제외'(=전액 상환 조건)로 두고 금액이 입력된 경우만 안내서에 표기
+  const fullRepayCondition = state.loans.some(l =>
+    l.category === 'mortgage' && Number(l.amount) > 0 && l.excluded === true
+  );
+  const schedule = (hasRev && maxLoanWon > 0)
+    ? buildScheduleRows(maxLoanWon, revRawRate, revRawYears, repayValue)
+    : [];
+
   return {
     limit: state.limit,
     totalInc,
@@ -2428,6 +2479,11 @@ function getSummaryData() {
     projDsr,
     totalDsrText: `${projDsr.toFixed(1)}%`,
     maxLoanWon,
+    ymd,
+    repayValue,
+    repayBadge,
+    fullRepayCondition,
+    schedule,
     maxLoanText: !hasRev ? '조건 미입력' : (maxLoanWon > 0 ? `약 ${formatWonShort(maxLoanWon)}` : '예상 가능액 없음'),
     debts,
     exCount,
@@ -2479,60 +2535,162 @@ function updateSummaryBox() {
     return;
   }
   const d = getSummaryData();
-  const now = new Date();
-  const ymd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
   if (!d) {
-    bodyEl.innerHTML = '<div style="text-align:center;color:#6B7684;padding:24px 12px;font-size:13.5px;">연소득을 입력하면 결과를 확인할 수 있습니다.</div>';
+    bodyEl.innerHTML = '<div style="background:#FFFFFF;border-radius:18px;text-align:center;color:#6B7684;padding:28px 12px;font-size:13.5px;line-height:1.5;">연소득을 입력하면<br>결과를 확인할 수 있습니다.</div>';
   } else {
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const amtDisplay = !d.hasRev
       ? '조건 미입력'
       : (d.maxLoanWon > 0 ? `${d.maxLoanWon.toLocaleString('ko-KR')}원` : '0원');
-    const curW = Math.min(100, (d.currentDsr / 70) * 100).toFixed(1);
-    const incW = Math.min(100, (d.projDsr / 70) * 100).toFixed(1);
-    const debtStatusText = d.debts.length === 0 ? '없음' : `${d.debts.length}건 보유`;
+    const curW = Math.min(100, (d.currentDsr / 70) * 100).toFixed(2);
+    const incW = Math.min(100, (d.projDsr / 70) * 100).toFixed(2);
+
+    const condRows = [
+      `<div class="dsr-cond-row"><span class="k">신청할 대출</span><span class="v rose">주택담보대출</span></div>`,
+      `<div class="dsr-cond-row"><span class="k">소득금액</span><span class="v">${d.totalInc.toLocaleString('ko-KR')}원</span></div>`,
+      `<div class="dsr-cond-row"><span class="k">금리유형</span><span class="v">${d.hasRev ? esc(d.revTypeText) : '-'}</span></div>`,
+      `<div class="dsr-cond-row"><span class="k">대출금리</span><span class="v">${d.hasRev ? `${d.revRate.toFixed(2)}%` : '-'}</span></div>`,
+      `<div class="dsr-cond-row"><span class="k">대출기간</span><span class="v">${d.hasRev ? `${d.revYears}년` : '-'}</span></div>`
+    ];
+    if (d.fullRepayCondition) {
+      condRows.push('<div class="dsr-cond-row"><span class="k">기존 주택담보대출 전액 상환 조건</span><span class="v">해당</span></div>');
+    }
+
+    const schedHtml = d.schedule && d.schedule.length ? `
+          <div class="dsr-sched">
+            <div class="dsr-sched-head">
+              <span class="dsr-sched-title">예상 상환 스케줄 (1~6개월)</span>
+              <span class="dsr-sched-badge">${d.repayBadge}</span>
+            </div>
+            <table class="dsr-sched-tbl">
+              <thead><tr><th>회차</th><th>총액</th><th>원금</th><th>이자</th></tr></thead>
+              <tbody>${d.schedule.map(r => `<tr><td>${r.m}회차</td><td>${r.total.toLocaleString('ko-KR')}원</td><td>${r.principal.toLocaleString('ko-KR')}원</td><td>${r.interest.toLocaleString('ko-KR')}원</td></tr>`).join('')}</tbody>
+            </table>
+          </div>` : '';
 
     bodyEl.innerHTML = `
-      <div class="hana-card">
-        <div class="hana-card-top">
-          <div class="hana-card-label">DSR기준 주택담보대출 가능 금액</div>
-          <div class="hana-card-val">${esc(amtDisplay)}</div>
-          <div class="hana-card-div"></div>
-          <div class="hana-card-note">※ 안내된 대출 가능금액은 스트레스 금리를 반영한<br/>DSR기준 대출 가능금액입니다.</div>
-        </div>
-        <div class="hana-bars">
-          <div class="hana-bar-row">
-            <span class="hana-bar-lbl">현재 DSR</span>
-            <div class="hana-bar-track"><div class="hana-bar-fill-now" style="width:${curW}%"></div></div>
-            <span class="hana-bar-pct">${d.currentDsr.toFixed(2)}%</span>
+      <div class="dsr-sheet-wrap">
+        <div class="dsr-sheet">
+          <div class="dsr-main">
+            <div class="dsr-top">
+              <div class="dsr-amt-label">DSR 기준 주택담보대출 가능금액</div>
+              <div class="dsr-val">${esc(amtDisplay)}</div>
+              <div class="dsr-div"></div>
+              <div class="dsr-note"><span class="dsr-note-line">※ 안내된 대출 가능금액은 스트레스 금리를 반영한 DSR 기준 대출</span><span class="dsr-note-line">가능금액으로, 신용평가 없이 입력 조건을 기준으로 한 단순 예상치이며</span><span class="dsr-note-line">실제 대출 가능금액과 금리는 심사 결과에 따라 달라질 수 있습니다.</span></div>
+            </div>
+            <div class="dsr-bars">
+              <div class="dsr-bar-row">
+                <span class="dsr-bar-lbl">현재 DSR</span>
+                <div class="dsr-bar-track"><div class="dsr-bar-now" style="width:${curW}%"></div></div>
+                <span class="dsr-bar-pct">${d.currentDsr.toFixed(2)}%</span>
+              </div>
+              <div class="dsr-bar-row">
+                <span class="dsr-bar-lbl inc">신청건 포함 DSR</span>
+                <div class="dsr-bar-track"><div class="dsr-bar-inc" style="width:${incW}%"></div></div>
+                <span class="dsr-bar-pct inc">${d.projDsr.toFixed(2)}%</span>
+              </div>
+            </div>
           </div>
-          <div class="hana-bar-row">
-            <span class="hana-bar-lbl inc">신청건 포함 DSR</span>
-            <div class="hana-bar-track"><div class="hana-bar-fill-inc" style="width:${incW}%"></div></div>
-            <span class="hana-bar-pct inc">${d.projDsr.toFixed(2)}%</span>
-          </div>
+          <div class="dsr-date">조회 기준일 : ${d.ymd}</div>
+          <div class="dsr-blue">※ 실제 대출 가능금액은 LTV 등의 규제 및 개별 상품의 한도에 따라 달라질 수 있습니다.</div>
+          <div class="dsr-cond">
+            <div class="dsr-cond-title">DSR 계산 조건</div>
+            <div class="dsr-cond-list">${condRows.join('')}</div>
+          </div>${schedHtml}
         </div>
-      </div>
-      <div class="hana-date-row">조회기준일 : ${ymd}</div>
-      <div class="hana-blue-note">※ 실제 대출 가능금액은 LTV 등의 규제 및 개별상품의 한도에 따라 달라질 수 있습니다.</div>
-      <div class="hana-cond-sec">
-        <div class="hana-cond-head">
-          <span class="hana-cond-title">DSR 계산 조건</span>
-          <button type="button" class="hana-recalc-btn" onclick="closeSummaryModal()">✏️ 다시 계산</button>
-        </div>
-        <div class="hana-cond-row"><span class="k">신청할 대출</span><span class="v rose">주택담보대출</span></div>
-        <div class="hana-cond-row"><span class="k">소득금액</span><span class="v">${d.totalInc.toLocaleString('ko-KR')}원</span></div>
-        <div class="hana-cond-row"><span class="k">대출금리</span><span class="v">${d.hasRev ? `${d.revRate.toFixed(2)}%` : '-'}</span></div>
-        <div class="hana-cond-row"><span class="k">스트레스 금리</span><span class="v">${d.hasRev ? `${d.revStress.toFixed(2)}%` : '-'}</span></div>
-        <div class="hana-cond-row"><span class="k">대출기간</span><span class="v">${d.hasRev ? `${d.revYears}년` : '-'}</span></div>
-        <div class="hana-cond-row" style="border-bottom:none;"><span class="k">기존 부채</span><span class="v">${esc(debtStatusText)}</span></div>
-      </div>
-      <button type="button" class="hana-confirm-btn" onclick="closeSummaryModal()">확인완료</button>
-    `;
+      </div>`;
   }
+  fitDsrSheet(bodyEl);
   modal.classList.add('open');
+  requestAnimationFrame(() => fitDsrSheet(bodyEl));
 }
+
+// 안내서 시트(440px 설계)를 모달 폭에 맞춰 비율 축소
+function fitDsrSheet(bodyEl) {
+  const scope = bodyEl || document.getElementById('summaryReportBody');
+  if (!scope) return;
+  const wrap = scope.querySelector('.dsr-sheet-wrap');
+  const sheet = scope.querySelector('.dsr-sheet');
+  if (!wrap || !sheet) return;
+  wrap.style.width = '100%';
+  wrap.style.height = 'auto';
+  sheet.style.transform = 'none';
+  fitDsrSheetText(sheet);
+  const avail = wrap.clientWidth || scope.clientWidth || 440;
+  const s = Math.max(0.5, Math.min(1, avail / 440));
+  if (s < 1) {
+    sheet.style.transform = `scale(${s})`;
+    wrap.style.width = `${Math.round(440 * s)}px`;
+    wrap.style.margin = '0 auto';
+    wrap.style.height = `${Math.round(sheet.offsetHeight * s)}px`;
+  } else {
+    wrap.style.width = '440px';
+    wrap.style.margin = '0 auto';
+    wrap.style.height = 'auto';
+  }
+}
+
+// 폰트가 넓은 기기(아이폰 Apple SD Gothic Neo 등)에서 확정 줄바꿈이 깨지지 않도록
+// 지정 크기를 최대값으로 두고, 넘칠 때만 같은 비율로 살짝 줄인다.
+function fitDsrSheetText(sheet) {
+  if (!sheet) return;
+  const avail = sheet.clientWidth - 26;
+  if (!(avail > 0)) return;
+  const blue = sheet.querySelector('.dsr-blue');
+  if (blue) {
+    blue.style.fontSize = '';
+    // 양끝 정렬(text-align: justify)은 폭을 늘려 재므로, 정렬을 잠시 풀고 자연 폭을 잰다
+    const naturalBlue = () => {
+      blue.style.textAlign = 'left';
+      blue.style.textAlignLast = 'auto';
+      const w = blue.scrollWidth;
+      blue.style.textAlign = '';
+      blue.style.textAlignLast = '';
+      return w;
+    };
+    let nat = naturalBlue();
+    if (nat > avail + 0.5) {
+      let size = 12.4 * (avail / nat);
+      blue.style.fontSize = `${size.toFixed(2)}px`;
+      nat = naturalBlue();
+      if (nat > avail + 0.5) blue.style.fontSize = `${Math.max(10.4, size * (avail / nat)).toFixed(2)}px`;
+    }
+  }
+  const note = sheet.querySelector('.dsr-note');
+  if (note) {
+    note.style.fontSize = '';
+    for (let i = 0; i < 5; i++) {
+      let worst = 1;
+      note.querySelectorAll('.dsr-note-line').forEach(ln => {
+        const n = ln.scrollWidth;
+        const a = ln.clientWidth || avail;
+        if (n > a + 0.5) worst = Math.min(worst, a / n);
+      });
+      if (worst >= 1) break;
+      const cur = parseFloat(getComputedStyle(note).fontSize) || 13.3;
+      const next = Math.max(10.6, cur * worst);
+      if (Math.abs(next - cur) < 0.02) break;
+      note.style.fontSize = `${next.toFixed(2)}px`;
+    }
+  }
+  const label = sheet.querySelector('.dsr-amt-label');
+  if (label) {
+    label.style.fontSize = '';
+    for (let i = 0; i < 4; i++) {
+      const nat = label.scrollWidth;
+      if (nat <= avail + 0.5) break;
+      const cur = parseFloat(getComputedStyle(label).fontSize) || 21.5;
+      const next = Math.max(15, cur * (avail / nat));
+      if (Math.abs(next - cur) < 0.02) break;
+      label.style.fontSize = `${next.toFixed(2)}px`;
+    }
+  }
+}
+
+window.addEventListener('resize', () => {
+  if (summaryBoxOpen) fitDsrSheet();
+});
 
 function toggleSummaryBox() {
   summaryBoxOpen = !summaryBoxOpen;
@@ -2578,26 +2736,25 @@ function copySummaryBox() {
     } catch (e) {}
   }
   if (btn) {
-    const copySvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>복사</span>';
-    const checkSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span>복사됨</span>';
-    btn.innerHTML = ok ? checkSvg : copySvg;
+    btn.textContent = ok ? '복사됨' : '복사';
     if (ok) btn.style.color = 'var(--ok)';
-    setTimeout(() => { btn.innerHTML = copySvg; btn.style.color = ''; }, 1600);
+    setTimeout(() => { btn.textContent = '복사'; btn.style.color = ''; }, 1600);
   }
 }
 
 async function shareSummaryBox() {
   const txt = buildSummaryText();
   const btn = document.getElementById('summaryShareBtn');
-  if (!txt || !navigator.share) return;
-  const shareSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg><span>공유</span>';
-  const checkSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span>공유됨</span>';
+  if (!txt || !navigator.share) {
+    copySummaryBox();
+    return;
+  }
   try {
     await navigator.share({ title: 'DSR 산출 안내서', text: txt });
     if (btn) {
-      btn.innerHTML = checkSvg;
+      btn.textContent = '공유됨';
       btn.style.color = 'var(--ok)';
-      setTimeout(() => { btn.innerHTML = shareSvg; btn.style.color = ''; }, 1600);
+      setTimeout(() => { btn.textContent = '공유'; btn.style.color = ''; }, 1600);
     }
   } catch (e) {
     if (e && e.name === 'AbortError') return;
@@ -2605,246 +2762,336 @@ async function shareSummaryBox() {
   }
 }
 
+// ── DSR 산출 안내서: 1,080px 캔버스 (미리보기와 동일한 디자인) ──
 function renderSummaryCanvas(d) {
-  const scale = 2;
-  const w = 390;
-  const pad = 16;
-  const cardW = w - pad * 2;
+  const DW = 440;            // 디자인 기준 폭(px)
+  const OUT_W = 1080;        // 저장 이미지 폭(px)
+  const S = OUT_W / DW;
+  const PAD = 8;             // 종이 여백
+  const WP = 13;             // 시트 안쪽 여백
+  const FAM = "'SUIT', 'Pretendard', 'Apple SD Gothic Neo', sans-serif";
+  const INK = '#111111';
+  const ROSE = '#C23B5A';
+  const LINE = '#E5E8EB';
 
-  const debtRows = d.debts.length > 0 ? d.debts.length : 1;
-  const debtH = 44 + (d.debts.length > 0 ? 24 + debtRows * 26 : 24) + (d.exCount > 0 ? 18 : 0);
-  const revH = d.hasRev ? 124 : 0;
-  const h = 16 + 20 + 30 + 82 + 12 + 72 + 10 + debtH + (d.hasRev ? 10 + revH : 0) + 34 + 16;
+  const SHEET_X = PAD;
+  const SHEET_W = DW;
+  const CARD_X = PAD + WP;
+  const CARD_W = DW - (PAD + WP) * 2;
+  const ROW_W = CARD_W;
 
-  const canvas = document.createElement('canvas');
-  canvas.width = w * scale;
-  canvas.height = h * scale;
-  const ctx = canvas.getContext('2d');
-  ctx.scale(scale, scale);
+  const NOTE_LINES = [
+    '※ 안내된 대출 가능금액은 스트레스 금리를 반영한 DSR 기준 대출',
+    '가능금액으로, 신용평가 없이 입력 조건을 기준으로 한 단순 예상치이며',
+    '실제 대출 가능금액과 금리는 심사 결과에 따라 달라질 수 있습니다.'
+  ];
+  const BLUE = '※ 실제 대출 가능금액은 LTV 등의 규제 및 개별 상품의 한도에 따라 달라질 수 있습니다.';
 
-  const fontSans = "'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
-  const roundRect = (x, y, rw, rh, r, fill, stroke) => {
+  const amtDisplay = !d.hasRev
+    ? '조건 미입력'
+    : (d.maxLoanWon > 0 ? `${d.maxLoanWon.toLocaleString('ko-KR')}원` : '0원');
+
+  const condRows = [
+    ['신청할 대출', '주택담보대출', 'rose'],
+    ['소득금액', `${d.totalInc.toLocaleString('ko-KR')}원`, ''],
+    ['금리유형', d.hasRev ? d.revTypeText : '-', ''],
+    ['대출금리', d.hasRev ? `${d.revRate.toFixed(2)}%` : '-', ''],
+    ['대출기간', d.hasRev ? `${d.revYears}년` : '-', '']
+  ];
+  if (d.fullRepayCondition) condRows.push(['기존 주택담보대출 전액 상환 조건', '해당', '']);
+
+  const rows = d.schedule || [];
+  const curW = Math.min(100, (d.currentDsr / 70) * 100);
+  const incW = Math.min(100, (d.projDsr / 70) * 100);
+
+  const font = (size, weight) => `${weight} ${size}px ${FAM}`;
+  const probe = document.createElement('canvas').getContext('2d');
+  const fitSize = (base, weight, lines, availW) => {
+    probe.font = font(base, weight);
+    const maxW = Math.max(...lines.map(l => probe.measureText(l).width));
+    return maxW > availW ? base * (availW / maxW) : base;
+  };
+  const innerAvail = CARD_W - 2 - 12;
+  const labelSize = fitSize(21.5, 700, ['DSR 기준 주택담보대출 가능금액'], innerAvail);
+  const noteSize = fitSize(13.3, 500, NOTE_LINES, innerAvail);
+  const blueSize = fitSize(12.4, 600, [BLUE], CARD_W);
+
+  const labelH = labelSize * 1.25;
+  const valH = 30 * 1.18;
+  const noteLH = noteSize * 1.44;
+  const noteH = noteLH * NOTE_LINES.length;
+  const topH = 13 + labelH + 4 + valH + 8 + 1 + 8 + noteH + 11;
+  const barsH = 11 + 18 + 8 + 18 + 11;
+  const cardH = 2 + topH + barsH;
+
+  const dateH = 13.5 * 1.25;
+  const blueH = 12.4 * 1.35;
+  const condTitleH = 20 * 1.25;
+  const condRowH = 6.5 * 2 + 17.5 * 1.25;
+  const condListH = 1 + condRows.length * (condRowH + 1);
+  const condH = condTitleH + 5 + condListH;
+
+  const thH = 3 + 4.5 + 16.5 * 1.2 + 1;
+  const tdH = 4.5 * 2 + 16.5 * 1.2 + 1;
+  const lastTdH = 4.5 + 16.5 * 1.2;
+  const tableH = rows.length ? thH + (rows.length - 1) * tdH + lastTdH : 0;
+  const schedH = rows.length ? 2 + 11 + 24 + 6 + tableH + 11 : 0;
+
+  const wrapH = WP + cardH + 7 + dateH + 4 + blueH + 11 + condH + (rows.length ? 11 + schedH : 0) + 14;
+
+  const roundPath = (ctx, x, y, w, h, r) => {
     ctx.beginPath();
-    ctx.roundRect(x, y, rw, rh, r);
-    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+    if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.moveTo(x + rr, y);
+    ctx.lineTo(x + w - rr, y);
+    ctx.arcTo(x + w, y, x + w, y + rr, rr);
+    ctx.lineTo(x + w, y + h - rr);
+    ctx.arcTo(x + w, y + h, x + w - rr, y + h, rr);
+    ctx.lineTo(x + rr, y + h);
+    ctx.arcTo(x, y + h, x, y + h - rr, rr);
+    ctx.lineTo(x, y + rr);
+    ctx.arcTo(x, y, x + rr, y, rr);
+    ctx.closePath();
   };
 
-  ctx.fillStyle = '#F4F6F9';
-  ctx.fillRect(0, 0, w, h);
+  const layout = (ctx, paint) => {
+    const txt = (s, x, y, f, color, align) => {
+      if (!paint) return;
+      ctx.font = f;
+      ctx.fillStyle = color;
+      ctx.textAlign = align || 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(s, x, y);
+    };
+    const box = (x, y, w, h, fill, stroke, r) => {
+      if (!paint) return;
+      roundPath(ctx, x, y, w, h, r || 0);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+    };
+    const fillRect = (x, y, w, h, fill) => {
+      if (!paint) return;
+      ctx.fillStyle = fill;
+      ctx.fillRect(x, y, w, h);
+    };
+    const hline = (x1, x2, y, color) => {
+      if (!paint) return;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x1, y + 0.5);
+      ctx.lineTo(x2, y + 0.5);
+      ctx.stroke();
+    };
 
-  roundRect(pad, pad, cardW, h - pad * 2, 18, '#FFFFFF', '#E5E8EB');
+    // 시트
+    box(SHEET_X, PAD, SHEET_W, wrapH, '#FFFFFF', null, 18);
 
-  let y = pad + 20;
-  const lx = pad + 18;
-  const rx = pad + cardW - 18;
+    const cardTop = PAD + WP;
+    box(CARD_X, cardTop, CARD_W, cardH, '#FFFFFF', '#DFE3E8', 12);
 
-  // Title & Badge
-  ctx.font = `800 16.5px ${fontSans}`;
-  ctx.fillStyle = '#191F28';
-  ctx.textBaseline = 'middle';
-  ctx.textAlign = 'left';
-  ctx.fillText('DSR 산출 안내서', lx, y + 11);
-
-  const badgeTxt = `DSR ${d.limit}% 기준`;
-  ctx.font = `700 11px ${fontSans}`;
-  const bw = ctx.measureText(badgeTxt).width + 18;
-  roundRect(rx - bw, y, bw, 22, 11, '#E6F6F5', null);
-  ctx.fillStyle = '#008485';
-  ctx.textAlign = 'center';
-  ctx.fillText(badgeTxt, rx - bw / 2, y + 11);
-
-  y += 34;
-
-  // Hero Box
-  const grad = ctx.createLinearGradient(lx, y, rx, y + 78);
-  grad.addColorStop(0, '#F0FAF9');
-  grad.addColorStop(1, '#E8F4FF');
-  roundRect(lx, y, cardW - 36, 78, 14, grad, '#D1ECE9');
-
-  ctx.textAlign = 'left';
-  ctx.font = `600 12px ${fontSans}`;
-  ctx.fillStyle = '#4E5968';
-  ctx.fillText('신청 가능 예상 금액', lx + 15, y + 20);
-
-  ctx.textAlign = 'right';
-  ctx.font = `700 12px ${fontSans}`;
-  ctx.fillStyle = '#007A7B';
-  ctx.fillText(`예상 총 DSR ${d.totalDsrText}`, rx - 15, y + 20);
-
-  ctx.textAlign = 'left';
-  ctx.font = `800 22px ${fontSans}`;
-  ctx.fillStyle = '#007A7B';
-  ctx.fillText(d.maxLoanText, lx + 15, y + 52);
-
-  y += 90;
-
-  // Income Box
-  roundRect(lx, y, cardW - 36, 70, 12, '#F9FAFB', '#EDF0F3');
-  ctx.font = `700 12px ${fontSans}`;
-  ctx.fillStyle = '#4E5968';
-  ctx.textAlign = 'left';
-  ctx.fillText('소득 정보', lx + 14, y + 20);
-
-  ctx.font = `500 13px ${fontSans}`;
-  ctx.fillStyle = '#6B7684';
-  ctx.fillText('연소득', lx + 14, y + 48);
-  ctx.textAlign = 'right';
-  ctx.font = `600 13px ${fontSans}`;
-  ctx.fillStyle = '#191F28';
-  ctx.fillText(d.incomeText, rx - 14, y + 48);
-
-  y += 80;
-
-  // Debt Box
-  roundRect(lx, y, cardW - 36, debtH, 12, '#F9FAFB', '#EDF0F3');
-  ctx.textAlign = 'left';
-  ctx.font = `700 12px ${fontSans}`;
-  ctx.fillStyle = '#4E5968';
-  ctx.fillText('기존 부채 내역', lx + 14, y + 20);
-  ctx.textAlign = 'right';
-  ctx.fillText(`${d.debts.length}건`, rx - 14, y + 20);
-
-  let dy = y + 42;
-  if (d.debts.length === 0) {
-    ctx.textAlign = 'left';
-    ctx.font = `500 13px ${fontSans}`;
-    ctx.fillStyle = '#6B7684';
-    ctx.fillText('보유 부채 없음', lx + 14, dy + 4);
-  } else {
-    ctx.font = `600 11px ${fontSans}`;
-    ctx.fillStyle = '#8B95A1';
-    ctx.textAlign = 'left';
-    ctx.fillText('부채 종류', lx + 14, dy);
-    ctx.textAlign = 'right';
-    ctx.fillText('대출 총액', rx - 104, dy);
-    ctx.fillText('연간 상환액', rx - 14, dy);
-
-    ctx.strokeStyle = '#E5E8EB';
-    ctx.beginPath();
-    ctx.moveTo(lx + 14, dy + 10);
-    ctx.lineTo(rx - 14, dy + 10);
-    ctx.stroke();
-
-    dy += 24;
-    d.debts.forEach(it => {
-      ctx.font = `500 12.5px ${fontSans}`;
-      ctx.fillStyle = '#4E5968';
-      ctx.textAlign = 'left';
-      ctx.fillText(it.catName, lx + 14, dy);
-
-      ctx.font = `600 12.5px ${fontSans}`;
-      ctx.fillStyle = '#191F28';
-      ctx.textAlign = 'right';
-      ctx.fillText(it.amtText, rx - 104, dy);
-      ctx.fillText(it.annText, rx - 14, dy);
-      dy += 26;
+    // ── 상단 카드
+    const inX = CARD_X + 1;
+    const inW = CARD_W - 2;
+    let ty = cardTop + 1;
+    txt('DSR 기준 주택담보대출 가능금액', CARD_X + CARD_W / 2, ty + 13 + labelH / 2, font(labelSize, 700), INK, 'center');
+    txt(amtDisplay, CARD_X + CARD_W / 2, ty + 13 + labelH + 4 + valH / 2, font(30, 800), ROSE, 'center');
+    if (paint) fillRect(CARD_X + CARD_W / 2 - 20, ty + 13 + labelH + 4 + valH + 8, 40, 1, '#B8C0CC');
+    const noteTop = ty + 13 + labelH + 4 + valH + 8 + 1 + 8;
+    NOTE_LINES.forEach((ln, i) => {
+      txt(ln, CARD_X + CARD_W / 2, noteTop + noteLH * (i + 0.5), font(noteSize, 500), INK, 'center');
     });
-    if (d.exCount > 0) {
-      ctx.textAlign = 'left';
-      ctx.font = `500 11px ${fontSans}`;
-      ctx.fillStyle = '#8B95A1';
-      ctx.fillText(`제외 부채 ${d.exCount}건 별도`, lx + 14, dy - 6);
+
+    // ── DSR 막대
+    const barsTop = ty + topH;
+    if (paint) {
+      ctx.save();
+      roundPath(ctx, CARD_X, cardTop, CARD_W, cardH, 12);
+      ctx.clip();
+      fillRect(inX, barsTop, inW, barsH, '#F5F7FA');
+      ctx.restore();
     }
-  }
+    const barPadX = 13;
+    const labelW = 130;
+    const pctW = 68;
+    const gap = 8;
+    const trackX = inX + barPadX + labelW + gap;
+    const trackW = inW - barPadX * 2 - labelW - pctW - gap * 2;
+    const pctX = inX + inW - barPadX;
+    const row1Mid = barsTop + 11 + 9;
+    const row2Mid = row1Mid + 18 + 8;
+    const barRow = (mid, label, color, pctText, pct, trackY, fillColor, labelClass) => {
+      txt(label, inX + barPadX, mid, font(16.5, 700), color);
+      if (paint) {
+        fillRect(trackX, trackY, trackW, 18, '#E5E9F0');
+        fillRect(trackX, trackY, Math.max(0, Math.min(100, pct)) / 100 * trackW, 18, fillColor);
+      }
+      txt(pctText, pctX, mid, font(16.5, 700), color, 'right');
+    };
+    barRow(row1Mid, '현재 DSR', '#00756A', `${d.currentDsr.toFixed(2)}%`, curW, barsTop + 11, '#009B8A');
+    barRow(row2Mid, '신청건 포함 DSR', '#364D99', `${d.projDsr.toFixed(2)}%`, incW, barsTop + 11 + 18 + 8, '#4C68BC');
 
-  y += debtH + 10;
+    // ── 조회 기준일
+    let yTop = cardTop + cardH + 7;
+    txt(`조회 기준일 : ${d.ymd}`, CARD_X + ROW_W, yTop + dateH / 2, font(13.5, 600), '#222222', 'right');
 
-  // New Mortgage Box
-  if (d.hasRev) {
-    roundRect(lx, y, cardW - 36, revH, 12, '#F9FAFB', '#EDF0F3');
-    ctx.textAlign = 'left';
-    ctx.font = `700 12px ${fontSans}`;
-    ctx.fillStyle = '#4E5968';
-    ctx.fillText('신규 주담대 조건', lx + 14, y + 20);
+    // ── 파란 안내문 (한 줄, 양끝 정렬)
+    const blueTop = yTop + dateH + 4;
+    if (paint) {
+      ctx.font = font(blueSize, 600);
+      const chars = Array.from(BLUE);
+      const widths = chars.map(c => ctx.measureText(c).width);
+      const sum = widths.reduce((a, b) => a + b, 0);
+      const gapPx = chars.length > 1 ? (ROW_W - sum) / (chars.length - 1) : 0;
+      ctx.fillStyle = '#1E3A8A';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      let cx = CARD_X;
+      const midY = blueTop + blueH / 2;
+      for (let i = 0; i < chars.length; i++) {
+        ctx.fillText(chars[i], cx, midY);
+        cx += widths[i] + gapPx;
+      }
+    }
 
-    ctx.font = `500 13px ${fontSans}`;
-    ctx.fillStyle = '#6B7684';
-    ctx.fillText('금리 · 유형', lx + 14, y + 46);
-    ctx.textAlign = 'right';
-    ctx.font = `600 13px ${fontSans}`;
-    ctx.fillStyle = '#191F28';
-    ctx.fillText(`연 ${d.revRate}% · ${d.revTypeText}`, rx - 14, y + 46);
+    // ── DSR 계산 조건
+    const condTop = blueTop + blueH + 11;
+    txt('DSR 계산 조건', CARD_X, condTop + condTitleH / 2, font(20, 700), INK);
+    let cy = condTop + condTitleH + 5;
+    hline(CARD_X, CARD_X + ROW_W, cy, LINE);
+    cy += 1;
+    condRows.forEach(row => {
+      const mid = cy + condRowH / 2;
+      txt(row[0], CARD_X, mid, font(17.5, 600), '#222222');
+      txt(row[1], CARD_X + ROW_W, mid, font(17.5, 700), row[2] === 'rose' ? ROSE : INK, 'right');
+      cy += condRowH;
+      hline(CARD_X, CARD_X + ROW_W, cy, LINE);
+      cy += 1;
+    });
 
-    ctx.textAlign = 'left';
-    ctx.font = `500 13px ${fontSans}`;
-    ctx.fillStyle = '#6B7684';
-    ctx.fillText('만기 · 상환방식', lx + 14, y + 70);
-    ctx.textAlign = 'right';
-    ctx.font = `600 13px ${fontSans}`;
-    ctx.fillStyle = '#191F28';
-    ctx.fillText(`${d.revYears}년 · ${d.revRepayText}`, rx - 14, y + 70);
+    // ── 예상 상환 스케줄
+    if (!rows.length) return wrapH;
+    const sTop = cy + 11;
+    box(CARD_X, sTop, ROW_W, schedH, '#F5F7FA', '#DFE3E8', 12);
+    const sx = CARD_X + 1 + 11;
+    const sw = ROW_W - 2 - 22;
+    const headTop = sTop + 1 + 11;
+    txt('예상 상환 스케줄 (1~6개월)', sx, headTop + 12, font(17.5, 700), INK);
+    const badgeTxt = d.repayBadge;
+    ctx.font = font(14, 700);
+    const badgeW = ctx.measureText(badgeTxt).width + 22;
+    box(sx + sw - badgeW, headTop, badgeW, 24, '#DCF2EF', null, 12);
+    txt(badgeTxt, sx + sw - badgeW / 2, headTop + 12, font(14, 700), '#00756A', 'center');
 
-    ctx.setLineDash([3, 3]);
-    ctx.strokeStyle = '#DCE2E8';
-    ctx.beginPath();
-    ctx.moveTo(lx + 14, y + 86);
-    ctx.lineTo(rx - 14, y + 86);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    const c1 = sx + sw * 0.42;
+    const c2 = sx + sw * 0.70;
+    const c3 = sx + sw;
+    let thTop = headTop + 24 + 6;
+    const thMid = thTop + 3 + (16.5 * 1.2) / 2;
+    txt('회차', sx, thMid, font(16.5, 700), '#222222');
+    txt('총액', c1, thMid, font(16.5, 700), '#222222', 'right');
+    txt('원금', c2, thMid, font(16.5, 700), '#222222', 'right');
+    txt('이자', c3, thMid, font(16.5, 700), '#222222', 'right');
+    hline(sx, c3, thTop + thH - 1, '#D5DAE0');
 
-    ctx.textAlign = 'left';
-    ctx.font = `700 13px ${fontSans}`;
-    ctx.fillStyle = '#191F28';
-    ctx.fillText('예상 월 상환액', lx + 14, y + 105);
-    ctx.textAlign = 'right';
-    ctx.font = `800 14.5px ${fontSans}`;
-    ctx.fillStyle = '#007A7B';
-    ctx.fillText(d.newMonthlyText, rx - 14, y + 105);
+    let ry = thTop + thH;
+    rows.forEach((r, i) => {
+      const isLast = i === rows.length - 1;
+      const rowH = isLast ? lastTdH : tdH;
+      const mid = ry + (isLast ? 4.5 + (16.5 * 1.2) / 2 : 4.5 + (16.5 * 1.2) / 2);
+      txt(`${r.m}회차`, sx, mid, font(16.5, 600), '#222222');
+      txt(`${r.total.toLocaleString('ko-KR')}원`, c1, mid, font(16.5, 700), INK, 'right');
+      txt(`${r.principal.toLocaleString('ko-KR')}원`, c2, mid, font(16.5, 600), INK, 'right');
+      txt(`${r.interest.toLocaleString('ko-KR')}원`, c3, mid, font(16.5, 600), INK, 'right');
+      ry += rowH;
+      if (!isLast) hline(sx, c3, ry - 1, LINE);
+    });
 
-    y += revH + 10;
-  }
+    return wrapH;
+  };
 
-  ctx.textAlign = 'center';
-  ctx.font = `500 10.5px ${fontSans}`;
-  ctx.fillStyle = '#8B95A1';
-  ctx.fillText('※ 입력 조건 기준 단순 예상치이며, 실제 심사 시 달라질 수 있습니다.', w / 2, y + 14);
+  // 1패스: 높이 계산
+  const measuredH = layout(probe, false);
 
+  const canvas = document.createElement('canvas');
+  canvas.width = OUT_W;
+  canvas.height = Math.round((measuredH + PAD * 2) * S);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#E5E7EB';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.scale(S, S);
+  layout(ctx, true);
+  ctx.restore();
   return canvas;
+}
+
+// 문자(MMS)·카톡 전송용 200KB 이하: PNG 우선, 초과 시 고화질 JPEG(0.90부터 단계적)로 자동 조절
+function canvasToOptimizedBlob(canvas) {
+  const LIMIT = 200 * 1024;
+  const toBlob = (type, q) => new Promise(resolve => canvas.toBlob(resolve, type, q));
+  return (async () => {
+    const png = await toBlob('image/png');
+    if (png && png.size <= LIMIT) return { blob: png, ext: 'png', type: 'image/png' };
+    let best = png ? { blob: png, ext: 'png', type: 'image/png' } : null;
+    for (const q of [0.90, 0.85, 0.80, 0.75, 0.70, 0.65, 0.60]) {
+      const jpg = await toBlob('image/jpeg', q);
+      if (!jpg) continue;
+      if (!best || jpg.size < best.blob.size) best = { blob: jpg, ext: 'jpg', type: 'image/jpeg' };
+      if (jpg.size <= LIMIT) return { blob: jpg, ext: 'jpg', type: 'image/jpeg' };
+    }
+    return best;
+  })();
 }
 
 async function saveSummaryImage() {
   const d = getSummaryData();
   if (!d) return;
-  const canvas = renderSummaryCanvas(d);
   const btn = document.getElementById('summaryImgBtn');
   const origHtml = btn ? btn.innerHTML : '';
+  const setBtn = (txt) => { if (btn) btn.innerHTML = `<span>${txt}</span>`; };
 
-  canvas.toBlob(async (blob) => {
-    if (!blob) return;
-    const now = new Date();
-    const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-    const filename = `DSR_산출안내서_${ymd}.png`;
+  let picked;
+  try {
+    picked = await canvasToOptimizedBlob(renderSummaryCanvas(d));
+  } catch (e) {
+    picked = null;
+  }
+  if (!picked || !picked.blob) {
+    setBtn('저장 실패');
+    setTimeout(() => { if (btn) btn.innerHTML = origHtml; }, 1600);
+    return;
+  }
 
-    if (typeof File === 'function' && navigator.canShare) {
-      try {
-        const file = new File([blob], filename, { type: 'image/png' });
-        if (navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: 'DSR 산출 안내서' });
-          if (btn) {
-            btn.innerHTML = '<span>완료!</span>';
-            setTimeout(() => { btn.innerHTML = origHtml; }, 1600);
-          }
-          return;
-        }
-      } catch (e) {
-        if (e && e.name === 'AbortError') return;
+  const now = new Date();
+  const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+  const filename = `DSR_산출안내서_${ymd}.${picked.ext}`;
+
+  if (typeof File === 'function' && navigator.canShare) {
+    try {
+      const file = new File([picked.blob], filename, { type: picked.type });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'DSR 산출 안내서' });
+        setBtn('완료!');
+        setTimeout(() => { if (btn) btn.innerHTML = origHtml; }, 1600);
+        return;
       }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
     }
+  }
 
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-    if (btn) {
-      btn.innerHTML = '<span>저장됨</span>';
-      setTimeout(() => { btn.innerHTML = origHtml; }, 1600);
-    }
-  }, 'image/png');
+  const url = URL.createObjectURL(picked.blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  setBtn('저장됨');
+  setTimeout(() => { if (btn) btn.innerHTML = origHtml; }, 1600);
 }
 
 function onRevChange() {
@@ -3258,12 +3505,14 @@ document.addEventListener('keydown', (e) => {
 </div>
 
 <div id="summaryModalBackdrop" class="stress-modal-backdrop" onclick="closeSummaryModal(event)">
-  <div class="stress-modal" role="dialog" aria-modal="true" aria-label="결과 확인" style="background:#FFFFFF; padding:18px 18px 20px;">
-    <div class="hana-modal-head">
-      <button type="button" class="hana-modal-x" onclick="closeSummaryModal()" aria-label="닫기">✕</button>
-      <div class="hana-modal-title">결과 확인</div>
+  <div class="dsr-modal" role="dialog" aria-modal="true" aria-label="DSR 산출 안내서">
+    <div id="summaryReportBody" class="dsr-modal-body"></div>
+    <div class="dsr-actions">
+      <button type="button" class="dsr-act" onclick="closeSummaryModal()">닫기</button>
+      <button type="button" class="dsr-act" id="summaryCopyBtn" onclick="copySummaryBox()">복사</button>
+      <button type="button" class="dsr-act" id="summaryShareBtn" onclick="shareSummaryBox()">공유</button>
+      <button type="button" class="dsr-act primary" id="summaryImgBtn" onclick="saveSummaryImage()">이미지 저장</button>
     </div>
-    <div id="summaryReportBody"></div>
   </div>
 </div>
 <script>
