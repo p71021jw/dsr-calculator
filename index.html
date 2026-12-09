@@ -3097,41 +3097,15 @@ function saveSummaryImage() {
   const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
   const filename = `DSR_산출안내서_${ymd}.${picked.ext}`;
 
-  const triggerDownload = () => {
-    const a = document.createElement('a');
-    a.href = picked.dataUrl;
-    a.download = filename;
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setBtn('저장됨');
-    setTimeout(() => { if (btn) btn.innerHTML = origHtml; }, 1600);
-  };
-
-  if (typeof File === 'function' && typeof navigator.canShare === 'function' && typeof navigator.share === 'function') {
-    try {
-      const b64 = picked.dataUrl.split(',')[1];
-      const bin = atob(b64);
-      const arr = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      const file = new File([arr], filename, { type: picked.type });
-      if (navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: 'DSR 산출 안내서' })
-          .then(() => {
-            setBtn('완료!');
-            setTimeout(() => { if (btn) btn.innerHTML = origHtml; }, 1600);
-          })
-          .catch((e) => {
-            if (e && e.name === 'AbortError') return;
-            triggerDownload();
-          });
-        return;
-      }
-    } catch (e) {}
-  }
-
-  triggerDownload();
+  const a = document.createElement('a');
+  a.href = picked.dataUrl;
+  a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setBtn('저장됨');
+  setTimeout(() => { if (btn) btn.innerHTML = origHtml; }, 1600);
 }
 
 function onRevChange() {
