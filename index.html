@@ -609,7 +609,7 @@
 
   .copy-box {
     margin-top: 0;
-    padding: 12px 40px 12px 12px;
+    padding: 12px 74px 12px 12px;
     border: 1px solid var(--border);
     border-radius: 10px;
     background: var(--surface-sub);
@@ -2164,6 +2164,10 @@ function updateSummaryBox() {
       textEl.innerHTML = formatLine(txt);
     }
   }
+  const shareBtn = document.getElementById('summaryShareBtn');
+  if (shareBtn) {
+    shareBtn.style.display = (typeof navigator.share === 'function') ? 'inline-flex' : 'none';
+  }
   modal.classList.add('open');
 }
 
@@ -2178,38 +2182,23 @@ function closeSummaryModal(e) {
   updateSummaryBox();
 }
 
-async function shareSummaryBox() {
+function copySummaryBox() {
   const txt = buildSummaryText();
   const btn = document.getElementById('summaryCopyBtn');
   if (!txt) return;
-  const shareSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>';
-  const checkSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: 'DSR 상담 요약', text: txt });
-      if (btn) {
-        btn.innerHTML = checkSvg;
-        btn.style.color = 'var(--ok)';
-        setTimeout(() => { btn.innerHTML = shareSvg; btn.style.color = ''; }, 1600);
-      }
-      return;
-    } catch (e) {
-      if (e && e.name === 'AbortError') return;
-    }
-  }
   let ok = false;
   try {
     const ta = document.createElement('textarea');
-      ta.value = txt;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.top = '-9999px';
-      ta.style.left = '-9999px';
-      document.body.appendChild(ta);
-      ta.select();
-      ta.setSelectionRange(0, txt.length);
-      ok = document.execCommand('copy');
-      document.body.removeChild(ta);
+    ta.value = txt;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, txt.length);
+    ok = document.execCommand('copy');
+    document.body.removeChild(ta);
   } catch (e) {
     ok = false;
   }
@@ -2226,9 +2215,30 @@ async function shareSummaryBox() {
     } catch (e) {}
   }
   if (btn) {
-    btn.innerHTML = ok ? checkSvg : shareSvg;
+    const copySvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+    const checkSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+    btn.innerHTML = ok ? checkSvg : copySvg;
     if (ok) btn.style.color = 'var(--ok)';
-    setTimeout(() => { btn.innerHTML = shareSvg; btn.style.color = ''; }, 1600);
+    setTimeout(() => { btn.innerHTML = copySvg; btn.style.color = ''; }, 1600);
+  }
+}
+
+async function shareSummaryBox() {
+  const txt = buildSummaryText();
+  const btn = document.getElementById('summaryShareBtn');
+  if (!txt || !navigator.share) return;
+  const shareSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>';
+  const checkSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+  try {
+    await navigator.share({ title: 'DSR 상담 요약', text: txt });
+    if (btn) {
+      btn.innerHTML = checkSvg;
+      btn.style.color = 'var(--ok)';
+      setTimeout(() => { btn.innerHTML = shareSvg; btn.style.color = ''; }, 1600);
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    copySummaryBox();
   }
 }
 
@@ -2650,10 +2660,16 @@ document.addEventListener('keydown', (e) => {
     </div>
     <div style="position:relative;">
       <div id="summaryBoxText" class="copy-box"></div>
-      <button type="button" id="summaryCopyBtn" class="btn-copy-summary" onclick="shareSummaryBox()" aria-label="요약 문구 공유" title="공유하기"
-        style="position:absolute; top:11px; right:8px; width:28px; height:28px; padding:0; display:inline-flex; align-items:center; justify-content:center; border-radius:7px;">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
-      </button>
+      <div style="position:absolute; top:11px; right:8px; display:inline-flex; align-items:center; gap:4px;">
+        <button type="button" id="summaryShareBtn" class="btn-copy-summary" onclick="shareSummaryBox()" aria-label="요약 문구 공유" title="공유하기"
+          style="width:28px; height:28px; padding:0; display:none; align-items:center; justify-content:center; border-radius:7px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+        </button>
+        <button type="button" id="summaryCopyBtn" class="btn-copy-summary" onclick="copySummaryBox()" aria-label="요약 문구 복사" title="복사하기"
+          style="width:28px; height:28px; padding:0; display:inline-flex; align-items:center; justify-content:center; border-radius:7px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        </button>
+      </div>
     </div>
   </div>
 </div>
