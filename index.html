@@ -1359,7 +1359,7 @@
       <section class="card">
         <div class="card-title-row" style="margin-bottom:10px;">
           <h2 class="card-title" style="line-height:1.2;">신규 주담대 계산</h2>
-          <button type="button" id="clearRevBtn" class="btn-ghost" style="display:inline-flex; align-items:center; justify-content:center; padding:4px 10px; font-size:11.5px; line-height:normal; color:var(--danger); border:1px solid var(--danger); background:var(--surface); border-radius:999px; font-weight:700; white-space:nowrap; flex-shrink:0;" onclick="clearRevInputs()" disabled>조건초기화</button>
+          <button type="button" id="clearRevBtn" class="btn-ghost" style="display:inline-flex; align-items:center; justify-content:center; padding:4px 10px; font-size:11.5px; line-height:normal; color:var(--danger); border:1px solid var(--danger); background:var(--surface); border-radius:999px; font-weight:700; white-space:nowrap; flex-shrink:0;" onclick="clearRevInputs()">조건초기화</button>
         </div>
         <div class="field" style="margin-bottom:8px;">
           <div class="field-label">
@@ -2244,11 +2244,6 @@ function syncControlsUI() {
   if (wishWonEl) {
     const wNum = Number(state.rev.wishAmount) || 0;
     wishWonEl.textContent = wNum > 0 ? formatWonExact(wNum) : '';
-  }
-  const clearRevBtn = document.getElementById('clearRevBtn');
-  if (clearRevBtn) {
-    const hasRevVal = (Number(state.rev.wishAmount) > 0) || (state.rev.rate !== '' && state.rev.rate !== null && state.rev.rate !== undefined) || (state.rev.years !== '' && state.rev.years !== null && state.rev.years !== undefined);
-    clearRevBtn.disabled = !hasRevVal;
   }
 
   document.getElementById('revRate').value = state.rev.rate;
@@ -3232,11 +3227,6 @@ function onRevWishInput(el) {
     const wNum = Number(state.rev.wishAmount) || 0;
     wishWonEl.textContent = wNum > 0 ? formatWonExact(wNum) : '';
   }
-  const clearRevBtn = document.getElementById('clearRevBtn');
-  if (clearRevBtn) {
-    const hasRevVal = (Number(state.rev.wishAmount) > 0) || (state.rev.rate !== '' && state.rev.rate !== null && state.rev.rate !== undefined) || (state.rev.years !== '' && state.rev.years !== null && state.rev.years !== undefined);
-    clearRevBtn.disabled = !hasRevVal;
-  }
   saveKey(STORAGE_KEY_REV, state.rev);
   recalculate();
 }
@@ -3260,11 +3250,6 @@ function onRevChange() {
     repay: document.getElementById('revRepay').value,
     wishAmount: state.rev.wishAmount ?? ''
   };
-  const clearRevBtn = document.getElementById('clearRevBtn');
-  if (clearRevBtn) {
-    const hasRevVal = (Number(state.rev.wishAmount) > 0) || (state.rev.rate !== '') || (state.rev.years !== '');
-    clearRevBtn.disabled = !hasRevVal;
-  }
   saveKey(STORAGE_KEY_REV, state.rev);
   recalculate();
 }
