@@ -1882,6 +1882,23 @@ function renderLoans() {
         </div>
 
         ${loan.category === 'direct' ? `
+        <div class="field" style="margin-bottom:8px;">
+          <div class="field-label"><span>부채 종류</span></div>
+          <select ${dis} onchange="updateLoan(${loan.id}, 'directCategory', this.value)">
+            <option value="" ${!loan.directCategory ? 'selected' : ''}>선택 안 함 (직접입력)</option>
+            <option value="mortgage" ${loan.directCategory === 'mortgage' ? 'selected' : ''}>주택담보대출</option>
+            <option value="credit" ${loan.directCategory === 'credit' ? 'selected' : ''}>신용·마통</option>
+            <option value="officetel" ${loan.directCategory === 'officetel' ? 'selected' : ''}>오피스텔 담보</option>
+            <option value="nonhouse" ${loan.directCategory === 'nonhouse' ? 'selected' : ''}>비주택 담보</option>
+            <option value="interim" ${loan.directCategory === 'interim' ? 'selected' : ''}>중도금·이주비</option>
+            <option value="jeonse" ${loan.directCategory === 'jeonse' ? 'selected' : ''}>전세대출</option>
+            <option value="jeonse_deposit" ${loan.directCategory === 'jeonse_deposit' ? 'selected' : ''}>전세보증금 담보</option>
+            <option value="securities" ${loan.directCategory === 'securities' ? 'selected' : ''}>유가증권 담보</option>
+            <option value="etc_col" ${loan.directCategory === 'etc_col' ? 'selected' : ''}>기타 담보</option>
+            <option value="card_loan" ${loan.directCategory === 'card_loan' ? 'selected' : ''}>카드론</option>
+            <option value="etc_1y" ${loan.directCategory === 'etc_1y' ? 'selected' : ''}>기타·할부·리스</option>
+          </select>
+        </div>
         <div class="two-col" style="margin-bottom:8px; align-items:end;">
           <div class="field" style="min-width:0;">
             <div class="field-label">
@@ -1995,7 +2012,8 @@ function recalculate() {
     const annual = calcAnnualPayment(Number(loan.amount) || 0, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
     if (!loan.excluded) {
       annualSum += annual;
-      if (annual > 0) activeLoans.push({ idx, annual, category: loan.category });
+      const effCat = (loan.category === 'direct' && loan.directCategory) ? loan.directCategory : loan.category;
+      if (annual > 0) activeLoans.push({ idx, annual, category: effCat });
     }
 
     const loanItem = document.querySelectorAll('.loan-item')[idx];
@@ -2535,7 +2553,8 @@ function getSummaryData() {
     const effRate = (Number(loan.rate) || 0) + stress;
     const annual = calcAnnualPayment(Number(loan.amount) || 0, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
     annualSum += annual;
-    const catName = CAT_FULL[loan.category] || '대출';
+    const effCat = (loan.category === 'direct' && loan.directCategory) ? loan.directCategory : loan.category;
+    const catName = CAT_FULL[effCat] || '대출';
     const amtText = loan.category === 'direct' ? '-' : (Number(loan.amount) > 0 ? formatWonExact(Number(loan.amount)) : '0원');
     const annText = annual > 0 ? `약 ${formatWonShort(annual)}` : '0원';
     return { catName, amtText, annText, annual };
@@ -2578,7 +2597,9 @@ function getSummaryData() {
   const repayBadge = repayValue === 'epi' ? '원리금균등' : '원금균등';
   // 기존 주택담보대출을 '제외'(=전액 상환 조건)로 두고 금액이 입력된 경우만 안내서에 표기
   const fullRepayCondition = state.loans.some(l =>
-    l.category === 'mortgage' && Number(l.amount) > 0 && l.excluded === true
+    ((l.category === 'mortgage' && Number(l.amount) > 0) ||
+      (l.category === 'direct' && l.directCategory === 'mortgage' && (Number(l.directAnnualWon) > 0 || Number(l.amount) > 0))) &&
+    l.excluded === true
   );
   const schedule = (hasRev && targetLoanWon > 0)
     ? buildScheduleRows(targetLoanWon, revRawRate, revRawYears, repayValue)
@@ -3303,6 +3324,7 @@ function updateLoan(id, field, value, skipRender) {
         monthlyAmount: loan.monthlyAmount,
         directAnnualWon: loan.directAnnualWon,
         directMonthlyWon: loan.directMonthlyWon,
+        directCategory: loan.directCategory,
         rate: loan.rate,
         years: loan.years,
         repay: loan.repay,
@@ -3317,6 +3339,7 @@ function updateLoan(id, field, value, skipRender) {
       loan.monthlyAmount = cached.monthlyAmount ?? '';
       loan.directAnnualWon = cached.directAnnualWon ?? '';
       loan.directMonthlyWon = cached.directMonthlyWon ?? '';
+      loan.directCategory = cached.directCategory ?? '';
       loan.rate = cached.rate ?? '';
       loan.years = cached.years ?? '';
       loan.repay = cached.repay ?? 'epi';
