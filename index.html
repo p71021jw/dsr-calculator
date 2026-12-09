@@ -3049,23 +3049,41 @@ function canvasToOptimizedBlob(canvas) {
   })();
 }
 
-async function saveSummaryImage() {
+function canvasToOptimizedDataUrl(canvas) {
+  const maxBytes = 200 * 1024;
+  // Base64 size ≈ 4/3 of binary bytes
+  const estBytes = (url) => {
+    const idx = url.indexOf(',');
+    return idx >= 0 ? Math.floor((url.length - idx - 1) * 0.75) : url.length;
+  };
+  let dataUrl = canvas.toDataURL('image/png');
+  if (estBytes(dataUrl) <= maxBytes) {
+    return { dataUrl, ext: 'png', type: 'image/png' };
+  }
+  const qualities = [0.88, 0.82, 0.76, 0.70, 0.64, 0.58];
+  for (const q of qualities) {
+    dataUrl = canvas.toDataURL('image/jpeg', q);
+    if (estBytes(dataUrl) <= maxBytes) {
+      return { dataUrl, ext: 'jpg', type: 'image/jpeg' };
+    }
+  }
+  return { dataUrl: canvas.toDataURL('image/jpeg', 0.55), ext: 'jpg', type: 'image/jpeg' };
+}
+
+function saveSummaryImage() {
   const d = getSummaryData();
   if (!d) return;
-  if (document.fonts && document.fonts.ready) {
-    try { await document.fonts.ready; } catch (e) {}
-  }
   const btn = document.getElementById('summaryImgBtn');
   const origHtml = btn ? btn.innerHTML : '';
   const setBtn = (txt) => { if (btn) btn.innerHTML = `<span>${txt}</span>`; };
 
   let picked;
   try {
-    picked = await canvasToOptimizedBlob(renderSummaryCanvas(d));
+    picked = canvasToOptimizedDataUrl(renderSummaryCanvas(d));
   } catch (e) {
     picked = null;
   }
-  if (!picked || !picked.blob) {
+  if (!picked || !picked.dataUrl) {
     setBtn('저장 실패');
     setTimeout(() => { if (btn) btn.innerHTML = origHtml; }, 1600);
     return;
@@ -3075,30 +3093,41 @@ async function saveSummaryImage() {
   const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
   const filename = `DSR_산출안내서_${ymd}.${picked.ext}`;
 
-  if (typeof File === 'function' && navigator.canShare) {
+  const triggerDownload = () => {
+    const a = document.createElement('a');
+    a.href = picked.dataUrl;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setBtn('저장됨');
+    setTimeout(() => { if (btn) btn.innerHTML = origHtml; }, 1600);
+  };
+
+  if (typeof File === 'function' && typeof navigator.canShare === 'function' && typeof navigator.share === 'function') {
     try {
-      const file = new File([picked.blob], filename, { type: picked.type });
+      const b64 = picked.dataUrl.split(',')[1];
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      const file = new File([arr], filename, { type: picked.type });
       if (navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'DSR 산출 안내서' });
-        setBtn('완료!');
-        setTimeout(() => { if (btn) btn.innerHTML = origHtml; }, 1600);
+        navigator.share({ files: [file], title: 'DSR 산출 안내서' })
+          .then(() => {
+            setBtn('완료!');
+            setTimeout(() => { if (btn) btn.innerHTML = origHtml; }, 1600);
+          })
+          .catch((e) => {
+            if (e && e.name === 'AbortError') return;
+            triggerDownload();
+          });
         return;
       }
-    } catch (e) {
-      if (e && e.name === 'AbortError') return;
-    }
+    } catch (e) {}
   }
 
-  const url = URL.createObjectURL(picked.blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-  setBtn('저장됨');
-  setTimeout(() => { if (btn) btn.innerHTML = origHtml; }, 1600);
+  triggerDownload();
 }
 
 function onRevChange() {
