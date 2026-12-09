@@ -1360,11 +1360,11 @@
         </div>
         <div class="field" style="margin-bottom:8px;">
           <div class="field-label">
-            <span>희망 대출금액 <span style="font-weight:500; color:var(--text-muted); font-size:11px;">(선택)</span></span>
+            <span>희망 대출금액</span>
             <button type="button" id="clearRevWishBtn" class="ref-btn" onclick="clearRevWish()" disabled>최대한도</button>
           </div>
           <div class="input-wrap has-unit short-unit">
-            <input id="revWishInput" type="text" inputmode="numeric" placeholder="미입력 시 최대 한도 자동 산출" oninput="onRevWishInput(this)">
+            <input id="revWishInput" type="text" inputmode="numeric" placeholder="0" oninput="onRevWishInput(this)">
             <span class="unit">원</span>
           </div>
           <div id="revWishWon" class="won-hint" style="min-height:14px;"></div>
