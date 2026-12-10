@@ -1828,6 +1828,7 @@ function calcMaxLoan(availAnnualWon, annualRatePct, years, repay) {
 
 function formatWonShort(won) {
   if (!isFinite(won) || won <= 0) return '0원';
+  if (won < 10000) return `${Math.round(won).toLocaleString('ko-KR')}원`;
   const man = Math.round(won / 10000);
   if (man >= 10000) {
     const eok = Math.floor(man / 10000);
