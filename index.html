@@ -3398,19 +3398,52 @@ function copySummaryBox() {
 }
 
 async function shareSummaryBox() {
-  const txt = buildSummaryText();
+  const d = getSummaryData();
   const btn = document.getElementById('summaryShareBtn');
-  if (!txt || !navigator.share) {
+  const flash = (label) => {
+    if (!btn) return;
+    btn.textContent = label;
+    btn.style.color = 'var(--ok)';
+    setTimeout(() => { btn.textContent = '공유'; btn.style.color = ''; }, 1600);
+  };
+  if (!d || typeof navigator.share !== 'function') {
+    copySummaryBox();
+    return;
+  }
+
+  // 파일 공유: 캔버스 생성·JPEG 변환·File 생성까지 동기로 끝내 탭 제스처를 살려 둔다.
+  let file = null;
+  if (typeof navigator.canShare === 'function' && typeof File === 'function') {
+    try {
+      const canvas = renderSummaryCanvas(d);
+      const jpg = canvasToJpegDataUrl(canvas, [0.85, 0.80, 0.74, 0.68, 0.62, 0.56, 0.50, 0.46], 200 * 1024, 0.42);
+      const candidate = jpegFileFromDataUrl(jpg, summaryFileName('jpg'));
+      if (navigator.canShare({ files: [candidate] })) file = candidate;
+    } catch (e) {
+      file = null;
+    }
+  }
+
+  if (file) {
+    try {
+      // 카카오톡 등에서 text를 같이 넘기면 파일이 빠지거나 글이 무시되므로 files와 title만 전달한다.
+      await navigator.share({ files: [file], title: 'DSR 산출 안내서' });
+      flash('공유됨');
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      // 파일 공유 실패 시에만 텍스트 공유로 한 번 더 시도한다.
+    }
+  }
+
+  const txt = buildSummaryText();
+  if (!txt) {
     copySummaryBox();
     return;
   }
   try {
     await navigator.share({ title: 'DSR 산출 안내서', text: txt });
-    if (btn) {
-      btn.textContent = '공유됨';
-      btn.style.color = 'var(--ok)';
-      setTimeout(() => { btn.textContent = '공유'; btn.style.color = ''; }, 1600);
-    }
+    flash('공유됨');
   } catch (e) {
     if (e && e.name === 'AbortError') return;
     copySummaryBox();
@@ -3703,25 +3736,45 @@ function canvasToOptimizedBlob(canvas) {
   })();
 }
 
+// data: URL의 실제 바이너리 크기(byte) 근사치
+function dataUrlBytes(url) {
+  const idx = url.indexOf(',');
+  return idx >= 0 ? Math.floor((url.length - idx - 1) * 0.75) : url.length;
+}
+
+// 안내서 캔버스 → 지정 품질 사다리에서 처음 maxBytes 이하로 떨어지는 JPEG data URL.
+// 동기 실행(toDataURL)이라 사용자 탭 제스처가 끊기지 않는다.
+function canvasToJpegDataUrl(canvas, qualities, maxBytes, lastResortQuality) {
+  for (const q of qualities) {
+    const url = canvas.toDataURL('image/jpeg', q);
+    if (dataUrlBytes(url) <= maxBytes) return url;
+  }
+  return canvas.toDataURL('image/jpeg', lastResortQuality);
+}
+
 function canvasToOptimizedDataUrl(canvas) {
   const maxBytes = 200 * 1024;
-  // Base64 size ≈ 4/3 of binary bytes
-  const estBytes = (url) => {
-    const idx = url.indexOf(',');
-    return idx >= 0 ? Math.floor((url.length - idx - 1) * 0.75) : url.length;
-  };
-  let dataUrl = canvas.toDataURL('image/png');
-  if (estBytes(dataUrl) <= maxBytes) {
-    return { dataUrl, ext: 'png', type: 'image/png' };
+  const png = canvas.toDataURL('image/png');
+  if (dataUrlBytes(png) <= maxBytes) {
+    return { dataUrl: png, ext: 'png', type: 'image/png' };
   }
   const qualities = [0.88, 0.82, 0.76, 0.70, 0.64, 0.58, 0.52, 0.46];
-  for (const q of qualities) {
-    dataUrl = canvas.toDataURL('image/jpeg', q);
-    if (estBytes(dataUrl) <= maxBytes) {
-      return { dataUrl, ext: 'jpg', type: 'image/jpeg' };
-    }
-  }
-  return { dataUrl: canvas.toDataURL('image/jpeg', 0.42), ext: 'jpg', type: 'image/jpeg' };
+  return { dataUrl: canvasToJpegDataUrl(canvas, qualities, maxBytes, 0.42), ext: 'jpg', type: 'image/jpeg' };
+}
+
+// 안내서 파일명: DSR_산출안내서_YYYYMMDD.ext
+function summaryFileName(ext) {
+  const now = new Date();
+  const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+  return `DSR_산출안내서_${ymd}.${ext}`;
+}
+
+// data: URL(JPEG) → 공유용 File 객체 (동기 변환)
+function jpegFileFromDataUrl(dataUrl, fileName) {
+  const bin = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
+  const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return new File([u8], fileName, { type: 'image/jpeg', lastModified: Date.now() });
 }
 
 function saveSummaryImage() {
@@ -3743,9 +3796,7 @@ function saveSummaryImage() {
     return;
   }
 
-  const now = new Date();
-  const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-  const filename = `DSR_산출안내서_${ymd}.${picked.ext}`;
+  const filename = summaryFileName(picked.ext);
 
   const a = document.createElement('a');
   a.href = picked.dataUrl;
