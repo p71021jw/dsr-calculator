@@ -1428,6 +1428,7 @@
           </div>
           <div id="revMaxLoan" class="limit-big">0원</div>
           <div id="revMaxSub" class="limit-sub" style="display:none; font-weight:600; color:var(--text-sub); margin-top:2px;"></div>
+          <div id="revSub100Note" class="limit-sub" style="display:none; margin-top:3px; color:var(--accent); font-weight:700; line-height:1.45;"></div>
           <div id="revMeta" class="limit-sub">기본 + 스트레스 = DSR 적용금리 0.00%</div>
         </div>
       </section>
@@ -1456,7 +1457,8 @@
         <div class="footnote">
           • 지방 주담대는 2026년 2단계 스트레스 DSR 연장 기준(기본 1.5% × 50% × 유형별 비율), 수도권·규제지역은 3단계(3.0% × 유형별 비율)를 적용합니다.<br>
           • 신용대출은 총 잔액 1억원 초과 시 스트레스 금리(1.5%)가 부과되며, 분할상환은 5~10년 약정만기·만기일시 및 마통(한도 전액 기준)은 5년으로 산정됩니다.<br>
-          • 전세대출은 원칙상 DSR 제외 대상이나, 1주택자 수도권·규제지역 등 이자분 산입 대상인 경우에만 추가하세요(원금 불포함·이자만 산입).
+          • 전세대출은 원칙상 DSR 제외 대상이나, 1주택자 수도권·규제지역 등 이자분 산입 대상인 경우에만 추가하세요(원금 불포함·이자만 산입).<br>
+          • 총대출액(기존 포함 부채 원금 + 신규 주담대)이 1억원 이하이면 차주단위 DSR 제외 대상으로 DSR 70% 기준을 적용하고, 신규 한도는 총액 1억원까지로 계산합니다(연간상환액 직접입력 부채는 원금 확인 불가로 특례 제외).
         </div>
       </section>
     </div>
@@ -2105,9 +2107,50 @@ function recalculate() {
   const revStress = hasRevInputs ? getStressRate(pseudoLoan, 0, state.region) : 0;
   const revEff = hasRevInputs ? round2(revRawRate + revStress) : 0;
   const maxLoanRaw = hasRevInputs ? calcMaxLoan(roomAnnualWon, revEff, revCappedYears, state.rev.repay) : 0;
-  const maxLoanWon = maxLoanRaw > 0 ? Math.floor(maxLoanRaw / 100000) * 100000 : 0;
+  const baseMaxLoanWon = maxLoanRaw > 0 ? Math.floor(maxLoanRaw / 100000) * 100000 : 0;
+  let maxLoanWon = baseMaxLoanWon;
   const wishWon = Number(state.rev.wishAmount) || 0;
   const isWishMode = wishWon > 0;
+
+  // ── 기존 포함 대출 원금 (LD3 1.(2) 차주단위 DSR 제외 항목은 원금 합산 제외) ──
+  // · 전세자금대출·중도금·이주비대출: 원금 미포함(이자만 산입)이므로 원금에서 뺀다
+  // · 연간상환액 직접입력: 원금 정보가 없으므로 1억 이하 자동 특례 대상에서 제외
+  let existingPrincipal = 0;
+  let hasDirectDebt = false;
+  state.loans.forEach(l => {
+    if (l.excluded) return;
+    if (l.category === 'direct') {
+      if (Number(l.amount) > 0) hasDirectDebt = true;
+      return;
+    }
+    if (l.category === 'jeonse' || l.category === 'interim') return;
+    existingPrincipal += Number(l.amount) || 0;
+  });
+
+  // ── 총대출액 1억원 이하: 차주단위 DSR 제외 → 유효 DSR 상한 70% ──
+  const SUB100_LIMIT_WON = 100000000;
+  let effectiveLimit = state.limit;
+  let isSub100MApplied = false;
+  window._lastSub100 = null;
+  const sub100CandidateWon = isWishMode ? wishWon : baseMaxLoanWon;
+  if (!hasDirectDebt && hasRevInputs && incomeWon > 0 &&
+      existingPrincipal <= SUB100_LIMIT_WON &&
+      (existingPrincipal + sub100CandidateWon) <= SUB100_LIMIT_WON) {
+    const room70Won = incomeWon * 0.70 - annualSum;
+    const max70Raw = calcMaxLoan(room70Won, revEff, revCappedYears, state.rev.repay);
+    const max70Won = max70Raw > 0 ? Math.floor(max70Raw / 100000) * 100000 : 0;
+    const cap100MWon = Math.max(0, SUB100_LIMIT_WON - existingPrincipal);
+    const sub100MaxWon = Math.min(max70Won, cap100MWon);
+    if (sub100MaxWon > baseMaxLoanWon) maxLoanWon = sub100MaxWon;
+    effectiveLimit = 70;
+    isSub100MApplied = true;
+    window._lastSub100 = {
+      existingPrincipal,
+      newWon: isWishMode ? wishWon : maxLoanWon,
+      maxWon: sub100MaxWon
+    };
+  }
+
   const targetLoanWon = isWishMode ? wishWon : maxLoanWon;
   window._lastMaxLoanWon = maxLoanWon;
   window._lastWishWon = wishWon;
@@ -2154,6 +2197,21 @@ function recalculate() {
       revBigEl.textContent = !hasRevInputs
         ? '0원'
         : (maxLoanWon > 0 ? `${maxLoanWon.toLocaleString('ko-KR')}원` : '예상 가능액 없음');
+    }
+  }
+  const revSub100El = document.getElementById('revSub100Note');
+  if (revSub100El) {
+    const s100 = window._lastSub100;
+    if (s100 && hasRevInputs && incomeWon > 0) {
+      const head = '<span style="display:block;">총대출액 1억 이하 · DSR 70% 적용</span>';
+      const detail = s100.existingPrincipal > 0
+        ? `<span style="display:block;">기존 ${formatWonExact(s100.existingPrincipal)} + 신규 ${formatWonExact(s100.newWon)} ≤ 1억원</span>`
+        : '';
+      revSub100El.innerHTML = head + detail;
+      revSub100El.style.display = '';
+    } else {
+      revSub100El.innerHTML = '';
+      revSub100El.style.display = 'none';
     }
   }
   document.getElementById('revMeta').textContent = hasRevInputs
@@ -2233,18 +2291,25 @@ function recalculate() {
     const projDsr = ((annualSum + projAnnual) / incomeWon) * 100;
     dsrEl.textContent = `${projDsr.toFixed(2)}%`;
     if (isWishMode) {
-      const over = projDsr > state.limit;
-      const projCls = over ? 'danger' : (projDsr >= state.limit * 0.85 ? 'warn' : 'ok');
+      const over = projDsr > effectiveLimit;
+      const projCls = over ? 'danger' : (projDsr >= effectiveLimit * 0.85 ? 'warn' : 'ok');
       dsrEl.className = `dsr-value ${projCls}`;
       badgeEl.className = `status-badge status-${projCls}`;
       badgeEl.textContent = over ? '한도 초과' : '가능';
+    } else if (isSub100MApplied) {
+      // 1억 이하 특례(70%)가 적용되면 상단 배지도 70% 기준으로 판정
+      const over = projDsr > effectiveLimit;
+      const projCls = over ? 'danger' : (projDsr >= effectiveLimit - 5 ? 'warn' : 'ok');
+      dsrEl.className = `dsr-value ${projCls}`;
+      badgeEl.className = `status-badge status-${projCls}`;
+      badgeEl.textContent = over ? `${effectiveLimit}% 초과` : (projDsr >= effectiveLimit - 5 ? '한도 임박' : '여유');
     }
     const projWidth = Math.min(100, (projDsr / 70) * 100);
     const projLeft = Math.min(92, Math.max(6, projWidth));
     projEl.style.width = `${projWidth}%`;
     legendProjWrap.style.display = '';
     if (isWishMode) {
-      const over = projDsr > state.limit;
+      const over = projDsr > effectiveLimit;
       legendProjLoan.textContent = `희망 약 ${formatWonShort(targetLoanWon)}${over ? ' (초과)' : ''}`;
       legendProjLoan.style.color = over ? 'var(--danger)' : 'var(--accent)';
     } else {
@@ -2267,7 +2332,7 @@ function recalculate() {
     document.getElementById('annualRoom').textContent = fmtApprox(annualSum);
     projEl.style.width = '0%';
     legendProjWrap.style.display = 'none';
-    legendProjLoan.textContent = dsr >= state.limit ? '예상 가능액 없음' : '예상 가능액 0원';
+    legendProjLoan.textContent = dsr >= effectiveLimit ? '예상 가능액 없음' : '예상 가능액 0원';
     legendProjLoan.style.color = 'var(--text-muted)';
     markerProj.style.display = 'none';
     markerNow.style.transform = 'translateX(-50%)';
@@ -2641,6 +2706,7 @@ function getSummaryData() {
     repayValue,
     repayBadge,
     fullRepayCondition,
+    sub100: !!window._lastSub100,
     schedule,
     maxLoanText: !hasRev ? '조건 미입력' : (targetLoanWon > 0 ? `약 ${formatWonShort(targetLoanWon)}` : '예상 가능액 없음'),
     debts,
@@ -2719,6 +2785,9 @@ function updateSummaryBox() {
     ];
     if (d.fullRepayCondition) {
       condRows.push('<div class="dsr-cond-row"><span class="k">기존 주택담보대출 전액 상환 조건</span><span class="v">해당</span></div>');
+    }
+    if (d.sub100) {
+      condRows.push('<div class="dsr-cond-row"><span class="k">총대출액 1억원 이하 기준</span><span class="v">DSR 70% 적용</span></div>');
     }
 
     const schedHtml = d.schedule && d.schedule.length ? `
@@ -2968,6 +3037,7 @@ function renderSummaryCanvas(d) {
     ['대출기간', d.hasRev ? `${d.revYears}년` : '-', '']
   ];
   if (d.fullRepayCondition) condRows.push(['기존 주택담보대출 전액 상환 조건', '해당', '']);
+  if (d.sub100) condRows.push(['총대출액 1억원 이하 기준', 'DSR 70% 적용', '']);
 
   const rows = d.schedule || [];
   const curW = Math.min(100, (d.currentDsr / 70) * 100);
