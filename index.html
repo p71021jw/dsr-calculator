@@ -119,9 +119,9 @@
 
   .summary-top {
     display: flex;
-    align-items: baseline;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     margin-bottom: 10px;
   }
 
@@ -131,8 +131,10 @@
     color: var(--text-sub);
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 6px;
+    padding-top: 4px;
+    white-space: nowrap;
   }
 
   .status-badge {
@@ -1244,9 +1246,9 @@
         예상 총 DSR
         <span id="statusBadge" class="status-badge status-idle">입력 대기</span>
       </div>
-      <div style="display:flex; align-items:center; gap:8px;">
+      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;">
+        <div id="dsrTotal" class="dsr-value idle" style="line-height:1.1;">0.00%</div>
         <button type="button" id="copySummaryBtn" class="btn-copy-summary" onclick="toggleSummaryBox()">요약 보기</button>
-        <div id="dsrTotal" class="dsr-value idle">0.00%</div>
       </div>
     </div>
     <div id="gaugeMarkers" class="gauge-markers" style="display: none;">
