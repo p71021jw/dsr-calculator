@@ -534,6 +534,24 @@
     white-space: nowrap;
   }
 
+  /* 입력칸 값 지우기(×) — 연소득 지우기 버튼과 같은 모양 */
+  .x-clear {
+    margin-left: auto;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-strong, #9ca3af);
+    background: var(--surface-sub);
+    color: var(--text);
+    border-radius: 7px;
+    cursor: pointer;
+    flex-shrink: 0;
+    opacity: 0.9;
+  }
+
   .quick-row {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -1457,7 +1475,10 @@
           </div>
           <div class="input-wrap has-unit short-unit">
             <input id="revWishInput" type="text" inputmode="numeric" placeholder="0" oninput="onRevWishInput(this)">
-            <span class="unit">원</span>
+            <span class="unit" style="margin-right:8px;">원</span>
+            <button type="button" id="clearRevWishBtn" class="x-clear" onclick="clearRevWish()" disabled aria-label="희망 대출금액 지우기" title="지우기">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+            </button>
           </div>
           <div id="revWishWon" class="won-hint" style="min-height:14px;"></div>
         </div>
@@ -2060,7 +2081,10 @@ function renderLoans() {
           <div class="input-wrap has-unit short-unit">
             <input ${dis} id="directPrincipal_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${loan.directPrincipalWon === 0 || loan.directPrincipalWon === '' || loan.directPrincipalWon === undefined ? '' : Number(loan.directPrincipalWon).toLocaleString('ko-KR')}"
               oninput="onDirectPrincipalInput(${loan.id}, this)">
-            <span class="unit">원</span>
+            <span class="unit" style="margin-right:8px;">원</span>
+            <button type="button" id="clearDirectPrincipal_${loan.id}" class="x-clear" onclick="clearDirectPrincipal(${loan.id})" ${isExcluded || !(Number(loan.directPrincipalWon) > 0) ? 'disabled' : ''} aria-label="대출금액 지우기" title="지우기">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+            </button>
           </div>
         </div>
         <div class="two-col" style="margin-bottom:8px; align-items:end;">
@@ -2101,9 +2125,12 @@ function renderLoans() {
             <span class="loan-amt-won" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${Number(loan.amount) > 0 ? formatWonExact(Number(loan.amount)) : ''}</span>
           </div>
           <div class="input-wrap has-unit short-unit">
-            <input ${dis} type="text" inputmode="numeric" placeholder="0" value="${loan.amount === 0 || loan.amount === '' ? '' : Number(loan.amount).toLocaleString('ko-KR')}"
+            <input ${dis} id="loanAmount_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${loan.amount === 0 || loan.amount === '' ? '' : Number(loan.amount).toLocaleString('ko-KR')}"
               oninput="onLoanAmountInput(${loan.id}, this)">
-            <span class="unit">원</span>
+            <span class="unit" style="margin-right:8px;">원</span>
+            <button type="button" id="clearLoanAmount_${loan.id}" class="x-clear" onclick="clearLoanAmount(${loan.id})" ${isExcluded || !(Number(loan.amount) > 0) ? 'disabled' : ''} aria-label="대출금액 지우기" title="지우기">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+            </button>
           </div>
         </div>
         ${hasTermRow ? `<div class="two-col" style="margin-bottom:8px;">${rateField('0px')}
@@ -2301,6 +2328,8 @@ function recalculate() {
         : `<span>${['jeonse', 'deposit_loan', 'insurance_loan'].includes(loan.category) ? '원금 미포함 · 이자만 산입' : `스트레스 가산 <strong>+${stress.toFixed(2)}%</strong>`}</span><span>적용 금리 <strong>${effRate.toFixed(2)}%</strong></span>`;
     }
   });
+
+  updateLoanClearButtons();
 
   const dsr = incomeWon > 0 ? (annualSum / incomeWon) * 100 : 0;
   window._lastCurrentDsr = dsr;
@@ -2705,6 +2734,54 @@ function clearSpouseIncome() {
   pushSpouseIncomeHistory();
   state.spouseIncome = '';
   saveKey(STORAGE_KEY_SPOUSE_INCOME, '');
+  syncControlsUI();
+  recalculate();
+}
+
+// 부채 카드·희망 대출금액 지우기(×) 버튼 활성/비활성 — 값이 없거나 카드가 '제외'면 disabled
+function updateLoanClearButtons() {
+  state.loans.forEach(l => {
+    const amtBtn = document.getElementById(`clearLoanAmount_${l.id}`);
+    if (amtBtn) amtBtn.disabled = !!l.excluded || !(Number(l.amount) > 0);
+    const prBtn = document.getElementById(`clearDirectPrincipal_${l.id}`);
+    if (prBtn) prBtn.disabled = !!l.excluded || !(Number(l.directPrincipalWon) > 0);
+  });
+  const revBtn = document.getElementById('clearRevWishBtn');
+  if (revBtn) revBtn.disabled = !(Number(state.rev.wishAmount) > 0);
+}
+
+function clearLoanAmount(id) {
+  const loan = state.loans.find(l => l.id === id);
+  if (!loan || loan.excluded) return;
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+  loan.amount = '';
+  if (loan.catCache && loan.catCache[loan.category]) loan.catCache[loan.category].amount = '';
+  const inp = document.getElementById(`loanAmount_${id}`);
+  if (inp) inp.value = '';
+  saveKey(STORAGE_KEY_LOANS, state.loans);
+  recalculate();
+}
+
+function clearDirectPrincipal(id) {
+  const loan = state.loans.find(l => l.id === id);
+  if (!loan || loan.excluded) return;
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+  loan.directPrincipalWon = '';
+  if (loan.catCache && loan.catCache.direct) loan.catCache.direct.directPrincipalWon = '';
+  const inp = document.getElementById(`directPrincipal_${id}`);
+  if (inp) inp.value = '';
+  saveKey(STORAGE_KEY_LOANS, state.loans);
+  recalculate();
+}
+
+function clearRevWish() {
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+  state.rev.wishAmount = '';
+  const el = document.getElementById('revWishInput');
+  if (el) el.value = '';
+  const wonEl = document.getElementById('revWishWon');
+  if (wonEl) wonEl.textContent = '';
+  saveKey(STORAGE_KEY_REV, state.rev);
   syncControlsUI();
   recalculate();
 }
