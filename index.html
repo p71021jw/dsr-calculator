@@ -3710,7 +3710,9 @@ function renderSummaryCanvas(d) {
   canvas.width = OUT_W;
   canvas.height = Math.round((measuredH + PAD * 2) * S);
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#E5E7EB';
+  // 문자(MMS) 200KB 제한으로 JPEG 저장 → JPEG에는 투명이 없어, 바깥 여백을 흰색으로 채워
+  // 회색 직각 테두리가 남지 않게 한다(시트 라운드는 흰 바탕 위에서 자연스럽게 사라진다).
+  ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.save();
   ctx.scale(S, S);
