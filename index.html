@@ -3576,6 +3576,45 @@ function renderSummaryCanvas(d) {
       ctx.stroke();
     };
 
+    // ── 고정폭 숫자 오른쪽 정렬 ──
+    // 캔버스 fillText는 font-variant-numeric: tabular-nums를 지원하지 않아 SUIT 같은
+    // 가변폭 숫자 폰트에서는 '1'과 '0'의 폭이 달라 회차마다 자릿수·쉼표가 어긋난다.
+    // 숫자는 모두 같은 폭(dw) 칸의 중앙에 한 글자씩, 쉼표는 좁은 폭(cw) 칸에 찍고
+    // 끝의 '원'만 원래 폰트로 오른쪽 끝에 그려, 폰트 종류와 무관하게 열이 0px로 맞는다.
+    const tabCache = {};
+    const tabMetrics = (f) => {
+      if (tabCache[f]) return tabCache[f];
+      ctx.font = f;
+      let dw = 0;
+      for (let i = 0; i <= 9; i++) dw = Math.max(dw, ctx.measureText(String(i)).width);
+      const m = { dw, cw: ctx.measureText(',').width, wonW: ctx.measureText('원').width };
+      tabCache[f] = m;
+      return m;
+    };
+    const txtNumRight = (s, rightX, midY, f, color) => {
+      if (!paint) return;
+      const m = tabMetrics(f);
+      const str = String(s);
+      const hasWon = str.slice(-1) === '원';
+      const chars = Array.from(hasWon ? str.slice(0, -1) : str);
+      const widths = chars.map(c => (/[0-9]/.test(c) ? m.dw : m.cw));
+      const total = widths.reduce((a, b) => a + b, 0);
+      const numRight = rightX - (hasWon ? m.wonW : 0);
+      ctx.font = f;
+      ctx.fillStyle = color;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center';
+      let x = numRight - total;
+      for (let i = 0; i < chars.length; i++) {
+        ctx.fillText(chars[i], x + widths[i] / 2, midY);
+        x += widths[i];
+      }
+      if (hasWon) {
+        ctx.textAlign = 'right';
+        ctx.fillText('원', rightX, midY);
+      }
+    };
+
     // 시트
     box(SHEET_X, PAD, SHEET_W, wrapH, '#FFFFFF', null, 18);
 
@@ -3693,9 +3732,9 @@ function renderSummaryCanvas(d) {
       const rowH = isLast ? lastTdH : tdH;
       const mid = ry + (isLast ? 4.5 + (16.5 * 1.2) / 2 : 4.5 + (16.5 * 1.2) / 2);
       txt(`${r.m}회차`, sx, mid, font(16.5, 600), '#222222');
-      txt(`${r.total.toLocaleString('ko-KR')}원`, c1, mid, font(16.5, 700), INK, 'right');
-      txt(`${r.principal.toLocaleString('ko-KR')}원`, c2, mid, font(16.5, 600), INK, 'right');
-      txt(`${r.interest.toLocaleString('ko-KR')}원`, c3, mid, font(16.5, 600), INK, 'right');
+      txtNumRight(`${r.total.toLocaleString('ko-KR')}원`, c1, mid, font(16.5, 700), INK);
+      txtNumRight(`${r.principal.toLocaleString('ko-KR')}원`, c2, mid, font(16.5, 600), INK);
+      txtNumRight(`${r.interest.toLocaleString('ko-KR')}원`, c3, mid, font(16.5, 600), INK);
       ry += rowH;
       if (!isLast) hline(sx, c3, ry - 1, LINE);
     });
