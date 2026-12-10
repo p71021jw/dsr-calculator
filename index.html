@@ -1451,6 +1451,7 @@
               <button type="button" class="chip-btn" onclick="addSpouseIncome(5000000)">+500만</button>
               <button type="button" class="chip-btn" onclick="addSpouseIncome(1000000)">+100만</button>
             </div>
+            <div class="spouse-note" style="margin-top:7px; font-size:11px; line-height:1.45; color:var(--text-muted);">※ 배우자 소득 합산 시 배우자 명의 부채도 함께 입력하세요. (LD3 3.6.3)</div>
           </div>
         </div>
 
@@ -1512,7 +1513,7 @@
             <div class="field-label"><span>상환 방식</span></div>
             <select id="revRepay" onchange="onRevChange()">
               <option value="epi">원리금균등</option>
-              <option value="ep_avg">원금균등 (연평균)</option>
+              <option value="ep_avg">원금균등</option>
               <option value="ep">원금균등 (1년차)</option>
             </select>
           </div>
@@ -1554,7 +1555,7 @@
         <div class="footnote">
           • 지방 주담대는 2026년 2단계 스트레스 DSR 연장 기준(기본 1.5% × 50% × 유형별 비율), 수도권·규제지역은 3단계(3.0% × 유형별 비율)를 적용합니다.<br>
           • 신용대출은 총 잔액 1억원 초과 시 스트레스 금리(1.5%)가 부과되며, 분할상환은 5~10년 약정만기·만기일시 및 마통(한도 전액 기준)은 5년으로 산정됩니다.<br>
-          • 전세대출은 원칙상 DSR 제외 대상이나, 1주택자 수도권·규제지역 등 이자분 산입 대상인 경우에만 추가하세요(원금 불포함·이자만 산입).<br>
+          • 전세대출·예적금담보·보험계약대출은 원칙상 DSR 제외 대상이나, 주담대 등 타 대출 신규 취급 시 기존 부채로 이자가 산입되며 총대출액 1억 판정 원금에도 포함됩니다(원금 불포함·이자만 산입).<br>
           • 총대출액(기존 포함 부채 원금 + 신규 주담대)이 1억원 이하이면 차주단위 DSR 제외 대상으로 DSR 70% 기준을 적용하고, 신규 한도는 총액 1억원까지로 계산합니다(연간상환액 직접입력 부채는 대출금액을 입력하면 원금에 포함되고, 비어 있으면 특례에서 제외).
         </div>
       </section>
@@ -1781,8 +1782,12 @@ function calcAnnualPayment(principalWon, annualRatePct, years, repay, category, 
   }
 
   if (category === 'etc_1y') {
-    // 기타대출(할부·리스·학자금 등): 향후 1년간 실제 상환액(원금 ÷ 1년 + 이자)
-    return principalWon + principalWon * (annualRatePct / 100);
+    // 기타대출(할부·리스·학자금 등, LD3 3.6.3 4.(1) 주7): 향후 1년간 실제 상환액 + 이자
+    // · 잔여 만기 1년 이하(미입력 포함): 원금 전액을 향후 1년에 상환
+    // · 잔여 만기 1년 초과: 잔여 만기로 나눈 1년치 원금 + 연 이자
+    const remYears = Number(years);
+    const principalPart = remYears > 1 ? principalWon / remYears : principalWon;
+    return principalPart + principalWon * (annualRatePct / 100);
   }
 
   if (repay === 'bullet') {
@@ -1809,6 +1814,12 @@ function calcAnnualPayment(principalWon, annualRatePct, years, repay, category, 
     cappedYears = Math.min(10, Math.max(5, years));
   } else if (category === 'card_loan') {
     cappedYears = Math.min(5, Math.max(1, years));
+  }
+
+  // 신용대출·카드론 분할상환(LD3 3.6.3 4.(1) 주3·주6): 원금 = 대출총액 ÷ 약정만기, 이자 = 실제 이자부담액
+  // → 원리금균등 상각이 아니므로 상환방식(epi·ep·ep_avg)과 관계없이 같은 연간 상환액이 된다.
+  if (category === 'credit' || category === 'card_loan') {
+    return (principalWon / cappedYears) + principalWon * (annualRatePct / 100);
   }
 
   const n = Math.max(1, Math.round(cappedYears * 12));
@@ -1924,6 +1935,22 @@ function escapeHtml(s) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+// 부채 카드 하단 안내문(상환방식·산정 기준·적용 금리)
+function loanNoteHtml(loan, stress, effRate) {
+  if (loan.category === 'direct') return '<span>연간 · 월 납입액 자동 연동</span>';
+  const rateSpan = `<span>적용 금리 <strong>${effRate.toFixed(2)}%</strong></span>`;
+  if (['jeonse', 'deposit_loan', 'insurance_loan'].includes(loan.category)) {
+    return `<span>원금 미포함 · 이자만 산입</span>${rateSpan}`;
+  }
+  if (loan.category === 'etc_1y') {
+    // 잔여 만기 1년 이하(미입력 포함)는 전액 상환, 1년 초과는 잔여 만기로 나눠 상환
+    const rem = Number(loan.years);
+    const basis = rem > 1 ? `향후 1년 상환 · 잔여 ${Number(rem.toFixed(1))}년` : '향후 1년 상환 · 전액';
+    return `<span>${basis}</span>${rateSpan}`;
+  }
+  return `<span>스트레스 가산 <strong>+${stress.toFixed(2)}%</strong></span>${rateSpan}`;
 }
 
 function renderLoans() {
@@ -2142,6 +2169,15 @@ function renderLoans() {
               <span class="unit">년</span>
             </div>
           </div>
+        </div>` : loan.category === 'etc_1y' ? `<div class="two-col" style="margin-bottom:8px;">${rateField('0px')}
+          <div class="field" style="min-width:0; margin-bottom:0;">
+            <div class="field-label"><span>잔여 만기</span></div>
+            <div class="input-wrap has-unit short-unit">
+              <input ${dis} type="number" inputmode="decimal" step="0.1" min="0.1" max="50" placeholder="0" value="${loan.years === '' || loan.years === undefined ? '' : loan.years}"
+                oninput="updateLoan(${loan.id}, 'years', this.value === '' ? '' : Number(this.value), true)">
+              <span class="unit">년</span>
+            </div>
+          </div>
         </div>` : rateField('8px')}
         `}
 
@@ -2150,7 +2186,7 @@ function renderLoans() {
           <div class="field-label"><span>상환 방식</span></div>
           <select ${dis} onchange="updateLoan(${loan.id}, 'repay', this.value)">
             <option value="epi" ${loan.repay === 'epi' ? 'selected' : ''}>원리금균등</option>
-            <option value="ep_avg" ${loan.repay === 'ep_avg' ? 'selected' : ''}>원금균등 (연평균)</option>
+            <option value="ep_avg" ${loan.repay === 'ep_avg' ? 'selected' : ''}>원금균등</option>
             <option value="ep" ${loan.repay === 'ep' ? 'selected' : ''}>원금균등 (1년차)</option>
             <option value="bullet" ${loan.repay === 'bullet' ? 'selected' : ''}>${bulletLabel}</option>
           </select>
@@ -2171,10 +2207,7 @@ function renderLoans() {
         </div>
         ` : ''}
 
-        <div class="stress-note">
-          <span>${loan.category === 'direct' ? '연간 · 월 납입액 자동 연동' : ['jeonse', 'deposit_loan', 'insurance_loan'].includes(loan.category) ? '원금 미포함 · 이자만 산입' : `스트레스 가산 <strong>+${stress.toFixed(2)}%</strong>`}</span>
-          ${loan.category === 'direct' ? '' : `<span>적용 금리 <strong>${effRate.toFixed(2)}%</strong></span>`}
-        </div>
+        <div class="stress-note">${loanNoteHtml(loan, stress, effRate)}</div>
       </div>
     `;
   }).join('');
@@ -2322,11 +2355,7 @@ function recalculate() {
     const pillEl = loanItem ? loanItem.querySelector('.loan-result-pill') : null;
     if (pillEl) pillEl.textContent = `연 ${formatWonShort(annual)}`;
     const noteEl = loanItem ? loanItem.querySelector('.stress-note') : null;
-    if (noteEl) {
-      noteEl.innerHTML = loan.category === 'direct'
-        ? `<span>연간 · 월 납입액 자동 연동</span>`
-        : `<span>${['jeonse', 'deposit_loan', 'insurance_loan'].includes(loan.category) ? '원금 미포함 · 이자만 산입' : `스트레스 가산 <strong>+${stress.toFixed(2)}%</strong>`}</span><span>적용 금리 <strong>${effRate.toFixed(2)}%</strong></span>`;
-    }
+    if (noteEl) noteEl.innerHTML = loanNoteHtml(loan, stress, effRate);
   });
 
   updateLoanClearButtons();
@@ -2891,7 +2920,10 @@ function toggleLoanInclude(id) {
 
 let summaryBoxOpen = false;
 
-// 상환방식 select 값: 'epi' 원리금균등 / 'ep_avg' 원금균등(연평균) / 'ep' 원금균등(1년차)
+// 상환방식 표기: ep_avg는 전체기간 연평균 기준이라 '원금균등', ep는 1년차 실제 기준이라 '원금균등(1년차)'
+const REPAY_TEXT = { epi: '원리금균등', ep_avg: '원금균등', ep: '원금균등(1년차)', bullet: '만기일시' };
+
+// 상환방식 select 값: 'epi' 원리금균등 / 'ep_avg' 원금균등 / 'ep' 원금균등(1년차)
 function calcNewMonthlyPayment(principalWon, annualRatePct, years, repay) {
   if (!(principalWon > 0) || !(years > 0)) return 0;
   const r = (Math.max(0, annualRatePct) / 100) / 12;
@@ -3002,21 +3034,21 @@ function getSummaryData() {
     const revTypeEl = document.getElementById('revType');
     const revRepayEl = document.getElementById('revRepay');
     revTypeText = revTypeEl && revTypeEl.selectedIndex >= 0 ? revTypeEl.options[revTypeEl.selectedIndex].text : '';
-    revRepayText = revRepayEl && revRepayEl.selectedIndex >= 0 ? revRepayEl.options[revRepayEl.selectedIndex].text : '';
+    revRepayText = REPAY_TEXT[state.rev.repay] || (revRepayEl && revRepayEl.selectedIndex >= 0 ? revRepayEl.options[revRepayEl.selectedIndex].text : '');
     const pseudoLoan = { category: 'mortgage', years: revCappedYears, rateType: state.rev.type };
     revStress = getStressRate(pseudoLoan, 0, state.region);
     if (targetLoanWon > 0) {
       const revEff = round2(revRawRate + revStress);
       const newAnnualDsrWon = calcAnnualPayment(targetLoanWon, revEff, revCappedYears, state.rev.repay, 'mortgage', state.region);
       projDsr = ((annualSum + newAnnualDsrWon) / totalInc) * 100;
-      newMonthlyWon = calcNewMonthlyPayment(targetLoanWon, revRawRate, revRawYears, state.rev.repay);
+      newMonthlyWon = calcNewMonthlyPayment(targetLoanWon, revRawRate, revCappedYears, state.rev.repay);
     }
   }
 
   const nowD = new Date();
   const ymd = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`;
   const repayValue = state.rev.repay;
-  const repayBadge = repayValue === 'epi' ? '원리금균등' : '원금균등';
+  const repayBadge = REPAY_TEXT[repayValue] || '원리금균등';
   // 상환조건(=제외)으로 지정하고 금액이 입력된 부채는 종류와 관계없이 건별로 안내서에 표기
   const repayConds = [];
   state.loans.forEach(l => {
@@ -3039,7 +3071,7 @@ function getSummaryData() {
     });
   });
   const schedule = (hasRev && targetLoanWon > 0)
-    ? buildScheduleRows(targetLoanWon, revRawRate, revRawYears, repayValue)
+    ? buildScheduleRows(targetLoanWon, revRawRate, revCappedYears, repayValue)
     : [];
 
   return {
@@ -3064,7 +3096,7 @@ function getSummaryData() {
     hasRev,
     revRate: revRawRate,
     revStress,
-    revYears: revRawYears,
+    revYears: revCappedYears,
     revTypeText,
     revRepayText,
     newMonthlyWon,
