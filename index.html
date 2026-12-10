@@ -1953,6 +1953,18 @@ function renderLoans() {
     const headerName = loan.category === 'direct'
       ? (dCat === 'custom' ? customName : '')
       : customName;
+    // 일반 부채: 만기·상환 방식 입력이 있는 상품(주담대·오피스텔·신용대출·카드론)
+    const hasTermRow = loan.category === 'mortgage' || loan.category === 'officetel' || loan.category === 'credit' || loan.category === 'card_loan';
+    // 일반 부채 공통 '기본 금리' 필드 (대출금액 전체 폭 바로 아래 줄)
+    const rateField = (mb) => `
+          <div class="field" style="min-width:0; margin-bottom:${mb};">
+            <div class="field-label"><span>기본 금리</span></div>
+            <div class="input-wrap has-unit short-unit">
+              <input ${dis} type="number" inputmode="decimal" step="0.1" min="0" placeholder="0" value="${loan.rate === '' || loan.rate === undefined ? '' : loan.rate}"
+                oninput="updateLoan(${loan.id}, 'rate', this.value === '' ? '' : Number(this.value), true)">
+              <span class="unit">%</span>
+            </div>
+          </div>`;
     return `
       <div class="loan-item ${isExcluded ? 'excluded' : ''}">
         <div class="loan-head">
@@ -2057,32 +2069,19 @@ function renderLoans() {
               autocomplete="off" enterkeyhint="done" oninput="updateLoanCustomName(${loan.id}, this.value)">
           </div>
         </div>
-        <div class="two-col" style="margin-bottom:8px;">
-          <div class="field">
-            <div class="field-label">
-              <span>${loan.category === 'credit' ? '대출/한도액' : '대출금액'}</span>
-              <span class="loan-amt-won" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${Number(loan.amount) > 0 ? formatWonExact(Number(loan.amount)) : ''}</span>
-            </div>
-            <div class="input-wrap has-unit short-unit">
-              <input ${dis} type="text" inputmode="numeric" placeholder="0" value="${loan.amount === 0 || loan.amount === '' ? '' : Number(loan.amount).toLocaleString('ko-KR')}"
-                oninput="onLoanAmountInput(${loan.id}, this)">
-              <span class="unit">원</span>
-            </div>
+        <div class="field" style="margin-bottom:8px;">
+          <div class="field-label">
+            <span>${loan.category === 'credit' ? '대출/한도액' : '대출금액'}</span>
+            <span class="loan-amt-won" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${Number(loan.amount) > 0 ? formatWonExact(Number(loan.amount)) : ''}</span>
           </div>
-          <div class="field">
-            <div class="field-label"><span>기본 금리</span></div>
-            <div class="input-wrap has-unit short-unit">
-              <input ${dis} type="number" inputmode="decimal" step="0.1" min="0" placeholder="0" value="${loan.rate === '' || loan.rate === undefined ? '' : loan.rate}"
-                oninput="updateLoan(${loan.id}, 'rate', this.value === '' ? '' : Number(this.value), true)">
-              <span class="unit">%</span>
-            </div>
+          <div class="input-wrap has-unit short-unit">
+            <input ${dis} type="text" inputmode="numeric" placeholder="0" value="${loan.amount === 0 || loan.amount === '' ? '' : Number(loan.amount).toLocaleString('ko-KR')}"
+              oninput="onLoanAmountInput(${loan.id}, this)">
+            <span class="unit">원</span>
           </div>
         </div>
-        `}
-
-        ${loan.category === 'mortgage' || loan.category === 'officetel' || loan.category === 'credit' || loan.category === 'card_loan' ? `
-        <div class="two-col" style="margin-bottom:8px;">
-          <div class="field">
+        ${hasTermRow ? `<div class="two-col" style="margin-bottom:8px;">${rateField('0px')}
+          <div class="field" style="min-width:0; margin-bottom:0;">
             <div class="field-label"><span>만기${loan.category === 'credit' ? ' (분할 5~10년)' : loan.category === 'card_loan' ? ' (분할 5년·외 3년)' : ''}</span></div>
             <div class="input-wrap has-unit short-unit">
               <input ${dis} type="number" inputmode="numeric" step="1" min="1" max="50" placeholder="0" value="${loan.years === '' || loan.years === undefined ? '' : loan.years}"
@@ -2090,15 +2089,18 @@ function renderLoans() {
               <span class="unit">년</span>
             </div>
           </div>
-          <div class="field">
-            <div class="field-label"><span>상환 방식</span></div>
-            <select ${dis} onchange="updateLoan(${loan.id}, 'repay', this.value)">
-              <option value="epi" ${loan.repay === 'epi' ? 'selected' : ''}>원리금균등</option>
-              <option value="ep_avg" ${loan.repay === 'ep_avg' ? 'selected' : ''}>원금균등 (연평균)</option>
-              <option value="ep" ${loan.repay === 'ep' ? 'selected' : ''}>원금균등 (1년차)</option>
-              <option value="bullet" ${loan.repay === 'bullet' ? 'selected' : ''}>${bulletLabel}</option>
-            </select>
-          </div>
+        </div>` : rateField('8px')}
+        `}
+
+        ${hasTermRow ? `
+        <div class="field" style="margin-bottom:8px;">
+          <div class="field-label"><span>상환 방식</span></div>
+          <select ${dis} onchange="updateLoan(${loan.id}, 'repay', this.value)">
+            <option value="epi" ${loan.repay === 'epi' ? 'selected' : ''}>원리금균등</option>
+            <option value="ep_avg" ${loan.repay === 'ep_avg' ? 'selected' : ''}>원금균등 (연평균)</option>
+            <option value="ep" ${loan.repay === 'ep' ? 'selected' : ''}>원금균등 (1년차)</option>
+            <option value="bullet" ${loan.repay === 'bullet' ? 'selected' : ''}>${bulletLabel}</option>
+          </select>
         </div>
 
         <div class="field">

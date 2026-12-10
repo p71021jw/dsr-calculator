@@ -1,0 +1,1418 @@
+[
+ {
+  "cat": "주택담보대출",
+  "value": "500,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000
+ },
+ {
+  "cat": "신용대출",
+  "value": "500,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000
+ },
+ {
+  "cat": "오피스텔담보대출",
+  "value": "500,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000
+ },
+ {
+  "cat": "카드론 (장기카드대출)",
+  "value": "500,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000
+ },
+ {
+  "cat": "비주택담보대출 (8년)",
+  "value": "500,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000
+ },
+ {
+  "cat": "전세대출 (이자만)",
+  "value": "500,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000
+ },
+ {
+  "cat": "중도금·이주비대출 (25년)",
+  "value": "500,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000
+ },
+ {
+  "cat": "전세보증금담보대출 (4년)",
+  "value": "500,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000
+ },
+ {
+  "cat": "유가증권담보대출 (8년)",
+  "value": "500,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000
+ },
+ {
+  "cat": "기타담보대출 (10년)",
+  "value": "500,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000
+ },
+ {
+  "cat": "기타·할부·리스 (1년)",
+  "value": "500,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000
+ },
+ {
+  "cat": "연간 상환액 직접입력",
+  "value": "",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000
+ },
+ {
+  "cat": "주택담보대출",
+  "value": "5,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 5000000000
+ },
+ {
+  "cat": "신용대출",
+  "value": "5,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 5000000000
+ },
+ {
+  "cat": "오피스텔담보대출",
+  "value": "5,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 5000000000
+ },
+ {
+  "cat": "카드론 (장기카드대출)",
+  "value": "5,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 5000000000
+ },
+ {
+  "cat": "비주택담보대출 (8년)",
+  "value": "5,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 5000000000
+ },
+ {
+  "cat": "전세대출 (이자만)",
+  "value": "5,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 5000000000
+ },
+ {
+  "cat": "중도금·이주비대출 (25년)",
+  "value": "5,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 5000000000
+ },
+ {
+  "cat": "전세보증금담보대출 (4년)",
+  "value": "5,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 5000000000
+ },
+ {
+  "cat": "유가증권담보대출 (8년)",
+  "value": "5,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 5000000000
+ },
+ {
+  "cat": "기타담보대출 (10년)",
+  "value": "5,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 5000000000
+ },
+ {
+  "cat": "기타·할부·리스 (1년)",
+  "value": "5,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 5000000000
+ },
+ {
+  "cat": "연간 상환액 직접입력",
+  "value": "",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 5000000000
+ },
+ {
+  "cat": "주택담보대출",
+  "value": "500,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000000
+ },
+ {
+  "cat": "신용대출",
+  "value": "500,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000000
+ },
+ {
+  "cat": "오피스텔담보대출",
+  "value": "500,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000000
+ },
+ {
+  "cat": "카드론 (장기카드대출)",
+  "value": "500,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000000
+ },
+ {
+  "cat": "비주택담보대출 (8년)",
+  "value": "500,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000000
+ },
+ {
+  "cat": "전세대출 (이자만)",
+  "value": "500,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000000
+ },
+ {
+  "cat": "중도금·이주비대출 (25년)",
+  "value": "500,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000000
+ },
+ {
+  "cat": "전세보증금담보대출 (4년)",
+  "value": "500,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000000
+ },
+ {
+  "cat": "유가증권담보대출 (8년)",
+  "value": "500,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000000
+ },
+ {
+  "cat": "기타담보대출 (10년)",
+  "value": "500,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000000
+ },
+ {
+  "cat": "기타·할부·리스 (1년)",
+  "value": "500,000,000,000",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000000
+ },
+ {
+  "cat": "연간 상환액 직접입력",
+  "value": "",
+  "inputW": 230,
+  "inputScrollW": 230,
+  "wrapW": 270,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 298,
+  "docScrollW": 360,
+  "viewportW": 360,
+  "width": 360,
+  "amount": 500000000000
+ },
+ {
+  "width": 360,
+  "struct": {
+   "mortgage": {
+    "labels": [
+     "부채 종류(직접입력)",
+     "대출금액",
+     "기본 금리",
+     "만기",
+     "상환 방식",
+     "금리 유형 (스트레스 가산)"
+    ],
+    "rows": [
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 270
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 270
+     },
+     {
+      "cls": "two-col",
+      "fields": [
+       "기본 금리",
+       "만기"
+      ],
+      "width": 270
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 270
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 270
+     }
+    ]
+   },
+   "credit": {
+    "labels": [
+     "부채 종류(직접입력)",
+     "대출/한도액",
+     "기본 금리",
+     "만기 (분할 5~10년)",
+     "상환 방식",
+     "금리 유형 (스트레스 가산)"
+    ],
+    "rows": [
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 270
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 270
+     },
+     {
+      "cls": "two-col",
+      "fields": [
+       "기본 금리",
+       "만기 (분할 5~10년)"
+      ],
+      "width": 270
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 270
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 270
+     }
+    ]
+   },
+   "jeonse": {
+    "labels": [
+     "부채 종류(직접입력)",
+     "대출금액",
+     "기본 금리"
+    ],
+    "rows": [
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 270
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 270
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 270
+     }
+    ]
+   },
+   "nonhouse": {
+    "labels": [
+     "부채 종류(직접입력)",
+     "대출금액",
+     "기본 금리",
+     "금리 유형 (스트레스 가산)"
+    ],
+    "rows": [
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 270
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 270
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 270
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 270
+     }
+    ]
+   },
+   "direct": {
+    "labels": [
+     "부채 종류",
+     "대출금액",
+     "연간 상환액",
+     "월 납입액"
+    ],
+    "rows": [
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 270
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 270
+     },
+     {
+      "cls": "two-col",
+      "fields": [
+       "연간 상환액",
+       "월 납입액"
+      ],
+      "width": 270
+     }
+    ]
+   }
+  },
+  "errors": []
+ },
+ {
+  "cat": "주택담보대출",
+  "value": "500,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000
+ },
+ {
+  "cat": "신용대출",
+  "value": "500,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000
+ },
+ {
+  "cat": "오피스텔담보대출",
+  "value": "500,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000
+ },
+ {
+  "cat": "카드론 (장기카드대출)",
+  "value": "500,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000
+ },
+ {
+  "cat": "비주택담보대출 (8년)",
+  "value": "500,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000
+ },
+ {
+  "cat": "전세대출 (이자만)",
+  "value": "500,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000
+ },
+ {
+  "cat": "중도금·이주비대출 (25년)",
+  "value": "500,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000
+ },
+ {
+  "cat": "전세보증금담보대출 (4년)",
+  "value": "500,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000
+ },
+ {
+  "cat": "유가증권담보대출 (8년)",
+  "value": "500,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000
+ },
+ {
+  "cat": "기타담보대출 (10년)",
+  "value": "500,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000
+ },
+ {
+  "cat": "기타·할부·리스 (1년)",
+  "value": "500,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000
+ },
+ {
+  "cat": "연간 상환액 직접입력",
+  "value": "",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000
+ },
+ {
+  "cat": "주택담보대출",
+  "value": "5,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 5000000000
+ },
+ {
+  "cat": "신용대출",
+  "value": "5,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 5000000000
+ },
+ {
+  "cat": "오피스텔담보대출",
+  "value": "5,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 5000000000
+ },
+ {
+  "cat": "카드론 (장기카드대출)",
+  "value": "5,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 5000000000
+ },
+ {
+  "cat": "비주택담보대출 (8년)",
+  "value": "5,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 5000000000
+ },
+ {
+  "cat": "전세대출 (이자만)",
+  "value": "5,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 5000000000
+ },
+ {
+  "cat": "중도금·이주비대출 (25년)",
+  "value": "5,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 5000000000
+ },
+ {
+  "cat": "전세보증금담보대출 (4년)",
+  "value": "5,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 5000000000
+ },
+ {
+  "cat": "유가증권담보대출 (8년)",
+  "value": "5,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 5000000000
+ },
+ {
+  "cat": "기타담보대출 (10년)",
+  "value": "5,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 5000000000
+ },
+ {
+  "cat": "기타·할부·리스 (1년)",
+  "value": "5,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 5000000000
+ },
+ {
+  "cat": "연간 상환액 직접입력",
+  "value": "",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 5000000000
+ },
+ {
+  "cat": "주택담보대출",
+  "value": "500,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000000
+ },
+ {
+  "cat": "신용대출",
+  "value": "500,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000000
+ },
+ {
+  "cat": "오피스텔담보대출",
+  "value": "500,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000000
+ },
+ {
+  "cat": "카드론 (장기카드대출)",
+  "value": "500,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000000
+ },
+ {
+  "cat": "비주택담보대출 (8년)",
+  "value": "500,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000000
+ },
+ {
+  "cat": "전세대출 (이자만)",
+  "value": "500,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000000
+ },
+ {
+  "cat": "중도금·이주비대출 (25년)",
+  "value": "500,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000000
+ },
+ {
+  "cat": "전세보증금담보대출 (4년)",
+  "value": "500,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000000
+ },
+ {
+  "cat": "유가증권담보대출 (8년)",
+  "value": "500,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000000
+ },
+ {
+  "cat": "기타담보대출 (10년)",
+  "value": "500,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000000
+ },
+ {
+  "cat": "기타·할부·리스 (1년)",
+  "value": "500,000,000,000",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000000
+ },
+ {
+  "cat": "연간 상환액 직접입력",
+  "value": "",
+  "inputW": 260,
+  "inputScrollW": 260,
+  "wrapW": 300,
+  "fontSize": "17px",
+  "overflow": false,
+  "overflowLeft": false,
+  "cardW": 328,
+  "docScrollW": 390,
+  "viewportW": 390,
+  "width": 390,
+  "amount": 500000000000
+ },
+ {
+  "width": 390,
+  "struct": {
+   "mortgage": {
+    "labels": [
+     "부채 종류(직접입력)",
+     "대출금액",
+     "기본 금리",
+     "만기",
+     "상환 방식",
+     "금리 유형 (스트레스 가산)"
+    ],
+    "rows": [
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 300
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 300
+     },
+     {
+      "cls": "two-col",
+      "fields": [
+       "기본 금리",
+       "만기"
+      ],
+      "width": 300
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 300
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 300
+     }
+    ]
+   },
+   "credit": {
+    "labels": [
+     "부채 종류(직접입력)",
+     "대출/한도액",
+     "기본 금리",
+     "만기 (분할 5~10년)",
+     "상환 방식",
+     "금리 유형 (스트레스 가산)"
+    ],
+    "rows": [
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 300
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 300
+     },
+     {
+      "cls": "two-col",
+      "fields": [
+       "기본 금리",
+       "만기 (분할 5~10년)"
+      ],
+      "width": 300
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 300
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 300
+     }
+    ]
+   },
+   "jeonse": {
+    "labels": [
+     "부채 종류(직접입력)",
+     "대출금액",
+     "기본 금리"
+    ],
+    "rows": [
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 300
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 300
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 300
+     }
+    ]
+   },
+   "nonhouse": {
+    "labels": [
+     "부채 종류(직접입력)",
+     "대출금액",
+     "기본 금리",
+     "금리 유형 (스트레스 가산)"
+    ],
+    "rows": [
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 300
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 300
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 300
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 300
+     }
+    ]
+   },
+   "direct": {
+    "labels": [
+     "부채 종류",
+     "대출금액",
+     "연간 상환액",
+     "월 납입액"
+    ],
+    "rows": [
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 300
+     },
+     {
+      "cls": "field",
+      "fields": [],
+      "width": 300
+     },
+     {
+      "cls": "two-col",
+      "fields": [
+       "연간 상환액",
+       "월 납입액"
+      ],
+      "width": 300
+     }
+    ]
+   }
+  },
+  "errors": []
+ }
+]
