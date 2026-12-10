@@ -1550,6 +1550,10 @@ function loadState() {
         l.amount = Number(l.directAnnualWon);
         fixedDirect = true;
       }
+      if (l.category === 'direct' && l.directPrincipalWon === undefined) {
+        l.directPrincipalWon = '';
+        fixedDirect = true;
+      }
     });
     if (fixedDirect) localStorage.setItem(STORAGE_KEY_LOANS, JSON.stringify(state.loans));
 
@@ -1923,6 +1927,18 @@ function renderLoans() {
             <option value="etc_1y" ${dCat === 'etc_1y' ? 'selected' : ''}>기타·할부·리스</option>
           </select>
         </div>
+        <div class="field" style="margin-bottom:8px;">
+          <div class="field-label">
+            <span>대출금액</span>
+            <span class="loan-principal-won" id="directPrincipalWonLabel_${loan.id}" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${Number(loan.directPrincipalWon) > 0 ? formatWonExact(Number(loan.directPrincipalWon)) : ''}</span>
+          </div>
+          <div class="input-wrap has-unit wide-unit">
+            <input ${dis} id="directPrincipal_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${loan.directPrincipalWon === 0 || loan.directPrincipalWon === '' || loan.directPrincipalWon === undefined ? '' : Number(loan.directPrincipalWon).toLocaleString('ko-KR')}"
+              style="font-size:${getDirectFontSize(loan.directPrincipalWon)};"
+              oninput="onDirectPrincipalInput(${loan.id}, this)">
+            <span class="unit">원</span>
+          </div>
+        </div>
         <div class="two-col" style="margin-bottom:8px; align-items:end;">
           <div class="field" style="min-width:0;">
             <div class="field-label">
@@ -2043,6 +2059,8 @@ function recalculate() {
     const loanItem = document.querySelectorAll('.loan-item')[idx];
     const amtWonEl = loanItem ? loanItem.querySelector('.loan-amt-won') : null;
     if (amtWonEl) amtWonEl.textContent = Number(loan.amount) > 0 ? formatWonExact(Number(loan.amount)) : '';
+    const prWonEl = loanItem ? loanItem.querySelector('.loan-principal-won') : null;
+    if (prWonEl) prWonEl.textContent = Number(loan.directPrincipalWon) > 0 ? formatWonExact(Number(loan.directPrincipalWon)) : '';
     const pillEl = loanItem ? loanItem.querySelector('.loan-result-pill') : null;
     if (pillEl) pillEl.textContent = `연 ${formatWonShort(annual)}`;
     const noteEl = loanItem ? loanItem.querySelector('.stress-note') : null;
@@ -2112,18 +2130,21 @@ function recalculate() {
   const wishWon = Number(state.rev.wishAmount) || 0;
   const isWishMode = wishWon > 0;
 
-  // ── 기존 포함 대출 원금 (LD3 1.(2) 차주단위 DSR 제외 항목은 원금 합산 제외) ──
-  // · 전세자금대출·중도금·이주비대출: 원금 미포함(이자만 산입)이므로 원금에서 뺀다
-  // · 연간상환액 직접입력: 원금 정보가 없으므로 1억 이하 자동 특례 대상에서 제외
+  // ── 기존 포함 대출 원금 (총대출액 1억원 이하 판정용) ──
+  // · LD3 3.6.3 1.(2)·2. 주1): 전세대출·중도금·이주비대출도 신용정보원에 집중·관리되는 가계대출이므로
+  //   총대출액(원금)에는 모두 합산한다(이자만 산입·25년 산정은 연간 원리금 계산에서만 적용)
+  // · 연간상환액 직접입력: 원금(`대출금액`)을 입력한 경우 그 금액을 합산하고,
+  //   원금이 비어 있을 때만 1억 이하 자동 특례 판정에서 제외한다
   let existingPrincipal = 0;
   let hasDirectDebt = false;
   state.loans.forEach(l => {
     if (l.excluded) return;
     if (l.category === 'direct') {
-      if (Number(l.amount) > 0) hasDirectDebt = true;
+      const dPrincipal = Number(l.directPrincipalWon) || 0;
+      existingPrincipal += dPrincipal;
+      if (Number(l.directAnnualWon) > 0 && !(dPrincipal > 0)) hasDirectDebt = true;
       return;
     }
-    if (l.category === 'jeonse' || l.category === 'interim') return;
     existingPrincipal += Number(l.amount) || 0;
   });
 
@@ -2642,7 +2663,9 @@ function getSummaryData() {
     annualSum += annual;
     const effCat = loan.category === 'direct' ? (loan.directCategory || 'mortgage') : loan.category;
     const catName = CAT_FULL[effCat] || '대출';
-    const amtText = loan.category === 'direct' ? '-' : (Number(loan.amount) > 0 ? formatWonExact(Number(loan.amount)) : '0원');
+    const amtText = loan.category === 'direct'
+      ? (Number(loan.directPrincipalWon) > 0 ? formatWonExact(Number(loan.directPrincipalWon)) : '-')
+      : (Number(loan.amount) > 0 ? formatWonExact(Number(loan.amount)) : '0원');
     const annText = annual > 0 ? `약 ${formatWonShort(annual)}` : '0원';
     return { catName, amtText, annText, annual };
   });
@@ -2682,12 +2705,23 @@ function getSummaryData() {
   const ymd = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`;
   const repayValue = state.rev.repay;
   const repayBadge = repayValue === 'epi' ? '원리금균등' : '원금균등';
-  // 기존 주택담보대출을 '제외'(=전액 상환 조건)로 두고 금액이 입력된 경우만 안내서에 표기
-  const fullRepayCondition = state.loans.some(l =>
-    ((l.category === 'mortgage' && Number(l.amount) > 0) ||
-      (l.category === 'direct' && (l.directCategory || 'mortgage') === 'mortgage' && (Number(l.directAnnualWon) > 0 || Number(l.amount) > 0))) &&
-    l.excluded === true
-  );
+  // 상환조건(=제외)으로 지정하고 금액이 입력된 부채는 종류와 관계없이 건별로 안내서에 표기
+  const repayConds = [];
+  state.loans.forEach(l => {
+    if (l.excluded !== true) return;
+    const isDirect = l.category === 'direct';
+    const principal = isDirect ? (Number(l.directPrincipalWon) || 0) : (Number(l.amount) || 0);
+    const hasAmt = isDirect ? (principal > 0 || Number(l.directAnnualWon) > 0) : principal > 0;
+    if (!hasAmt) return;
+    const effCat = isDirect ? (l.directCategory || 'mortgage') : l.category;
+    const catName = CAT_FULL[effCat] || '대출';
+    repayConds.push({
+      catName,
+      principal,
+      // 직접입력 부채에 원금이 없으면 부채 종류만 표기
+      text: principal > 0 ? `${catName} ${principal.toLocaleString('ko-KR')}원` : catName
+    });
+  });
   const schedule = (hasRev && targetLoanWon > 0)
     ? buildScheduleRows(targetLoanWon, revRawRate, revRawYears, repayValue)
     : [];
@@ -2705,7 +2739,7 @@ function getSummaryData() {
     ymd,
     repayValue,
     repayBadge,
-    fullRepayCondition,
+    repayConds,
     sub100: !!window._lastSub100,
     schedule,
     maxLoanText: !hasRev ? '조건 미입력' : (targetLoanWon > 0 ? `약 ${formatWonShort(targetLoanWon)}` : '예상 가능액 없음'),
@@ -2720,6 +2754,28 @@ function getSummaryData() {
     newMonthlyWon,
     newMonthlyText: newMonthlyWon > 0 ? `약 ${formatWonShort(newMonthlyWon)}` : (hasRev && targetLoanWon <= 0 ? '예상 가능액 없음' : '-')
   };
+}
+
+// DSR 계산 조건 행: 값이 오른쪽 라벨을 침범하면 같은 비율로 살짝 줄인다(모달·캔버스 공통)
+const COND_FONT_FAM = "'SUIT', 'Pretendard', 'Apple SD Gothic Neo', sans-serif";
+const COND_ROW_AVAIL_W = 396; // 시트 안쪽 폭(440 - 여백 22) - 2
+function measureCondWidth(text, weight, size) {
+  if (!window._condMeasureCtx) {
+    try { window._condMeasureCtx = document.createElement('canvas').getContext('2d'); } catch (e) { return 0; }
+  }
+  const ctx = window._condMeasureCtx;
+  if (!ctx) return 0;
+  ctx.font = `${weight} ${size}px ${COND_FONT_FAM}`;
+  return ctx.measureText(String(text)).width;
+}
+function fitCondValueSize(kText, vText, availW) {
+  const base = 17.5;
+  const w = availW || COND_ROW_AVAIL_W;
+  const kw = measureCondWidth(kText, 600, base);
+  const vw = measureCondWidth(vText, 700, base);
+  if (!(vw > 0) || kw + 10 + vw <= w) return base;
+  const room = Math.max(0, w - kw - 10);
+  return Math.max(11, Math.floor((base * room / vw) * 10) / 10);
 }
 
 function buildSummaryText() {
@@ -2746,6 +2802,9 @@ function buildSummaryText() {
     if (d.newMonthlyWon > 0) {
       lines.push(`• 예상 월 상환액 : ${d.newMonthlyText}`);
     }
+  }
+  if (d.repayConds && d.repayConds.length) {
+    d.repayConds.forEach(c => lines.push(`• 상환조건 : ${c.text}`));
   }
   if (d.sub100) lines.push('• 적용 기준 : 총대출액 1억원 이하 (차주단위 DSR 제외)');
   lines.push('※ 위 금액은 단순 예상치이며, 실제 은행 심사 시 신용 · 부채 · 상품 조건 등에 따라 달라질 수 있습니다.');
@@ -2778,18 +2837,21 @@ function updateSummaryBox() {
     const incW = Math.min(100, (d.projDsr / 70) * 100).toFixed(2);
 
     const condRows = [
-      `<div class="dsr-cond-row"><span class="k">신청할 대출</span><span class="v rose">주택담보대출</span></div>`,
-      `<div class="dsr-cond-row"><span class="k">소득금액</span><span class="v">${d.totalInc.toLocaleString('ko-KR')}원</span></div>`,
-      `<div class="dsr-cond-row"><span class="k">금리유형</span><span class="v">${d.hasRev ? esc(d.revTypeText) : '-'}</span></div>`,
-      `<div class="dsr-cond-row"><span class="k">대출금리</span><span class="v">${d.hasRev ? `${d.revRate.toFixed(2)}%` : '-'}</span></div>`,
-      `<div class="dsr-cond-row"><span class="k">대출기간</span><span class="v">${d.hasRev ? `${d.revYears}년` : '-'}</span></div>`
+      { k: '신청할 대출', v: '주택담보대출', cls: 'rose' },
+      { k: '소득금액', v: `${d.totalInc.toLocaleString('ko-KR')}원` },
+      { k: '금리유형', v: d.hasRev ? esc(d.revTypeText) : '-' },
+      { k: '대출금리', v: d.hasRev ? `${d.revRate.toFixed(2)}%` : '-' },
+      { k: '대출기간', v: d.hasRev ? `${d.revYears}년` : '-' }
     ];
-    if (d.fullRepayCondition) {
-      condRows.push('<div class="dsr-cond-row"><span class="k">기존 주택담보대출 전액 상환 조건</span><span class="v">해당</span></div>');
-    }
+    (d.repayConds || []).forEach(c => condRows.push({ k: '상환조건', v: c.text }));
     if (d.sub100) {
-      condRows.push('<div class="dsr-cond-row"><span class="k">총대출액 1억원 이하 기준</span><span class="v">DSR 70% 적용</span></div>');
+      condRows.push({ k: '총대출액 1억원 이하 기준', v: 'DSR 70% 적용' });
     }
+    const condHtml = condRows.map(r => {
+      const size = fitCondValueSize(r.k, r.v, COND_ROW_AVAIL_W);
+      const vStyle = size < 17.5 ? ` style="font-size:${size}px;"` : '';
+      return `<div class="dsr-cond-row"><span class="k">${r.k}</span><span class="v${r.cls ? ' ' + r.cls : ''}"${vStyle}>${r.v}</span></div>`;
+    }).join('');
 
     const schedHtml = d.schedule && d.schedule.length ? `
           <div class="dsr-sched">
@@ -2830,7 +2892,7 @@ function updateSummaryBox() {
           <div class="dsr-blue">※ 실제 대출 가능금액은 LTV 등의 규제 및 개별 상품의 한도에 따라 달라질 수 있습니다.</div>
           <div class="dsr-cond">
             <div class="dsr-cond-title">DSR 계산 조건</div>
-            <div class="dsr-cond-list">${condRows.join('')}</div>
+            <div class="dsr-cond-list">${condHtml}</div>
           </div>${schedHtml}
         </div>
       </div>`;
@@ -3031,14 +3093,14 @@ function renderSummaryCanvas(d) {
     : (d.targetLoanWon > 0 ? `${d.targetLoanWon.toLocaleString('ko-KR')}원` : '0원');
 
   const condRows = [
-    ['신청할 대출', '주택담보대출', 'rose'],
-    ['소득금액', `${d.totalInc.toLocaleString('ko-KR')}원`, ''],
-    ['금리유형', d.hasRev ? d.revTypeText : '-', ''],
-    ['대출금리', d.hasRev ? `${d.revRate.toFixed(2)}%` : '-', ''],
-    ['대출기간', d.hasRev ? `${d.revYears}년` : '-', '']
+    { k: '신청할 대출', v: '주택담보대출', cls: 'rose' },
+    { k: '소득금액', v: `${d.totalInc.toLocaleString('ko-KR')}원` },
+    { k: '금리유형', v: d.hasRev ? d.revTypeText : '-' },
+    { k: '대출금리', v: d.hasRev ? `${d.revRate.toFixed(2)}%` : '-' },
+    { k: '대출기간', v: d.hasRev ? `${d.revYears}년` : '-' }
   ];
-  if (d.fullRepayCondition) condRows.push(['기존 주택담보대출 전액 상환 조건', '해당', '']);
-  if (d.sub100) condRows.push(['총대출액 1억원 이하 기준', 'DSR 70% 적용', '']);
+  (d.repayConds || []).forEach(c => condRows.push({ k: '상환조건', v: c.text }));
+  if (d.sub100) condRows.push({ k: '총대출액 1억원 이하 기준', v: 'DSR 70% 적용' });
 
   const rows = d.schedule || [];
   const curW = Math.min(100, (d.currentDsr / 70) * 100);
@@ -3203,8 +3265,9 @@ function renderSummaryCanvas(d) {
     cy += 1;
     condRows.forEach(row => {
       const mid = cy + condRowH / 2;
-      txt(row[0], CARD_X, mid, font(17.5, 600), '#222222');
-      txt(row[1], CARD_X + ROW_W, mid, font(17.5, 700), row[2] === 'rose' ? ROSE : INK, 'right');
+      const vSize = fitCondValueSize(row.k, row.v, COND_ROW_AVAIL_W);
+      txt(row.k, CARD_X, mid, font(17.5, 600), '#222222');
+      txt(row.v, CARD_X + ROW_W, mid, font(vSize, 700), row.cls === 'rose' ? ROSE : INK, 'right');
       cy += condRowH;
       hline(CARD_X, CARD_X + ROW_W, cy, LINE);
       cy += 1;
@@ -3275,7 +3338,7 @@ function canvasToOptimizedBlob(canvas) {
     const png = await toBlob('image/png');
     if (png && png.size <= LIMIT) return { blob: png, ext: 'png', type: 'image/png' };
     let best = png ? { blob: png, ext: 'png', type: 'image/png' } : null;
-    for (const q of [0.90, 0.85, 0.80, 0.75, 0.70, 0.65, 0.60]) {
+    for (const q of [0.90, 0.85, 0.80, 0.75, 0.70, 0.65, 0.60, 0.55, 0.50]) {
       const jpg = await toBlob('image/jpeg', q);
       if (!jpg) continue;
       if (!best || jpg.size < best.blob.size) best = { blob: jpg, ext: 'jpg', type: 'image/jpeg' };
@@ -3296,14 +3359,14 @@ function canvasToOptimizedDataUrl(canvas) {
   if (estBytes(dataUrl) <= maxBytes) {
     return { dataUrl, ext: 'png', type: 'image/png' };
   }
-  const qualities = [0.88, 0.82, 0.76, 0.70, 0.64, 0.58];
+  const qualities = [0.88, 0.82, 0.76, 0.70, 0.64, 0.58, 0.52, 0.46];
   for (const q of qualities) {
     dataUrl = canvas.toDataURL('image/jpeg', q);
     if (estBytes(dataUrl) <= maxBytes) {
       return { dataUrl, ext: 'jpg', type: 'image/jpeg' };
     }
   }
-  return { dataUrl: canvas.toDataURL('image/jpeg', 0.55), ext: 'jpg', type: 'image/jpeg' };
+  return { dataUrl: canvas.toDataURL('image/jpeg', 0.42), ext: 'jpg', type: 'image/jpeg' };
 }
 
 function saveSummaryImage() {
@@ -3415,6 +3478,7 @@ function updateLoan(id, field, value, skipRender) {
       loan.catCache[prevCat] = {
         amount: loan.amount,
         monthlyAmount: loan.monthlyAmount,
+        directPrincipalWon: loan.directPrincipalWon,
         directAnnualWon: loan.directAnnualWon,
         directMonthlyWon: loan.directMonthlyWon,
         directCategory: loan.directCategory,
@@ -3430,6 +3494,7 @@ function updateLoan(id, field, value, skipRender) {
     if (cached) {
       loan.amount = cached.amount ?? '';
       loan.monthlyAmount = cached.monthlyAmount ?? '';
+      loan.directPrincipalWon = cached.directPrincipalWon ?? '';
       loan.directAnnualWon = cached.directAnnualWon ?? '';
       loan.directMonthlyWon = cached.directMonthlyWon ?? '';
       loan.directCategory = cached.directCategory ?? '';
@@ -3440,6 +3505,7 @@ function updateLoan(id, field, value, skipRender) {
     } else {
       loan.amount = '';
       loan.monthlyAmount = '';
+      loan.directPrincipalWon = '';
       loan.directAnnualWon = '';
       loan.directMonthlyWon = '';
       loan.rate = '';
@@ -3538,6 +3604,20 @@ function setFormattedValueKeepCaret(inputEl, formatted) {
   } catch (e) {}
 }
 
+function onDirectPrincipalInput(id, el) {
+  const loan = state.loans.find(l => l.id === id);
+  if (!loan) return;
+  const digits = String(el.value || '').replace(/[^0-9]/g, '');
+  const valWon = digits === '' ? '' : Math.max(0, Math.round(Number(digits)));
+  setFormattedValueKeepCaret(el, valWon === '' ? '' : valWon.toLocaleString('ko-KR'));
+  if (el) el.style.fontSize = getDirectFontSize(valWon);
+  loan.directPrincipalWon = valWon;
+  const lab = document.getElementById(`directPrincipalWonLabel_${id}`);
+  if (lab) lab.textContent = valWon === '' || valWon <= 0 ? '' : formatWonExact(valWon);
+  saveKey(STORAGE_KEY_LOANS, state.loans);
+  recalculate();
+}
+
 function updateDirectAmount(id, mode, rawValue) {
   const loan = state.loans.find(l => l.id === id);
   if (!loan) return;
@@ -3583,6 +3663,7 @@ function addLoan(category) {
     category,
     amount: '',
     monthlyAmount: '',
+    directPrincipalWon: '',
     rate: '',
     years: category === 'credit' ? 5 : '',
     repay: category === 'credit' || category === 'direct' ? 'bullet' : 'epi',
