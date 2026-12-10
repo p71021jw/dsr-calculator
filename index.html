@@ -2727,7 +2727,7 @@ function buildSummaryText() {
   if (!d) return '';
   const amtTitle = d.isWishMode ? '신청 희망 금액' : '신청 가능 예상 금액';
   const lines = [
-    `[DSR 산출 안내서 · DSR ${d.limit}% 기준]`,
+    `[DSR 산출 안내서 · DSR ${d.sub100 ? 70 : d.limit}% 기준]`,
     `• ${amtTitle} : ${d.maxLoanText} (예상 총 DSR ${d.totalDsrText})`,
     `• 연소득 : ${d.incomeText}`,
   ];
@@ -2747,6 +2747,7 @@ function buildSummaryText() {
       lines.push(`• 예상 월 상환액 : ${d.newMonthlyText}`);
     }
   }
+  if (d.sub100) lines.push('• 적용 기준 : 총대출액 1억원 이하 (차주단위 DSR 제외)');
   lines.push('※ 위 금액은 단순 예상치이며, 실제 은행 심사 시 신용 · 부채 · 상품 조건 등에 따라 달라질 수 있습니다.');
   return lines.join('\n');
 }
