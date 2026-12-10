@@ -1949,13 +1949,17 @@ function renderLoans() {
     const customName = String(loan.customName || '').trim();
 
     const dis = isExcluded ? 'disabled' : '';
+    // 헤더 위줄(수기명) 표기 기준: 직접입력 카드는 '직접입력(custom)'일 때만 수기명을 쓴다
+    const headerName = loan.category === 'direct'
+      ? (dCat === 'custom' ? customName : '')
+      : customName;
     return `
       <div class="loan-item ${isExcluded ? 'excluded' : ''}">
         <div class="loan-head">
           <div class="loan-title-wrap">
             <span class="loan-color-dot" style="display:none; width:10px; height:10px; border-radius:50%; flex-shrink:0;"></span>
             <div class="loan-title-block">
-              <span class="loan-name-line" id="loanCustomChip_${loan.id}"${customName ? '' : ' style="display:none;"'}>${escapeHtml(customName)}</span>
+              <span class="loan-name-line" id="loanCustomChip_${loan.id}"${headerName ? '' : ' style="display:none;"'}>${escapeHtml(headerName)}</span>
               <span class="loan-cat-line">
                 <span style="font-family:var(--sans); font-size:14px; font-weight:700; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${catLabel}</span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; color:var(--text-sub); margin-top:1px;" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -1986,13 +1990,6 @@ function renderLoans() {
 
         ${loan.category === 'direct' ? `
         <div class="field" style="margin-bottom:8px;">
-          <div class="field-label"><span>부채명 (수기 입력)</span></div>
-          <div class="input-wrap">
-            <input ${dis} class="name-input" type="text" value="${escapeHtml(customName)}"
-              autocomplete="off" enterkeyhint="done" oninput="updateLoanCustomName(${loan.id}, this.value)">
-          </div>
-        </div>
-        <div class="field" style="margin-bottom:8px;">
           <div class="field-label"><span>부채 종류</span></div>
           <select ${dis} onchange="updateLoan(${loan.id}, 'directCategory', this.value)">
             <option value="mortgage" ${dCat === 'mortgage' ? 'selected' : ''}>주택담보대출</option>
@@ -2006,8 +2003,17 @@ function renderLoans() {
             <option value="etc_col" ${dCat === 'etc_col' ? 'selected' : ''}>기타담보대출</option>
             <option value="card_loan" ${dCat === 'card_loan' ? 'selected' : ''}>카드론</option>
             <option value="etc_1y" ${dCat === 'etc_1y' ? 'selected' : ''}>기타·할부·리스</option>
+            <option value="custom" ${dCat === 'custom' ? 'selected' : ''}>직접입력</option>
           </select>
         </div>
+        ${dCat === 'custom' ? `
+        <div class="field" style="margin-bottom:8px;">
+          <div class="input-wrap">
+            <input ${dis} class="name-input" type="text" value="${escapeHtml(customName)}" placeholder=""
+              aria-label="부채명"
+              autocomplete="off" enterkeyhint="done" oninput="updateLoanCustomName(${loan.id}, this.value)">
+          </div>
+        </div>` : ''}
         <div class="field" style="margin-bottom:8px;">
           <div class="field-label">
             <span>대출금액</span>
@@ -2046,7 +2052,7 @@ function renderLoans() {
         </div>
         ` : `
         <div class="field" style="margin-bottom:8px;">
-          <div class="field-label"><span>부채명 (수기 입력)</span></div>
+          <div class="field-label"><span>부채 종류(직접입력)</span></div>
           <div class="input-wrap">
             <input ${dis} class="name-input" type="text" value="${escapeHtml(customName)}"
               autocomplete="off" enterkeyhint="done" oninput="updateLoanCustomName(${loan.id}, this.value)">
@@ -2130,7 +2136,7 @@ function recalculate() {
   const CAT_SHORT = {
     mortgage: '주담대', credit: '신용', officetel: '오피스텔', nonhouse: '비주택',
     interim: '중도금', jeonse: '전세', jeonse_deposit: '전세보증', securities: '유가증권',
-    etc_col: '기타담보', card_loan: '카드론', etc_1y: '기타', direct: '직접입력'
+    etc_col: '기타담보', card_loan: '카드론', etc_1y: '기타', direct: '직접입력', custom: '직접입력'
   };
   let annualSum = 0;
   const activeLoans = [];
@@ -2141,7 +2147,7 @@ function recalculate() {
     if (!loan.excluded) {
       annualSum += annual;
       const effCat = loan.category === 'direct' ? (loan.directCategory || 'mortgage') : loan.category;
-      if (annual > 0) activeLoans.push({ idx, annual, category: effCat, customName: (loan.customName || '').trim() });
+      if (annual > 0) activeLoans.push({ idx, annual, category: effCat, customName: (loan.customName || '').trim(), isDirect: loan.category === 'direct', directCategory: loan.directCategory || 'mortgage' });
     }
 
     const loanItem = document.querySelectorAll('.loan-item')[idx];
@@ -2364,7 +2370,9 @@ function recalculate() {
         dots[al.idx].style.display = 'inline-block';
         dots[al.idx].style.background = col;
       }
-      const label = al.customName || CAT_SHORT[al.category] || '부채';
+      const label = al.isDirect
+        ? (al.directCategory === 'custom' ? (al.customName || '직접입력') : (CAT_SHORT[al.directCategory] || '직접입력'))
+        : (al.customName || CAT_SHORT[al.category] || '부채');
       legHtml += `<span class="legend-item"><i class="legend-dot" style="background:${col};"></i>${escapeHtml(label)}</span>`;
     });
     if (segEl) segEl.innerHTML = segHtml;
@@ -2737,7 +2745,7 @@ function getSummaryData() {
   const CAT_FULL = {
     mortgage: '주택담보대출', credit: '신용대출', officetel: '오피스텔담보대출', nonhouse: '비주택담보대출',
     interim: '중도금·이주비대출', jeonse: '전세대출', jeonse_deposit: '전세보증금담보대출', securities: '유가증권담보대출',
-    etc_col: '기타담보대출', card_loan: '카드론', etc_1y: '기타·할부·리스', direct: '연간 상환액 직접입력'
+    etc_col: '기타담보대출', card_loan: '카드론', etc_1y: '기타·할부·리스', direct: '연간 상환액 직접입력', custom: '직접입력'
   };
   const totalCredit = activeList
     .filter(l => l.category === 'credit')
@@ -2749,9 +2757,14 @@ function getSummaryData() {
     const effRate = (Number(loan.rate) || 0) + stress;
     const annual = calcAnnualPayment(Number(loan.amount) || 0, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
     annualSum += annual;
-    const effCat = loan.category === 'direct' ? (loan.directCategory || 'mortgage') : loan.category;
-    const baseCatName = CAT_FULL[effCat] || '대출';
-    const catName = (loan.customName || '').trim() || baseCatName;
+    const isDirectLoan = loan.category === 'direct';
+    const effCat = isDirectLoan ? (loan.directCategory || 'mortgage') : loan.category;
+    const baseCatName = CAT_FULL[effCat] || (isDirectLoan ? '직접입력' : '대출');
+    const customTrim = (loan.customName || '').trim();
+    // 직접입력 카드: '직접입력(custom)'이면 수기명(없으면 '직접입력'), 아니면 선택한 부채 종류명
+    const catName = isDirectLoan
+      ? (effCat === 'custom' ? (customTrim || '직접입력') : baseCatName)
+      : (customTrim || baseCatName);
     const amtText = loan.category === 'direct'
       ? (Number(loan.directPrincipalWon) > 0 ? formatWonExact(Number(loan.directPrincipalWon)) : '-')
       : (Number(loan.amount) > 0 ? formatWonExact(Number(loan.amount)) : '0원');
@@ -2803,7 +2816,11 @@ function getSummaryData() {
     const hasAmt = isDirect ? (principal > 0 || Number(l.directAnnualWon) > 0) : principal > 0;
     if (!hasAmt) return;
     const effCat = isDirect ? (l.directCategory || 'mortgage') : l.category;
-    const catName = (l.customName || '').trim() || CAT_FULL[effCat] || '대출';
+    const baseCatName = CAT_FULL[effCat] || (isDirect ? '직접입력' : '대출');
+    const customTrim = (l.customName || '').trim();
+    const catName = isDirect
+      ? (effCat === 'custom' ? (customTrim || '직접입력') : baseCatName)
+      : (customTrim || baseCatName);
     repayConds.push({
       catName,
       principal,
@@ -3760,7 +3777,9 @@ function updateLoanCustomName(id, value) {
   loan.customName = value;
   const chip = document.getElementById(`loanCustomChip_${id}`);
   if (chip) {
-    const trimmed = String(value || '').trim();
+    // 직접입력 카드는 '직접입력(custom)'을 골랐을 때만 수기명을 헤더에 보인다
+    const showChip = loan.category === 'direct' ? ((loan.directCategory || 'mortgage') === 'custom') : true;
+    const trimmed = showChip ? String(value || '').trim() : '';
     chip.textContent = trimmed;
     chip.style.display = trimmed ? '' : 'none';
   }
