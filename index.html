@@ -121,7 +121,7 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     margin-bottom: 10px;
   }
 
@@ -135,6 +135,23 @@
     gap: 6px;
     padding-top: 4px;
     white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* 우측 DSR 숫자 + 요약 보기 버튼: 카드 밖으로 넘치지 않게 폭을 제한 */
+  .dsr-total-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .dsr-total-col > .dsr-value {
+    white-space: nowrap;
+    max-width: 100%;
   }
 
   .status-badge {
@@ -1307,7 +1324,7 @@
         예상 총 DSR
         <span id="statusBadge" class="status-badge status-idle">입력 대기</span>
       </div>
-      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;">
+      <div class="dsr-total-col">
         <div id="dsrTotal" class="dsr-value idle" style="line-height:1.1;">0.00%</div>
         <button type="button" id="copySummaryBtn" class="btn-copy-summary" onclick="toggleSummaryBox()">요약 보기</button>
       </div>
@@ -2128,6 +2145,64 @@ function renderLoans() {
   }).join('');
 }
 
+/* ── 상단 #dsrTotal 자동 축소 ────────────────────────────────────────────
+   고DSR(1000% 이상)에서 숫자가 길어져도 카드 오른쪽 경계를 넘지 않게
+   들어가는 가장 큰 글자 크기(28 → 26 → 22 → 18 → 15)를 고른다. */
+const DSR_TOTAL_SIZES = [28, 26, 22, 18, 15];
+
+function measureDsrText(el, size) {
+  let probe = document.getElementById('dsrProbe');
+  if (!probe) {
+    probe = document.createElement('span');
+    probe.id = 'dsrProbe';
+    probe.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(probe);
+  }
+  const cs = getComputedStyle(el);
+  // letter-spacing은 em으로 지정돼 있어 글자 크기에 따라 달라진다 → em 비율을 옮겨 같은 방식으로 잰다
+  const lsRatio = parseFloat(cs.fontSize) > 0 ? (parseFloat(cs.letterSpacing) || 0) / parseFloat(cs.fontSize) : 0;
+  probe.style.cssText = 'position:absolute; left:-9999px; top:0; visibility:hidden; pointer-events:none;' +
+    'white-space:pre; font-family:' + cs.fontFamily + '; font-weight:' + cs.fontWeight +
+    '; font-size:' + size + 'px; letter-spacing:' + (lsRatio ? lsRatio + 'em' : 'normal') +
+    '; font-variant-numeric:' + cs.fontVariantNumeric + ';';
+  probe.textContent = el.textContent;
+  return probe.getBoundingClientRect().width;
+}
+
+function fitDsrTotal() {
+  const el = document.getElementById('dsrTotal');
+  if (!el) return;
+  el.style.fontSize = '';
+  const col = el.parentElement;
+  const top = col ? col.parentElement : null;
+  if (!top) return;
+  const label = top.querySelector('.dsr-label');
+  const cs = getComputedStyle(top);
+  const gap = parseFloat(cs.columnGap || cs.gap) || 8;
+  const avail = top.clientWidth - (label ? label.offsetWidth : 0) - gap;
+  const num = parseFloat(String(el.textContent || '').replace(/[^0-9.]/g, ''));
+  // 입력 대기(0%)거나 폭을 잴 수 없을 때는 그대로
+  if (!(avail > 0) || !(num > 0)) return;
+  const base = parseFloat(getComputedStyle(el).fontSize) || 28;
+  // 1000% 미만은 들어가면 그대로(예: 40.00%·123.45%),
+  // 고DSR은 길이에 따라 26 → 22 → 18 → 15px 순으로 줄인다.
+  if (measureDsrText(el, base) <= avail - 1) return;
+  let chosen = null;
+  for (let i = 0; i < DSR_TOTAL_SIZES.length; i++) {
+    if (measureDsrText(el, DSR_TOTAL_SIZES[i]) <= avail - 1) { chosen = DSR_TOTAL_SIZES[i]; break; }
+  }
+  if (chosen === null) {
+    // 15px로도 안 들어가면 이분탐색으로 들어가는 크기를 찾아 내려간다(최소 8px)
+    let lo = 8, hi = 15;
+    for (let i = 0; i < 8; i++) {
+      const mid = (lo + hi) / 2;
+      if (measureDsrText(el, mid) <= avail - 1) lo = mid; else hi = mid;
+    }
+    chosen = Math.floor(lo * 10) / 10;
+  }
+  if (chosen < base) el.style.fontSize = chosen + 'px';
+}
+
 function recalculate() {
   const incomeWon = Math.max(0, getTotalIncomeWon());
   const totalCredit = state.loans
@@ -2456,6 +2531,7 @@ function recalculate() {
     markerProj.style.display = 'none';
     markerNow.style.transform = 'translateX(-50%)';
   }
+  fitDsrTotal();
   updateSummaryBox();
 }
 
@@ -3847,6 +3923,12 @@ loadState();
 syncControlsUI();
 renderLoans();
 recalculate();
+
+// 화면 폭이 바뀖거나 폰트가 늦게 적용될 때도 상단 DSR 숫자 크기를 다시 맞춘다
+window.addEventListener('resize', function () { fitDsrTotal(); });
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(function () { fitDsrTotal(); });
+}
 
 function openStressModal() {
   const el = document.getElementById('stressModalBackdrop');
