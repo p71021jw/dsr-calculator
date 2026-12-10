@@ -787,9 +787,9 @@
   .dsr-sched-tbl td:nth-child(2) { font-weight: 700; }
   .dsr-sched-tbl tr:last-child td { border-bottom: none; padding-bottom: 0; }
   .dsr-actions {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
     margin: 10px 12px calc(10px + env(safe-area-inset-bottom));
     padding: 5px;
     background: rgba(255, 255, 255, 0.97);
@@ -797,6 +797,8 @@
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
   }
   .dsr-act {
+    flex: 1;
+    min-width: 0;
     height: 38px;
     border: none;
     border-radius: 10px;
