@@ -3495,7 +3495,10 @@ function renderSummaryCanvas(d) {
   const curW = Math.min(100, (d.currentDsr / 70) * 100);
   const incW = Math.min(100, (d.projDsr / 70) * 100);
 
-  const font = (size, weight) => `${weight} ${size}px ${FAM}`;
+  // 안내서 글자 굵기: 기본보다 한 단계(100) 두껍게 하되 700을 상한으로 둔다.
+  // 700 위(800)는 폰트가 로드되지 않아 브라우저가 합성 볼드를 만들며 숫자 모양이 달라지므로 올리지 않는다.
+  const weightUp = (w) => (w < 700 ? Math.min(700, w + 100) : w);
+  const font = (size, weight) => `${weightUp(weight)} ${size}px ${FAM}`;
   const probe = document.createElement('canvas').getContext('2d');
   const fitSize = (base, weight, lines, availW) => {
     probe.font = font(base, weight);
