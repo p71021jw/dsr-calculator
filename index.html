@@ -1445,7 +1445,7 @@
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
           <button type="button" class="chip-btn" onclick="addLoan('mortgage')">+ 주담대</button>
-          <button type="button" class="chip-btn" onclick="addLoan('credit')">+ 신용</button>
+          <button type="button" class="chip-btn" onclick="addLoan('credit')">+ 신용대출</button>
           <button type="button" class="chip-btn" onclick="addLoan('direct')">+ 직접입력</button>
         </div>
 
@@ -1856,7 +1856,7 @@ function renderLoans() {
 
     const catLabels = {
       mortgage: '주택담보대출',
-      credit: '신용·마통',
+      credit: '신용대출',
       officetel: '오피스텔 담보',
       nonhouse: '비주택 담보 (8년)',
       interim: '중도금·이주비 (25년)',
@@ -1866,7 +1866,7 @@ function renderLoans() {
       etc_col: '기타 담보 (10년)',
       card_loan: '카드론 (장기카드대출)',
       etc_1y: '기타·할부·리스 (1년)',
-      direct: '연간상환액 직접입력'
+      direct: '연간 상환액 직접입력'
     };
     const catLabel = catLabels[loan.category] || '주택담보대출';
 
@@ -1882,7 +1882,7 @@ function renderLoans() {
               <select ${dis} style="position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px;"
                 onchange="updateLoan(${loan.id}, 'category', this.value)">
                 <option value="mortgage" ${loan.category === 'mortgage' ? 'selected' : ''}>주택담보대출</option>
-                <option value="credit" ${loan.category === 'credit' ? 'selected' : ''}>신용·마통</option>
+                <option value="credit" ${loan.category === 'credit' ? 'selected' : ''}>신용대출</option>
                 <option value="officetel" ${loan.category === 'officetel' ? 'selected' : ''}>오피스텔 담보</option>
                 <option value="nonhouse" ${loan.category === 'nonhouse' ? 'selected' : ''}>비주택 담보 (8년)</option>
                 <option value="interim" ${loan.category === 'interim' ? 'selected' : ''}>중도금·이주비 (25년)</option>
@@ -1892,7 +1892,7 @@ function renderLoans() {
                 <option value="etc_col" ${loan.category === 'etc_col' ? 'selected' : ''}>기타 담보 (10년)</option>
                 <option value="card_loan" ${loan.category === 'card_loan' ? 'selected' : ''}>카드론 (장기카드대출)</option>
                 <option value="etc_1y" ${loan.category === 'etc_1y' ? 'selected' : ''}>기타·할부·리스 (1년)</option>
-                <option value="direct" ${loan.category === 'direct' ? 'selected' : ''}>연간상환액 직접입력</option>
+                <option value="direct" ${loan.category === 'direct' ? 'selected' : ''}>연간 상환액 직접입력</option>
               </select>
             </div>
           </div>
@@ -1909,7 +1909,7 @@ function renderLoans() {
           <select ${dis} onchange="updateLoan(${loan.id}, 'directCategory', this.value)">
             <option value="" ${!loan.directCategory ? 'selected' : ''}>선택 안 함 (직접입력)</option>
             <option value="mortgage" ${loan.directCategory === 'mortgage' ? 'selected' : ''}>주택담보대출</option>
-            <option value="credit" ${loan.directCategory === 'credit' ? 'selected' : ''}>신용·마통</option>
+            <option value="credit" ${loan.directCategory === 'credit' ? 'selected' : ''}>신용대출</option>
             <option value="officetel" ${loan.directCategory === 'officetel' ? 'selected' : ''}>오피스텔 담보</option>
             <option value="nonhouse" ${loan.directCategory === 'nonhouse' ? 'selected' : ''}>비주택 담보</option>
             <option value="interim" ${loan.directCategory === 'interim' ? 'selected' : ''}>중도금·이주비</option>
@@ -2561,9 +2561,9 @@ function getSummaryData() {
   const exCount = state.loans.length - activeList.length;
 
   const CAT_FULL = {
-    mortgage: '주택담보대출', credit: '신용·마통', officetel: '오피스텔 담보', nonhouse: '비주택 담보',
+    mortgage: '주택담보대출', credit: '신용대출', officetel: '오피스텔 담보', nonhouse: '비주택 담보',
     interim: '중도금·이주비', jeonse: '전세대출', jeonse_deposit: '전세보증금 담보', securities: '유가증권 담보',
-    etc_col: '기타 담보', card_loan: '카드론', etc_1y: '기타·할부·리스', direct: '연간상환액 직접입력'
+    etc_col: '기타 담보', card_loan: '카드론', etc_1y: '기타·할부·리스', direct: '연간 상환액 직접입력'
   };
   const totalCredit = activeList
     .filter(l => l.category === 'credit')
