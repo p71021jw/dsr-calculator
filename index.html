@@ -263,6 +263,20 @@
     vertical-align: middle;
   }
 
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .legend-item .legend-dot {
+    flex-shrink: 0;
+  }
+
   .gauge-limit-mark {
     position: absolute;
     left: 57.14%; /* 40% out of 70% scale */
@@ -995,6 +1009,51 @@
     white-space: nowrap;
   }
 
+  /* 부채명 수기 입력: 카드 헤더에서 부채 종류보다 먼저 읽히도록 위줄에 둔다 */
+  .loan-title-block {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .loan-cat-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .loan-name-line {
+    display: block;
+    max-width: 100%;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--accent);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .input-wrap input.name-input {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .input-wrap input.name-input::placeholder {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
   .btn-del {
     display: inline-flex;
     align-items: center;
@@ -1546,6 +1605,7 @@ function loadState() {
     }
     let fixedDirect = false;
     state.loans.forEach(l => {
+      if (typeof l.customName !== 'string') { l.customName = ''; fixedDirect = true; }
       if (l.category === 'direct' && Number(l.directAnnualWon) > 0 && Number(l.amount) !== Number(l.directAnnualWon)) {
         l.amount = Number(l.directAnnualWon);
         fixedDirect = true;
@@ -1816,6 +1876,15 @@ function formatWonExact(won) {
   return tail > 0 ? `${manPart}${tailText}` : `${manPart}원`;
 }
 
+function escapeHtml(s) {
+  return String(s === undefined || s === null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function renderLoans() {
   const listEl = document.getElementById('loanList');
   document.getElementById('loanCount').textContent = `${state.loans.length}건`;
@@ -1876,6 +1945,8 @@ function renderLoans() {
     };
     const catLabel = catLabels[loan.category] || '주택담보대출';
     const dCat = loan.directCategory || 'mortgage';
+    // 부채명 수기 입력: 안내서·요약·게이지 범례에서는 이 이름을 우선 쓴다
+    const customName = String(loan.customName || '').trim();
 
     const dis = isExcluded ? 'disabled' : '';
     return `
@@ -1883,9 +1954,12 @@ function renderLoans() {
         <div class="loan-head">
           <div class="loan-title-wrap">
             <span class="loan-color-dot" style="display:none; width:10px; height:10px; border-radius:50%; flex-shrink:0;"></span>
-            <div style="position:relative; display:inline-flex; align-items:center; gap:3px; min-width:0; max-width:100%;">
-              <span style="font-family:var(--sans); font-size:14px; font-weight:700; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${catLabel}</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; color:var(--text-sub); margin-top:1px;" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <div class="loan-title-block">
+              <span class="loan-name-line" id="loanCustomChip_${loan.id}"${customName ? '' : ' style="display:none;"'}>${escapeHtml(customName)}</span>
+              <span class="loan-cat-line">
+                <span style="font-family:var(--sans); font-size:14px; font-weight:700; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${catLabel}</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; color:var(--text-sub); margin-top:1px;" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </span>
               <select ${dis} style="position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px;"
                 onchange="updateLoan(${loan.id}, 'category', this.value)">
                 <option value="mortgage" ${loan.category === 'mortgage' ? 'selected' : ''}>주택담보대출</option>
@@ -1911,6 +1985,13 @@ function renderLoans() {
         </div>
 
         ${loan.category === 'direct' ? `
+        <div class="field" style="margin-bottom:8px;">
+          <div class="field-label"><span>부채명 (수기 입력)</span></div>
+          <div class="input-wrap">
+            <input ${dis} class="name-input" type="text" placeholder="예: 현금서비스, 학자금대출" value="${escapeHtml(customName)}"
+              autocomplete="off" enterkeyhint="done" oninput="updateLoanCustomName(${loan.id}, this.value)">
+          </div>
+        </div>
         <div class="field" style="margin-bottom:8px;">
           <div class="field-label"><span>부채 종류</span></div>
           <select ${dis} onchange="updateLoan(${loan.id}, 'directCategory', this.value)">
@@ -1964,6 +2045,13 @@ function renderLoans() {
           </div>
         </div>
         ` : `
+        <div class="field" style="margin-bottom:8px;">
+          <div class="field-label"><span>부채명 (수기 입력)</span></div>
+          <div class="input-wrap">
+            <input ${dis} class="name-input" type="text" placeholder="예: 현금서비스, 학자금대출" value="${escapeHtml(customName)}"
+              autocomplete="off" enterkeyhint="done" oninput="updateLoanCustomName(${loan.id}, this.value)">
+          </div>
+        </div>
         <div class="two-col" style="margin-bottom:8px;">
           <div class="field">
             <div class="field-label">
@@ -2053,7 +2141,7 @@ function recalculate() {
     if (!loan.excluded) {
       annualSum += annual;
       const effCat = loan.category === 'direct' ? (loan.directCategory || 'mortgage') : loan.category;
-      if (annual > 0) activeLoans.push({ idx, annual, category: effCat });
+      if (annual > 0) activeLoans.push({ idx, annual, category: effCat, customName: (loan.customName || '').trim() });
     }
 
     const loanItem = document.querySelectorAll('.loan-item')[idx];
@@ -2276,8 +2364,8 @@ function recalculate() {
         dots[al.idx].style.display = 'inline-block';
         dots[al.idx].style.background = col;
       }
-      const label = `${CAT_SHORT[al.category] || '부채'}`;
-      legHtml += `<span><i class="legend-dot" style="background:${col};"></i>${label}</span>`;
+      const label = al.customName || CAT_SHORT[al.category] || '부채';
+      legHtml += `<span class="legend-item"><i class="legend-dot" style="background:${col};"></i>${escapeHtml(label)}</span>`;
     });
     if (segEl) segEl.innerHTML = segHtml;
     if (legendNowItems) legendNowItems.innerHTML = legHtml;
@@ -2662,7 +2750,8 @@ function getSummaryData() {
     const annual = calcAnnualPayment(Number(loan.amount) || 0, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
     annualSum += annual;
     const effCat = loan.category === 'direct' ? (loan.directCategory || 'mortgage') : loan.category;
-    const catName = CAT_FULL[effCat] || '대출';
+    const baseCatName = CAT_FULL[effCat] || '대출';
+    const catName = (loan.customName || '').trim() || baseCatName;
     const amtText = loan.category === 'direct'
       ? (Number(loan.directPrincipalWon) > 0 ? formatWonExact(Number(loan.directPrincipalWon)) : '-')
       : (Number(loan.amount) > 0 ? formatWonExact(Number(loan.amount)) : '0원');
@@ -2714,7 +2803,7 @@ function getSummaryData() {
     const hasAmt = isDirect ? (principal > 0 || Number(l.directAnnualWon) > 0) : principal > 0;
     if (!hasAmt) return;
     const effCat = isDirect ? (l.directCategory || 'mortgage') : l.category;
-    const catName = CAT_FULL[effCat] || '대출';
+    const catName = (l.customName || '').trim() || CAT_FULL[effCat] || '대출';
     repayConds.push({
       catName,
       principal,
@@ -2775,7 +2864,14 @@ function fitCondValueSize(kText, vText, availW) {
   const vw = measureCondWidth(vText, 700, base);
   if (!(vw > 0) || kw + 10 + vw <= w) return base;
   const room = Math.max(0, w - kw - 10);
-  return Math.max(11, Math.floor((base * room / vw) * 10) / 10);
+  // 폭은 글자 크기에 정비례하지 않으므로, 측정값이 들어올 때까지 한두 번 더 줄인다
+  let size = Math.max(11, Math.floor((base * room / vw) * 10) / 10);
+  for (let i = 0; i < 3 && size > 11; i++) {
+    const cur = measureCondWidth(vText, 700, size);
+    if (cur <= room) break;
+    size = Math.max(11, Math.floor((size * room / cur) * 10) / 10);
+  }
+  return size;
 }
 
 function buildSummaryText() {
@@ -2850,7 +2946,7 @@ function updateSummaryBox() {
     const condHtml = condRows.map(r => {
       const size = fitCondValueSize(r.k, r.v, COND_ROW_AVAIL_W);
       const vStyle = size < 17.5 ? ` style="font-size:${size}px;"` : '';
-      return `<div class="dsr-cond-row"><span class="k">${r.k}</span><span class="v${r.cls ? ' ' + r.cls : ''}"${vStyle}>${r.v}</span></div>`;
+      return `<div class="dsr-cond-row"><span class="k">${r.k}</span><span class="v${r.cls ? ' ' + r.cls : ''}"${vStyle}>${esc(r.v)}</span></div>`;
     }).join('');
 
     const schedHtml = d.schedule && d.schedule.length ? `
@@ -3476,6 +3572,7 @@ function updateLoan(id, field, value, skipRender) {
     if (prevCat && prevCat !== value) {
       if (!loan.catCache) loan.catCache = {};
       loan.catCache[prevCat] = {
+        customName: loan.customName || '',
         amount: loan.amount,
         monthlyAmount: loan.monthlyAmount,
         directPrincipalWon: loan.directPrincipalWon,
@@ -3656,11 +3753,27 @@ function updateDirectAmount(id, mode, rawValue) {
   recalculate();
 }
 
+function updateLoanCustomName(id, value) {
+  const loan = state.loans.find(l => l.id === id);
+  if (!loan) return;
+  // 한글 조합 중 커서가 풀리지 않도록 renderLoans()는 부르지 않고 저장·계산만 한다
+  loan.customName = value;
+  const chip = document.getElementById(`loanCustomChip_${id}`);
+  if (chip) {
+    const trimmed = String(value || '').trim();
+    chip.textContent = trimmed;
+    chip.style.display = trimmed ? '' : 'none';
+  }
+  saveKey(STORAGE_KEY_LOANS, state.loans);
+  recalculate();
+}
+
 function addLoan(category) {
   const nextId = state.loans.reduce((m, l) => Math.max(m, l.id), 0) + 1;
   state.loans.push({
     id: nextId,
     category,
+    customName: '',
     amount: '',
     monthlyAmount: '',
     directPrincipalWon: '',
