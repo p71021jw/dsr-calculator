@@ -1988,7 +1988,7 @@ function renderLoans() {
         <div class="field" style="margin-bottom:8px;">
           <div class="field-label"><span>부채명 (수기 입력)</span></div>
           <div class="input-wrap">
-            <input ${dis} class="name-input" type="text" placeholder="예: 현금서비스, 학자금대출" value="${escapeHtml(customName)}"
+            <input ${dis} class="name-input" type="text" value="${escapeHtml(customName)}"
               autocomplete="off" enterkeyhint="done" oninput="updateLoanCustomName(${loan.id}, this.value)">
           </div>
         </div>
@@ -2048,7 +2048,7 @@ function renderLoans() {
         <div class="field" style="margin-bottom:8px;">
           <div class="field-label"><span>부채명 (수기 입력)</span></div>
           <div class="input-wrap">
-            <input ${dis} class="name-input" type="text" placeholder="예: 현금서비스, 학자금대출" value="${escapeHtml(customName)}"
+            <input ${dis} class="name-input" type="text" value="${escapeHtml(customName)}"
               autocomplete="off" enterkeyhint="done" oninput="updateLoanCustomName(${loan.id}, this.value)">
           </div>
         </div>
