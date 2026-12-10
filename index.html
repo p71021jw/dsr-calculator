@@ -1857,18 +1857,19 @@ function renderLoans() {
     const catLabels = {
       mortgage: '주택담보대출',
       credit: '신용대출',
-      officetel: '오피스텔 담보',
-      nonhouse: '비주택 담보 (8년)',
-      interim: '중도금·이주비 (25년)',
+      officetel: '오피스텔담보대출',
+      nonhouse: '비주택담보대출 (8년)',
+      interim: '중도금·이주비대출 (25년)',
       jeonse: '전세대출 (이자만)',
-      jeonse_deposit: '전세보증금 담보 (4년)',
-      securities: '유가증권 담보 (8년)',
-      etc_col: '기타 담보 (10년)',
+      jeonse_deposit: '전세보증금담보대출 (4년)',
+      securities: '유가증권담보대출 (8년)',
+      etc_col: '기타담보대출 (10년)',
       card_loan: '카드론 (장기카드대출)',
       etc_1y: '기타·할부·리스 (1년)',
       direct: '연간 상환액 직접입력'
     };
     const catLabel = catLabels[loan.category] || '주택담보대출';
+    const dCat = loan.directCategory || 'mortgage';
 
     const dis = isExcluded ? 'disabled' : '';
     return `
@@ -1883,13 +1884,13 @@ function renderLoans() {
                 onchange="updateLoan(${loan.id}, 'category', this.value)">
                 <option value="mortgage" ${loan.category === 'mortgage' ? 'selected' : ''}>주택담보대출</option>
                 <option value="credit" ${loan.category === 'credit' ? 'selected' : ''}>신용대출</option>
-                <option value="officetel" ${loan.category === 'officetel' ? 'selected' : ''}>오피스텔 담보</option>
-                <option value="nonhouse" ${loan.category === 'nonhouse' ? 'selected' : ''}>비주택 담보 (8년)</option>
-                <option value="interim" ${loan.category === 'interim' ? 'selected' : ''}>중도금·이주비 (25년)</option>
+                <option value="officetel" ${loan.category === 'officetel' ? 'selected' : ''}>오피스텔담보대출</option>
+                <option value="nonhouse" ${loan.category === 'nonhouse' ? 'selected' : ''}>비주택담보대출 (8년)</option>
+                <option value="interim" ${loan.category === 'interim' ? 'selected' : ''}>중도금·이주비대출 (25년)</option>
                 <option value="jeonse" ${loan.category === 'jeonse' ? 'selected' : ''}>전세대출 (이자만)</option>
-                <option value="jeonse_deposit" ${loan.category === 'jeonse_deposit' ? 'selected' : ''}>전세보증금 담보 (4년)</option>
-                <option value="securities" ${loan.category === 'securities' ? 'selected' : ''}>유가증권 담보 (8년)</option>
-                <option value="etc_col" ${loan.category === 'etc_col' ? 'selected' : ''}>기타 담보 (10년)</option>
+                <option value="jeonse_deposit" ${loan.category === 'jeonse_deposit' ? 'selected' : ''}>전세보증금담보대출 (4년)</option>
+                <option value="securities" ${loan.category === 'securities' ? 'selected' : ''}>유가증권담보대출 (8년)</option>
+                <option value="etc_col" ${loan.category === 'etc_col' ? 'selected' : ''}>기타담보대출 (10년)</option>
                 <option value="card_loan" ${loan.category === 'card_loan' ? 'selected' : ''}>카드론 (장기카드대출)</option>
                 <option value="etc_1y" ${loan.category === 'etc_1y' ? 'selected' : ''}>기타·할부·리스 (1년)</option>
                 <option value="direct" ${loan.category === 'direct' ? 'selected' : ''}>연간 상환액 직접입력</option>
@@ -1907,18 +1908,17 @@ function renderLoans() {
         <div class="field" style="margin-bottom:8px;">
           <div class="field-label"><span>부채 종류</span></div>
           <select ${dis} onchange="updateLoan(${loan.id}, 'directCategory', this.value)">
-            <option value="" ${!loan.directCategory ? 'selected' : ''}>선택 안 함 (직접입력)</option>
-            <option value="mortgage" ${loan.directCategory === 'mortgage' ? 'selected' : ''}>주택담보대출</option>
-            <option value="credit" ${loan.directCategory === 'credit' ? 'selected' : ''}>신용대출</option>
-            <option value="officetel" ${loan.directCategory === 'officetel' ? 'selected' : ''}>오피스텔 담보</option>
-            <option value="nonhouse" ${loan.directCategory === 'nonhouse' ? 'selected' : ''}>비주택 담보</option>
-            <option value="interim" ${loan.directCategory === 'interim' ? 'selected' : ''}>중도금·이주비</option>
-            <option value="jeonse" ${loan.directCategory === 'jeonse' ? 'selected' : ''}>전세대출</option>
-            <option value="jeonse_deposit" ${loan.directCategory === 'jeonse_deposit' ? 'selected' : ''}>전세보증금 담보</option>
-            <option value="securities" ${loan.directCategory === 'securities' ? 'selected' : ''}>유가증권 담보</option>
-            <option value="etc_col" ${loan.directCategory === 'etc_col' ? 'selected' : ''}>기타 담보</option>
-            <option value="card_loan" ${loan.directCategory === 'card_loan' ? 'selected' : ''}>카드론</option>
-            <option value="etc_1y" ${loan.directCategory === 'etc_1y' ? 'selected' : ''}>기타·할부·리스</option>
+            <option value="mortgage" ${dCat === 'mortgage' ? 'selected' : ''}>주택담보대출</option>
+            <option value="credit" ${dCat === 'credit' ? 'selected' : ''}>신용대출</option>
+            <option value="officetel" ${dCat === 'officetel' ? 'selected' : ''}>오피스텔담보대출</option>
+            <option value="nonhouse" ${dCat === 'nonhouse' ? 'selected' : ''}>비주택담보대출</option>
+            <option value="interim" ${dCat === 'interim' ? 'selected' : ''}>중도금·이주비대출</option>
+            <option value="jeonse" ${dCat === 'jeonse' ? 'selected' : ''}>전세대출</option>
+            <option value="jeonse_deposit" ${dCat === 'jeonse_deposit' ? 'selected' : ''}>전세보증금담보대출</option>
+            <option value="securities" ${dCat === 'securities' ? 'selected' : ''}>유가증권담보대출</option>
+            <option value="etc_col" ${dCat === 'etc_col' ? 'selected' : ''}>기타담보대출</option>
+            <option value="card_loan" ${dCat === 'card_loan' ? 'selected' : ''}>카드론</option>
+            <option value="etc_1y" ${dCat === 'etc_1y' ? 'selected' : ''}>기타·할부·리스</option>
           </select>
         </div>
         <div class="two-col" style="margin-bottom:8px; align-items:end;">
@@ -2034,7 +2034,7 @@ function recalculate() {
     const annual = calcAnnualPayment(Number(loan.amount) || 0, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
     if (!loan.excluded) {
       annualSum += annual;
-      const effCat = (loan.category === 'direct' && loan.directCategory) ? loan.directCategory : loan.category;
+      const effCat = loan.category === 'direct' ? (loan.directCategory || 'mortgage') : loan.category;
       if (annual > 0) activeLoans.push({ idx, annual, category: effCat });
     }
 
@@ -2561,9 +2561,9 @@ function getSummaryData() {
   const exCount = state.loans.length - activeList.length;
 
   const CAT_FULL = {
-    mortgage: '주택담보대출', credit: '신용대출', officetel: '오피스텔 담보', nonhouse: '비주택 담보',
-    interim: '중도금·이주비', jeonse: '전세대출', jeonse_deposit: '전세보증금 담보', securities: '유가증권 담보',
-    etc_col: '기타 담보', card_loan: '카드론', etc_1y: '기타·할부·리스', direct: '연간 상환액 직접입력'
+    mortgage: '주택담보대출', credit: '신용대출', officetel: '오피스텔담보대출', nonhouse: '비주택담보대출',
+    interim: '중도금·이주비대출', jeonse: '전세대출', jeonse_deposit: '전세보증금담보대출', securities: '유가증권담보대출',
+    etc_col: '기타담보대출', card_loan: '카드론', etc_1y: '기타·할부·리스', direct: '연간 상환액 직접입력'
   };
   const totalCredit = activeList
     .filter(l => l.category === 'credit')
@@ -2575,7 +2575,7 @@ function getSummaryData() {
     const effRate = (Number(loan.rate) || 0) + stress;
     const annual = calcAnnualPayment(Number(loan.amount) || 0, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
     annualSum += annual;
-    const effCat = (loan.category === 'direct' && loan.directCategory) ? loan.directCategory : loan.category;
+    const effCat = loan.category === 'direct' ? (loan.directCategory || 'mortgage') : loan.category;
     const catName = CAT_FULL[effCat] || '대출';
     const amtText = loan.category === 'direct' ? '-' : (Number(loan.amount) > 0 ? formatWonExact(Number(loan.amount)) : '0원');
     const annText = annual > 0 ? `약 ${formatWonShort(annual)}` : '0원';
@@ -2620,7 +2620,7 @@ function getSummaryData() {
   // 기존 주택담보대출을 '제외'(=전액 상환 조건)로 두고 금액이 입력된 경우만 안내서에 표기
   const fullRepayCondition = state.loans.some(l =>
     ((l.category === 'mortgage' && Number(l.amount) > 0) ||
-      (l.category === 'direct' && l.directCategory === 'mortgage' && (Number(l.directAnnualWon) > 0 || Number(l.amount) > 0))) &&
+      (l.category === 'direct' && (l.directCategory || 'mortgage') === 'mortgage' && (Number(l.directAnnualWon) > 0 || Number(l.amount) > 0))) &&
     l.excluded === true
   );
   const schedule = (hasRev && targetLoanWon > 0)
