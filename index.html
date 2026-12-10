@@ -2019,9 +2019,8 @@ function renderLoans() {
             <span>대출금액</span>
             <span class="loan-principal-won" id="directPrincipalWonLabel_${loan.id}" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${Number(loan.directPrincipalWon) > 0 ? formatWonExact(Number(loan.directPrincipalWon)) : ''}</span>
           </div>
-          <div class="input-wrap has-unit wide-unit">
+          <div class="input-wrap has-unit short-unit">
             <input ${dis} id="directPrincipal_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${loan.directPrincipalWon === 0 || loan.directPrincipalWon === '' || loan.directPrincipalWon === undefined ? '' : Number(loan.directPrincipalWon).toLocaleString('ko-KR')}"
-              style="font-size:${getDirectFontSize(loan.directPrincipalWon)};"
               oninput="onDirectPrincipalInput(${loan.id}, this)">
             <span class="unit">원</span>
           </div>
@@ -3724,7 +3723,6 @@ function onDirectPrincipalInput(id, el) {
   const digits = String(el.value || '').replace(/[^0-9]/g, '');
   const valWon = digits === '' ? '' : Math.max(0, Math.round(Number(digits)));
   setFormattedValueKeepCaret(el, valWon === '' ? '' : valWon.toLocaleString('ko-KR'));
-  if (el) el.style.fontSize = getDirectFontSize(valWon);
   loan.directPrincipalWon = valWon;
   const lab = document.getElementById(`directPrincipalWonLabel_${id}`);
   if (lab) lab.textContent = valWon === '' || valWon <= 0 ? '' : formatWonExact(valWon);
