@@ -755,7 +755,16 @@
     overflow: hidden;
   }
   .dsr-top { padding: 13px 6px 11px; text-align: center; }
+  .dsr-amt-head { display: flex; align-items: center; justify-content: center; gap: 7px; }
   .dsr-amt-label { font-size: 21.5px; font-weight: 700; color: #111111; line-height: 1.25; white-space: nowrap; }
+  .dsr-over-badge {
+    background: #FEE2E2; color: #C23B5A; font-size: 12.5px; font-weight: 700; line-height: 1.4;
+    padding: 2px 8px; border-radius: 999px; white-space: nowrap; letter-spacing: -0.15px;
+  }
+  .dsr-over-note {
+    font-size: 13.5px; font-weight: 700; color: #C23B5A; margin-top: 6px;
+    line-height: 1.3; white-space: nowrap; letter-spacing: -0.15px; font-variant-numeric: tabular-nums;
+  }
   .dsr-val {
     font-size: 30px; font-weight: 800; color: #C23B5A;
     margin-top: 4px; line-height: 1.18; font-variant-numeric: tabular-nums;
@@ -774,6 +783,8 @@
   .dsr-bar-track { height: 18px; background: #E5E9F0; overflow: hidden; }
   .dsr-bar-now { height: 100%; background: #009B8A; }
   .dsr-bar-inc { height: 100%; background: #4C68BC; }
+  .dsr-bar-lbl.inc.over { color: #C23B5A; }
+  .dsr-bar-inc.over { background: #C23B5A; }
   .dsr-bar-pct {
     font-size: 16.5px; font-weight: 700; color: #00756A;
     height: 18px; line-height: 18px; padding-top: 1px;
@@ -781,6 +792,7 @@
     font-variant-numeric: tabular-nums;
   }
   .dsr-bar-pct.inc { color: #364D99; }
+  .dsr-bar-pct.inc.over { color: #C23B5A; }
   .dsr-date {
     text-align: right; font-size: 13.5px; font-weight: 600; color: #222222;
     margin-top: 7px; line-height: 1.25; font-variant-numeric: tabular-nums;
@@ -3018,6 +3030,8 @@ function getSummaryData() {
   const wishWon = Number(state.rev.wishAmount) || 0;
   const isWishMode = wishWon > 0;
   const targetLoanWon = isWishMode ? wishWon : maxLoanWon;
+  // 안내서 판정 기준 한도: 총대출액 1억원 이하 특례가 걸리면 70%, 아니면 선택한 규제 한도
+  const effectiveLimit = window._lastSub100 ? 70 : state.limit;
   const revRawYears = Number(state.rev.years);
   const revRawRate = Number(state.rev.rate);
   const hasRev = state.rev.rate !== '' && !isNaN(revRawRate) && revRawYears > 0;
@@ -3044,6 +3058,9 @@ function getSummaryData() {
       newMonthlyWon = calcNewMonthlyPayment(targetLoanWon, revRawRate, revCappedYears, state.rev.repay);
     }
   }
+
+  // 희망금액 기준 DSR이 유효 한도를 넘으면 안내서에 한도 초과 안내를 붙인다
+  const isOverLimit = isWishMode && hasRev && totalInc > 0 && projDsr > effectiveLimit;
 
   const nowD = new Date();
   const ymd = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`;
@@ -3076,6 +3093,8 @@ function getSummaryData() {
 
   return {
     limit: state.limit,
+    effectiveLimit,
+    isOverLimit,
     totalInc,
     incomeText,
     currentDsr: window._lastCurrentDsr || 0,
@@ -3133,13 +3152,38 @@ function fitCondValueSize(kText, vText, availW) {
   return size;
 }
 
+// 안내서 상단 안내 문구 — 정상 범위 / 희망금액이 DSR 한도를 넘었을 때
+const SUMMARY_NOTE_LINES = [
+  '※ 안내된 대출 가능금액은 스트레스 금리를 반영한 DSR 기준 대출',
+  '가능금액으로, 신용평가 없이 입력 조건을 기준으로 한 단순 예상치이며',
+  '실제 대출 가능금액과 금리는 심사 결과에 따라 달라질 수 있습니다.'
+];
+const SUMMARY_NOTE_LINES_OVER = [
+  '※ 안내된 금액은 스트레스 금리를 반영한 단순 예상치이며,',
+  '희망금액이 DSR 한도를 초과하여 한도 조정이나 부채 상환이 필요합니다.'
+];
+function summaryNoteLines(d) {
+  return d && d.isOverLimit ? SUMMARY_NOTE_LINES_OVER : SUMMARY_NOTE_LINES;
+}
+// 금액 바로 아래 빨간 안내 줄(한도 초과일 때만)
+function summaryOverNoteText(d) {
+  if (!d || !d.isOverLimit) return '';
+  const base = `※ DSR ${d.effectiveLimit}% 기준 초과`;
+  return d.maxLoanWon > 0
+    ? `${base} · 최대 가능액 ${d.maxLoanWon.toLocaleString('ko-KR')}원`
+    : `${base} · 추가 한도 없음`;
+}
+
 function buildSummaryText() {
   const d = getSummaryData();
   if (!d) return '';
   const amtTitle = d.isWishMode ? '신청 희망 금액' : '신청 가능 예상 금액';
+  const amtLine = d.isOverLimit
+    ? `• ${amtTitle} : ${d.maxLoanText} (한도 초과 · 최대 가능액 ${d.maxLoanWon > 0 ? `약 ${formatWonShort(d.maxLoanWon)}` : '없음'} · 예상 총 DSR ${d.totalDsrText})`
+    : `• ${amtTitle} : ${d.maxLoanText} (예상 총 DSR ${d.totalDsrText})`;
   const lines = [
-    `[DSR 산출 안내서 · DSR ${d.sub100 ? 70 : d.limit}% 기준]`,
-    `• ${amtTitle} : ${d.maxLoanText} (예상 총 DSR ${d.totalDsrText})`,
+    `[DSR 산출 안내서 · DSR ${d.effectiveLimit}% 기준]`,
+    amtLine,
     `• 연소득 : ${d.incomeText}`,
   ];
   if (d.debts.length === 0) {
@@ -3225,10 +3269,11 @@ function updateSummaryBox() {
         <div class="dsr-sheet">
           <div class="dsr-main">
             <div class="dsr-top">
-              <div class="dsr-amt-label">${amtLabel}</div>
+              <div class="dsr-amt-head"><span class="dsr-amt-label">${amtLabel}</span>${d.isOverLimit ? '<span class="dsr-over-badge">한도 초과</span>' : ''}</div>
               <div class="dsr-val">${esc(amtDisplay)}</div>
+              ${d.isOverLimit ? `<div class="dsr-over-note">${esc(summaryOverNoteText(d))}</div>` : ''}
               <div class="dsr-div"></div>
-              <div class="dsr-note"><span class="dsr-note-line">※ 안내된 대출 가능금액은 스트레스 금리를 반영한 DSR 기준 대출</span><span class="dsr-note-line">가능금액으로, 신용평가 없이 입력 조건을 기준으로 한 단순 예상치이며</span><span class="dsr-note-line">실제 대출 가능금액과 금리는 심사 결과에 따라 달라질 수 있습니다.</span></div>
+              <div class="dsr-note">${summaryNoteLines(d).map(ln => `<span class="dsr-note-line">${esc(ln)}</span>`).join('')}</div>
             </div>
             <div class="dsr-bars">
               <div class="dsr-bar-row">
@@ -3237,9 +3282,9 @@ function updateSummaryBox() {
                 <span class="dsr-bar-pct">${d.currentDsr.toFixed(2)}%</span>
               </div>
               <div class="dsr-bar-row">
-                <span class="dsr-bar-lbl inc">신청건 포함 DSR</span>
-                <div class="dsr-bar-track"><div class="dsr-bar-inc" style="width:${incW}%"></div></div>
-                <span class="dsr-bar-pct inc">${d.projDsr.toFixed(2)}%</span>
+                <span class="dsr-bar-lbl inc${d.isOverLimit ? ' over' : ''}">신청건 포함 DSR</span>
+                <div class="dsr-bar-track"><div class="dsr-bar-inc${d.isOverLimit ? ' over' : ''}" style="width:${incW}%"></div></div>
+                <span class="dsr-bar-pct inc${d.isOverLimit ? ' over' : ''}">${d.projDsr.toFixed(2)}%</span>
               </div>
             </div>
           </div>
@@ -3329,16 +3374,32 @@ function fitDsrSheetText(sheet) {
       note.style.fontSize = `${next.toFixed(2)}px`;
     }
   }
+  const head = sheet.querySelector('.dsr-amt-head');
   const label = sheet.querySelector('.dsr-amt-label');
   if (label) {
     label.style.fontSize = '';
+    // `한도 초과` 배지가 붙으면 그 폭만큼을 빼고 제목 폭을 맞춘다
+    const badge = head ? head.querySelector('.dsr-over-badge') : null;
+    const room = Math.max(120, avail - (badge ? badge.offsetWidth + 7 : 0));
     for (let i = 0; i < 4; i++) {
       const nat = label.scrollWidth;
-      if (nat <= avail + 0.5) break;
+      if (nat <= room + 0.5) break;
       const cur = parseFloat(getComputedStyle(label).fontSize) || 21.5;
-      const next = Math.max(15, cur * (avail / nat));
+      const next = Math.max(15, cur * (room / nat));
       if (Math.abs(next - cur) < 0.02) break;
       label.style.fontSize = `${next.toFixed(2)}px`;
+    }
+  }
+  const overNote = sheet.querySelector('.dsr-over-note');
+  if (overNote) {
+    overNote.style.fontSize = '';
+    for (let i = 0; i < 4; i++) {
+      const nat = overNote.scrollWidth;
+      if (nat <= avail + 0.5) break;
+      const cur = parseFloat(getComputedStyle(overNote).fontSize) || 13.5;
+      const next = Math.max(10.4, cur * (avail / nat));
+      if (Math.abs(next - cur) < 0.02) break;
+      overNote.style.fontSize = `${next.toFixed(2)}px`;
     }
   }
 }
@@ -3469,11 +3530,8 @@ function renderSummaryCanvas(d) {
   const CARD_W = DW - (PAD + WP) * 2;
   const ROW_W = CARD_W;
 
-  const NOTE_LINES = [
-    '※ 안내된 대출 가능금액은 스트레스 금리를 반영한 DSR 기준 대출',
-    '가능금액으로, 신용평가 없이 입력 조건을 기준으로 한 단순 예상치이며',
-    '실제 대출 가능금액과 금리는 심사 결과에 따라 달라질 수 있습니다.'
-  ];
+  const NOTE_LINES = summaryNoteLines(d);
+  const OVER_NOTE = summaryOverNoteText(d);
   const BLUE = '※ 실제 대출 가능금액은 LTV 등의 규제 및 개별 상품의 한도에 따라 달라질 수 있습니다.';
 
   const amtLabel = d.isWishMode ? 'DSR 기준 주택담보대출 희망금액' : 'DSR 기준 주택담보대출 가능금액';
@@ -3506,15 +3564,27 @@ function renderSummaryCanvas(d) {
     return maxW > availW ? base * (availW / maxW) : base;
   };
   const innerAvail = CARD_W - 2 - 12;
-  const labelSize = fitSize(21.5, 700, [amtLabel], innerAvail);
+  // `한도 초과` 배지 크기(그림자·테두리 없는 알약) — 제목과 같은 줄에 붙는다
+  probe.font = font(12.5, 700);
+  const overBadgeW = d.isOverLimit ? probe.measureText('한도 초과').width + 16 : 0;
+  const labelRoom = d.isOverLimit ? innerAvail - (overBadgeW + 7) : innerAvail;
+  const labelSize = fitSize(21.5, 700, [amtLabel], labelRoom);
+  const valSize = 30;
+  probe.font = font(labelSize, 700);
+  const headLabelW = probe.measureText(amtLabel).width;
+  const overBadgeH = 12.5 * 1.4 + 4;
   const noteSize = fitSize(13.3, 500, NOTE_LINES, innerAvail);
+  const overSize = OVER_NOTE ? fitSize(13.5, 700, [OVER_NOTE], innerAvail) : 0;
   const blueSize = fitSize(12.4, 600, [BLUE], CARD_W);
 
   const labelH = labelSize * 1.25;
-  const valH = 30 * 1.18;
+  const headRowH = d.isOverLimit ? Math.max(labelH, overBadgeH) : labelH;
+  const valH = valSize * 1.18;
+  const overH = OVER_NOTE ? overSize * 1.3 : 0;
+  const overGap = OVER_NOTE ? 6 : 0;
   const noteLH = noteSize * 1.44;
   const noteH = noteLH * NOTE_LINES.length;
-  const topH = 13 + labelH + 4 + valH + 8 + 1 + 8 + noteH + 11;
+  const topH = 13 + headRowH + 4 + valH + overGap + overH + 8 + 1 + 8 + noteH + 11;
   const barsH = 11 + 18 + 8 + 18 + 11;
   const cardH = 2 + topH + barsH;
 
@@ -3628,10 +3698,26 @@ function renderSummaryCanvas(d) {
     const inX = CARD_X + 1;
     const inW = CARD_W - 2;
     let ty = cardTop + 1;
-    txt(amtLabel, CARD_X + CARD_W / 2, ty + 13 + labelH / 2, font(labelSize, 700), INK, 'center');
-    txt(amtDisplay, CARD_X + CARD_W / 2, ty + 13 + labelH + 4 + valH / 2, font(30, 800), ROSE, 'center');
-    if (paint) fillRect(CARD_X + CARD_W / 2 - 20, ty + 13 + labelH + 4 + valH + 8, 40, 1, '#B8C0CC');
-    const noteTop = ty + 13 + labelH + 4 + valH + 8 + 1 + 8;
+    const rowMid = ty + 13 + headRowH / 2;
+    if (d.isOverLimit && overBadgeW > 0) {
+      const totalW = headLabelW + 7 + overBadgeW;
+      let lx = CARD_X + CARD_W / 2 - totalW / 2;
+      txt(amtLabel, lx, rowMid, font(labelSize, 700), INK);
+      lx += headLabelW + 7;
+      box(lx, rowMid - overBadgeH / 2, overBadgeW, overBadgeH, '#FEE2E2', null, overBadgeH / 2);
+      txt('한도 초과', lx + overBadgeW / 2, rowMid, font(12.5, 700), ROSE, 'center');
+    } else {
+      txt(amtLabel, CARD_X + CARD_W / 2, rowMid, font(labelSize, 700), INK, 'center');
+    }
+    const valTop = ty + 13 + headRowH + 4;
+    txt(amtDisplay, CARD_X + CARD_W / 2, valTop + valH / 2, font(valSize, 800), ROSE, 'center');
+    let afterVal = valTop + valH;
+    if (OVER_NOTE) {
+      txt(OVER_NOTE, CARD_X + CARD_W / 2, afterVal + overGap + overH / 2, font(overSize, 700), ROSE, 'center');
+      afterVal += overGap + overH;
+    }
+    if (paint) fillRect(CARD_X + CARD_W / 2 - 20, afterVal + 8, 40, 1, '#B8C0CC');
+    const noteTop = afterVal + 8 + 1 + 8;
     NOTE_LINES.forEach((ln, i) => {
       txt(ln, CARD_X + CARD_W / 2, noteTop + noteLH * (i + 0.5), font(noteSize, 500), INK, 'center');
     });
@@ -3663,7 +3749,7 @@ function renderSummaryCanvas(d) {
       txt(pctText, pctX, mid, font(16.5, 700), color, 'right');
     };
     barRow(row1Mid, '현재 DSR', '#00756A', `${d.currentDsr.toFixed(2)}%`, curW, barsTop + 11, '#009B8A');
-    barRow(row2Mid, '신청건 포함 DSR', '#364D99', `${d.projDsr.toFixed(2)}%`, incW, barsTop + 11 + 18 + 8, '#4C68BC');
+    barRow(row2Mid, '신청건 포함 DSR', d.isOverLimit ? ROSE : '#364D99', `${d.projDsr.toFixed(2)}%`, incW, barsTop + 11 + 18 + 8, d.isOverLimit ? ROSE : '#4C68BC');
 
     // ── 조회 기준일
     let yTop = cardTop + cardH + 7;
@@ -3712,11 +3798,11 @@ function renderSummaryCanvas(d) {
     const sw = ROW_W - 2 - 22;
     const headTop = sTop + 1 + 11;
     txt('예상 상환 스케줄 (1~6개월)', sx, headTop + 12, font(17.5, 700), INK);
-    const badgeTxt = d.repayBadge;
+    const schedBadgeTxt = d.repayBadge;
     ctx.font = font(14, 700);
-    const badgeW = ctx.measureText(badgeTxt).width + 22;
-    box(sx + sw - badgeW, headTop, badgeW, 24, '#DCF2EF', null, 12);
-    txt(badgeTxt, sx + sw - badgeW / 2, headTop + 12, font(14, 700), '#00756A', 'center');
+    const schedBadgeW = ctx.measureText(schedBadgeTxt).width + 22;
+    box(sx + sw - schedBadgeW, headTop, schedBadgeW, 24, '#DCF2EF', null, 12);
+    txt(schedBadgeTxt, sx + sw - schedBadgeW / 2, headTop + 12, font(14, 700), '#00756A', 'center');
 
     const c1 = sx + sw * 0.42;
     const c2 = sx + sw * 0.70;
