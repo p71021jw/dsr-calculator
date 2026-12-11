@@ -3179,7 +3179,7 @@ function buildSummaryText() {
   if (!d) return '';
   const amtTitle = d.isWishMode ? '신청 희망 금액' : '신청 가능 예상 금액';
   const amtLine = d.isOverLimit
-    ? `• ${amtTitle} : ${d.maxLoanText} (한도 초과 · 최대 가능액 ${d.maxLoanWon > 0 ? `약 ${formatWonShort(d.maxLoanWon)}` : '없음'} · 예상 총 DSR ${d.totalDsrText})`
+    ? `• ${amtTitle} : ${d.maxLoanText} (한도 초과 · ${d.maxLoanWon > 0 ? `최대 가능액 약 ${formatWonShort(d.maxLoanWon)}` : '추가 한도 없음'} · 예상 총 DSR ${d.totalDsrText})`
     : `• ${amtTitle} : ${d.maxLoanText} (예상 총 DSR ${d.totalDsrText})`;
   const lines = [
     `[DSR 산출 안내서 · DSR ${d.effectiveLimit}% 기준]`,
