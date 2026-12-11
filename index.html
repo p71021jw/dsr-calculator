@@ -3087,7 +3087,8 @@ function getSummaryData() {
       text: principal > 0 ? `${catName} ${principal.toLocaleString('ko-KR')}원` : catName
     });
   });
-  const schedule = (hasRev && targetLoanWon > 0)
+  // 한도 초과 안내서에는 실행할 수 없는 금액의 상환 스케줄을 넣지 않는다(고객 혼동 방지)
+  const schedule = (hasRev && targetLoanWon > 0 && !isOverLimit)
     ? buildScheduleRows(targetLoanWon, revRawRate, revCappedYears, repayValue)
     : [];
 
