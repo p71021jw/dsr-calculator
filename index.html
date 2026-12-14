@@ -2571,7 +2571,7 @@ function renderLoans() {
           <div class="field">
             <div class="field-label"><span>물건지</span></div>
             <select ${dis} onchange="updateLoan(${loan.id}, 'stressRegion', this.value)">
-              <option value="local" ${loanRegion === 'local' ? 'selected' : ''}>지방 (비규제)</option>
+              <option value="local" ${loanRegion === 'local' ? 'selected' : ''}>지방·비규제지역</option>
               <option value="metro" ${loanRegion === 'metro' ? 'selected' : ''}>수도권·규제지역</option>
             </select>
           </div>
