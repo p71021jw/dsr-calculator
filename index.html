@@ -254,7 +254,7 @@
   .gauge-legend {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
     font-size: 11px;
     color: var(--text-sub);
     margin-bottom: 10px;
@@ -1675,7 +1675,10 @@
         <span id="legendNowItems" style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;"><span><i id="legendNowDot" class="legend-dot" style="background:var(--ok);"></i>현재</span></span>
         <span id="legendProjWrap"><i class="legend-dot" style="background:#38bdf8;"></i>가능액 반영</span>
       </div>
-      <span id="legendProjLoan" style="font-family:var(--sans); font-variant-numeric:tabular-nums; letter-spacing:-0.02em; font-weight:700; color:var(--accent); flex-shrink:0; white-space:nowrap; margin-left:auto;">+0원 가능</span>
+      <div id="legendProjLoanWrap" style="display:flex; flex-direction:column; align-items:flex-end; gap:2px; margin-left:auto; flex-shrink:0; text-align:right;">
+        <span id="legendProjLoan" style="font-family:var(--sans); font-variant-numeric:tabular-nums; letter-spacing:-0.02em; font-weight:700; color:var(--accent); white-space:nowrap;">+0원 가능</span>
+        <span id="legendProjLoanMax" style="display:none; font-family:var(--sans); font-variant-numeric:tabular-nums; letter-spacing:-0.02em; font-weight:600; font-size:10.5px; color:var(--text-muted); white-space:nowrap;">(최대 가능 약 0원)</span>
+      </div>
     </div>
     <div class="summary-grid">
       <div class="stat-box">
@@ -2853,6 +2856,7 @@ function recalculate() {
   const legendNowDot = document.getElementById('legendNowDot');
   const legendProjWrap = document.getElementById('legendProjWrap');
   const legendProjLoan = document.getElementById('legendProjLoan');
+  const legendProjLoanMax = document.getElementById('legendProjLoanMax');
 
   const hasProj = targetLoanWon > 0 && incomeWon > 0 && hasRevInputs;
   const showMarkers = !isIdle && (annualSum > 0 || hasProj);
@@ -2938,11 +2942,19 @@ function recalculate() {
     legendProjWrap.style.display = '';
     if (isWishMode) {
       const over = projDsr > effectiveLimit;
-      legendProjLoan.textContent = `희망 약 ${formatWonShort(targetLoanWon)}${over ? ' (초과)' : ''}`;
+      legendProjLoan.textContent = over
+        ? `약 ${formatWonShort(targetLoanWon)} (초과)`
+        : `약 ${formatWonShort(targetLoanWon)} 가능`;
       legendProjLoan.style.color = over ? 'var(--danger)' : 'var(--accent)';
+      // 신청금액 입력 시: 위 문구 바로 아래 줄에 최대 가능액을 작게 안내
+      legendProjLoanMax.textContent = maxLoanWon > 0
+        ? `(최대 가능 약 ${formatWonShort(maxLoanWon)})`
+        : '(최대 가능 없음)';
+      legendProjLoanMax.style.display = '';
     } else {
       legendProjLoan.textContent = `약 ${formatWonShort(targetLoanWon)} 가능`;
       legendProjLoan.style.color = 'var(--accent)';
+      legendProjLoanMax.style.display = 'none';
     }
 
     markerProj.style.display = '';
@@ -2958,6 +2970,7 @@ function recalculate() {
     legendProjWrap.style.display = 'none';
     legendProjLoan.textContent = dsr >= effectiveLimit ? '예상 가능액 없음' : '예상 가능액 0원';
     legendProjLoan.style.color = 'var(--text-muted)';
+    legendProjLoanMax.style.display = 'none';
     markerProj.style.display = 'none';
   }
   layoutGaugeMarkers();
