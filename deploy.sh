@@ -54,11 +54,18 @@ if ('serviceWorker' in navigator) {
 </body>"""
 out = src.replace('<meta name="color-scheme" content="light dark">', pwa_head, 1).replace('</body>', pwa_sw, 1)
 
-if 'https://kbland.kr/main/quickPriceSearch?buildingType=apartment&district=2729000000' not in out:
+# 미니앱 원본은 순수 웹 주소(quickPriceSearch)를 유지하고, PWA 빌드본에서만 /se/l/cp 브릿지 링크로 바꾼다.
+kb_old = 'href="https://kbland.kr/main/quickPriceSearch?buildingType=apartment&district=2729000000"'
+kb_new = 'href="https://kbland.kr/se/l/cp?buildingType=apartment&district=2729000000"'
+if out.count(kb_old) != 1:
+    raise SystemExit("KB_LINK_PATCH_FAILED: KB시세 링크를 정확히 1곳에서 찾지 못했습니다(발견 %d곳)." % out.count(kb_old))
+out = out.replace(kb_old, kb_new, 1)
+
+if 'https://kbland.kr/se/l/cp?buildingType=apartment&district=2729000000' not in out:
     raise SystemExit("KB_LINK_CHECK_FAILED: 새 KB시세 URL이 확인되지 않습니다.")
 
 Path("$DIR/index.html").write_text(out, encoding="utf-8")
-print("KB시세 링크 -> https://kbland.kr/main/quickPriceSearch?buildingType=apartment&district=2729000000 반영 완료")
+print("PWA KB시세 링크 -> https://kbland.kr/se/l/cp?buildingType=apartment&district=2729000000 반영 완료")
 PY
 
 echo "== 1) 저장소 접근 확인 =="
