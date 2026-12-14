@@ -1342,6 +1342,271 @@
     border-radius: 10px;
     padding: 9px 10px;
   }
+
+  /* ── 카드 헤더 유틸리티 (KB시세 · 계산기) ───────────────────── */
+  .card-title-row.has-tools {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .header-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .utility-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 26px;
+    padding: 3px 8px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-sub);
+    color: var(--text-sub);
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: normal;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .utility-btn:active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .utility-btn svg {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  /* ── 사칙연산 계산기 (삼성 One UI 스타일) ───────────────────── */
+  .calc-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(0, 0, 0, 0.56);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .calc-backdrop.open { display: flex; }
+
+  @media (prefers-color-scheme: dark) {
+    .calc-backdrop { background: rgba(0, 0, 0, 0.74); }
+  }
+
+  .calc-sheet {
+    --calc-bg: #f1f3f4;
+    --calc-key: #ffffff;
+    --calc-key-text: #16191a;
+    --calc-op: #dadee1;
+    --calc-op-text: #16191a;
+    --calc-coral: #ff5a4e;
+    --calc-green: #21bf73;
+    --calc-value: #16191a;
+    --calc-expr: #7b8488;
+    --calc-key-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    width: 100%;
+    max-width: 352px;
+    background: var(--calc-bg);
+    color: var(--calc-value);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.30);
+    padding: 12px 14px 16px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .calc-sheet {
+      --calc-bg: #17191a;
+      --calc-key: #26292a;
+      --calc-key-text: #eef2f3;
+      --calc-op: #43484a;
+      --calc-op-text: #eef2f3;
+      --calc-coral: #ff6f63;
+      --calc-green: #21bf73;
+      --calc-value: #f2f5f5;
+      --calc-expr: #889194;
+      --calc-key-shadow: none;
+    }
+  }
+
+  .calc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+
+  .calc-title {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--calc-expr);
+  }
+
+  .calc-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .calc-copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    padding: 3px 11px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--calc-key);
+    color: var(--calc-key-text);
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: normal;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: var(--calc-key-shadow);
+  }
+
+  .calc-copy.done {
+    color: var(--calc-green);
+  }
+
+  .calc-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--calc-expr);
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: normal;
+    cursor: pointer;
+  }
+
+  .calc-close:active { background: var(--calc-op); }
+
+  .calc-display {
+    padding: 6px 4px 10px;
+    text-align: right;
+    min-height: 74px;
+  }
+
+  .calc-expr {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--calc-expr);
+    min-height: 17px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .calc-value {
+    margin-top: 2px;
+    user-select: text;
+    -webkit-user-select: text;
+    font-family: var(--sans);
+    font-size: 38px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--calc-value);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .calc-value::-webkit-scrollbar { display: none; }
+
+  .calc-keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .calc-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--calc-key);
+    color: var(--calc-key-text);
+    font-family: var(--sans);
+    font-size: 25px;
+    font-weight: 500;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    box-shadow: var(--calc-key-shadow);
+  }
+
+  .calc-key:active { filter: brightness(0.94); }
+
+  .calc-key.op {
+    background: var(--calc-op);
+    color: var(--calc-op-text);
+    font-size: 27px;
+    font-weight: 500;
+  }
+
+  .calc-key.op.active {
+    background: var(--calc-green);
+    color: #ffffff;
+  }
+
+  .calc-key.fn { font-size: 22px; font-weight: 600; }
+
+  .calc-key.fn.danger {
+    color: var(--calc-coral);
+    font-size: 24px;
+  }
+
+  .calc-key.eq {
+    background: var(--calc-green);
+    color: #ffffff;
+    font-size: 27px;
+  }
+
+  .calc-key svg { display: block; }
+
 </style>
 </head>
 <body>
@@ -1478,9 +1743,13 @@
 
       <!-- Reverse Max Limit Calculator -->
       <section class="card">
-        <div class="card-title-row" style="margin-bottom:10px;">
+        <div class="card-title-row has-tools" style="margin-bottom:10px;">
           <h2 class="card-title" style="line-height:1.2;">신규 주담대 계산</h2>
-          <button type="button" id="clearRevBtn" class="btn-ghost" style="display:inline-flex; align-items:center; justify-content:center; padding:4px 10px; font-size:11.5px; line-height:normal; color:var(--danger); border:1px solid var(--danger); background:var(--surface); border-radius:999px; font-weight:700; white-space:nowrap; flex-shrink:0;" onclick="clearRevInputs()">조건초기화</button>
+          <div class="header-tools">
+            <a class="utility-btn" href="https://kbland.kr/map" target="_blank" rel="noopener noreferrer" title="KB부동산 시세 지도">KB시세</a>
+            <button type="button" class="utility-btn" onclick="openCalc()" aria-haspopup="dialog" title="사칙연산 계산기">계산기</button>
+            <button type="button" id="clearRevBtn" class="btn-ghost" style="display:inline-flex; align-items:center; justify-content:center; padding:4px 10px; font-size:11.5px; line-height:normal; color:var(--danger); border:1px solid var(--danger); background:var(--surface); border-radius:999px; font-weight:700; white-space:nowrap; flex-shrink:0;" onclick="clearRevInputs()">조건초기화</button>
+          </div>
         </div>
         <div class="field" style="margin-bottom:8px;">
           <div class="field-label">
@@ -4367,7 +4636,309 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     closeStressModal();
     closeSummaryModal();
+    closeCalc();
   }
+});
+
+/* ── 사칙연산 계산기 (DSR 계산과 무관한 독립 도구) ───────────── */
+const calcState = { cur: null, prev: null, op: null, justEval: false, expr: '', error: false };
+let calcCopyTimer = null;
+
+function calcFmt(s) {
+  if (s === null || s === undefined || s === '') return '0';
+  const neg = s.charAt(0) === '-';
+  const body = neg ? s.slice(1) : s;
+  const parts = body.split('.');
+  const intPart = (parts[0] || '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' : '') + intPart + (parts.length > 1 ? '.' + parts[1] : '');
+}
+
+function calcNum(s) {
+  const n = parseFloat(s === null || s === '' ? '0' : s);
+  return isFinite(n) ? n : 0;
+}
+
+function calcRound(x) {
+  if (!isFinite(x)) return x;
+  return Math.round(x * 1e10) / 1e10;
+}
+
+function calcNumToStr(n) {
+  if (!isFinite(n)) return '0';
+  const r = calcRound(n);
+  let s = String(r);
+  if (s.indexOf('e') >= 0 || s.indexOf('E') >= 0) s = r.toFixed(8).replace(/\.?0+$/, '');
+  return s === '' ? '0' : s;
+}
+
+function calcApply(a, b, op) {
+  if (op === '+') return calcRound(a + b);
+  if (op === '−') return calcRound(a - b);
+  if (op === '×') return calcRound(a * b);
+  if (op === '÷') return b === 0 ? NaN : calcRound(a / b);
+  return b;
+}
+
+function calcShown() {
+  if (calcState.cur !== null) return calcState.cur;
+  if (calcState.prev !== null) return calcNumToStr(calcState.prev);
+  return '0';
+}
+
+function calcUpdateExpr() {
+  const st = calcState;
+  if (st.justEval) return;
+  if (st.op !== null && st.prev !== null) {
+    st.expr = calcFmt(calcNumToStr(st.prev)) + ' ' + st.op + (st.cur !== null ? ' ' + calcFmt(st.cur) : '');
+  } else {
+    st.expr = '';
+  }
+}
+
+function calcRender() {
+  const st = calcState;
+  const valEl = document.getElementById('calcValue');
+  const exprEl = document.getElementById('calcExpr');
+  if (valEl) {
+    valEl.textContent = st.error ? '오류' : calcFmt(calcShown());
+    valEl.style.fontSize = '';
+    let size = parseFloat(getComputedStyle(valEl).fontSize) || 38;
+    let guard = 0;
+    while (valEl.scrollWidth > valEl.clientWidth + 1 && size > 19 && guard < 24) {
+      size -= 2;
+      valEl.style.fontSize = size + 'px';
+      guard++;
+    }
+    valEl.scrollLeft = valEl.scrollWidth;
+  }
+  if (exprEl) exprEl.textContent = st.error ? '0으로 나눌 수 없습니다' : st.expr;
+  const keys = document.querySelectorAll('#calcKeys .calc-key.op');
+  for (let i = 0; i < keys.length; i++) {
+    const on = !st.error && !st.justEval && st.op !== null && st.cur === null && keys[i].getAttribute('data-op') === st.op;
+    keys[i].classList.toggle('active', !!on);
+  }
+}
+
+function calcClear() {
+  calcState.cur = null;
+  calcState.prev = null;
+  calcState.op = null;
+  calcState.justEval = false;
+  calcState.expr = '';
+  calcState.error = false;
+  calcRender();
+}
+
+function calcResetEntry() {
+  const st = calcState;
+  st.cur = null;
+  st.prev = null;
+  st.op = null;
+  st.expr = '';
+  st.justEval = false;
+}
+
+function calcDigit(ch) {
+  const st = calcState;
+  if (st.error) calcClear();
+  if (st.justEval) calcResetEntry();
+  const base = st.cur === null ? '' : st.cur;
+  let next;
+  if (base === '' || base === '0') {
+    next = ch === '00' ? '0' : ch;
+  } else {
+    const count = base.replace('.', '').replace('-', '').length;
+    if (count + ch.length > 12) return;
+    next = base + ch;
+  }
+  st.cur = next;
+  calcUpdateExpr();
+  calcRender();
+}
+
+function calcDot() {
+  const st = calcState;
+  if (st.error) calcClear();
+  if (st.justEval) calcResetEntry();
+  const base = st.cur === null ? '0' : st.cur;
+  if (base.indexOf('.') >= 0) return;
+  st.cur = base + '.';
+  calcUpdateExpr();
+  calcRender();
+}
+
+function calcSetOp(op) {
+  const st = calcState;
+  if (st.error) calcClear();
+  if (st.justEval) {
+    st.justEval = false;
+    st.expr = '';
+    st.prev = calcNum(st.cur);
+    st.cur = null;
+    st.op = op;
+    calcUpdateExpr();
+    calcRender();
+    return;
+  }
+  if (st.op !== null && st.cur !== null) {
+    const r = calcApply(calcNum(st.prev), calcNum(st.cur), st.op);
+    if (!isFinite(r)) { st.error = true; calcRender(); return; }
+    st.prev = r;
+    st.cur = null;
+    st.op = op;
+  } else if (st.op === null) {
+    st.prev = calcNum(st.cur !== null ? st.cur : '0');
+    st.cur = null;
+    st.op = op;
+  } else {
+    st.op = op;
+  }
+  calcUpdateExpr();
+  calcRender();
+}
+
+function calcPercent() {
+  const st = calcState;
+  if (st.error) calcClear();
+  const base = st.cur !== null ? st.cur : calcShown();
+  const v = calcNum(base);
+  let r;
+  if (st.op === '+' || st.op === '−') {
+    r = calcRound(calcNum(st.prev) * v / 100);
+  } else {
+    r = calcRound(v / 100);
+  }
+  st.justEval = false;
+  st.cur = calcNumToStr(r);
+  calcUpdateExpr();
+  calcRender();
+}
+
+function calcEquals() {
+  const st = calcState;
+  if (st.error) { calcClear(); return; }
+  if (st.op === null || st.prev === null) {
+    st.expr = calcFmt(calcShown()) + ' =';
+    st.cur = calcNumToStr(calcNum(st.cur));
+    st.justEval = true;
+    calcRender();
+    return;
+  }
+  const a = calcNum(st.prev);
+  const bStr = st.cur !== null ? st.cur : calcNumToStr(a);
+  const r = calcApply(a, calcNum(bStr), st.op);
+  if (!isFinite(r)) { st.error = true; calcRender(); return; }
+  st.expr = calcFmt(calcNumToStr(a)) + ' ' + st.op + ' ' + calcFmt(bStr) + ' =';
+  st.cur = calcNumToStr(r);
+  st.prev = null;
+  st.op = null;
+  st.justEval = true;
+  calcRender();
+}
+
+function calcBack() {
+  const st = calcState;
+  if (st.error) { calcClear(); return; }
+  if (st.justEval) { calcClear(); return; }
+  if (st.cur === null) {
+    if (st.op !== null) {
+      st.op = null;
+      st.cur = st.prev !== null ? calcNumToStr(st.prev) : null;
+      st.prev = null;
+    }
+    calcUpdateExpr();
+    calcRender();
+    return;
+  }
+  let s = st.cur.slice(0, -1);
+  if (s === '' || s === '-') s = '0';
+  st.cur = s;
+  calcUpdateExpr();
+  calcRender();
+}
+
+function calcKey(k) {
+  if (/^[0-9]$/.test(k)) return calcDigit(k);
+  if (k === '00') return calcDigit('00');
+  if (k === '.') return calcDot();
+  if (k === 'C') return calcClear();
+  if (k === '⌫') return calcBack();
+  if (k === '%') return calcPercent();
+  if (k === '=') return calcEquals();
+  if (k === '÷' || k === '×' || k === '−' || k === '+') return calcSetOp(k);
+}
+
+function calcCopyFeedback(btn) {
+  if (!btn) return;
+  btn.classList.add('done');
+  btn.textContent = '복사됨';
+  if (calcCopyTimer) clearTimeout(calcCopyTimer);
+  calcCopyTimer = setTimeout(() => {
+    btn.classList.remove('done');
+    btn.textContent = '복사';
+    calcCopyTimer = null;
+  }, 1200);
+}
+
+function calcSelectValue() {
+  // 클립보드가 막힌 화면: 값만 선택해 두어 길게 눌러 복사할 수 있게 한다.
+  try {
+    const el = document.getElementById('calcValue');
+    if (!el) return;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  } catch (err) {}
+}
+
+function calcCopy() {
+  const btn = document.getElementById('calcCopyBtn');
+  if (calcState.error) return;
+  const txt = calcShown();
+  // 1) WebView 공통 경로: execCommand (사용자 탭 안에서 호출)
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.parentNode.removeChild(ta);
+    if (ok) { calcCopyFeedback(btn); return; }
+  } catch (err) {}
+  // 2) 막힌 화면: 값만 선택해 두고 길게 눌러 복사
+  calcSelectValue();
+}
+
+function openCalc() {
+  const b = document.getElementById('calcBackdrop');
+  if (!b) return;
+  calcClear();
+  b.classList.add('open');
+}
+
+function closeCalc(e) {
+  if (e && e.target && e.target.id !== 'calcBackdrop') return;
+  const b = document.getElementById('calcBackdrop');
+  if (b) b.classList.remove('open');
+}
+
+document.addEventListener('keydown', (e) => {
+  const b = document.getElementById('calcBackdrop');
+  if (!b || !b.classList.contains('open')) return;
+  if (e.key === 'Escape') { closeCalc(); return; }
+  if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calcKey('='); return; }
+  if (e.key === 'Backspace') { e.preventDefault(); calcKey('⌫'); return; }
+  if (/^[0-9]$/.test(e.key)) { calcKey(e.key); return; }
+  if (e.key === '.') { calcKey('.'); return; }
+  if (e.key === '%') { calcKey('%'); return; }
+  if (e.key === '+') { calcKey('+'); return; }
+  if (e.key === '-') { calcKey('−'); return; }
+  if (e.key === '*') { calcKey('×'); return; }
+  if (e.key === '/') { e.preventDefault(); calcKey('÷'); return; }
 });
 </script>
 
@@ -4453,6 +5024,44 @@ document.addEventListener('keydown', (e) => {
       • 7년 이하 만기(고정비중 70% 이상) 및 만기 고정형은 주기·혼합형 전 시기 <strong>0%</strong> (변동형은 17~40년과 동일, 오피스텔은 주담대 준용)<br>
       • 신용대출은 24.09.01부터 총 1억원 초과 시 1.50% (3~5년 미만 0.90%, 5년 이상 0%)<br>
       • 증액 없는 만기연장·당행대환 미적용, 타행대환은 신규 시점 기준
+    </div>
+  </div>
+</div>
+
+<div id="calcBackdrop" class="calc-backdrop" onclick="closeCalc(event)">
+  <div class="calc-sheet" role="dialog" aria-modal="true" aria-label="사칙연산 계산기">
+    <div class="calc-head">
+      <div class="calc-title">계산기</div>
+      <div class="calc-head-actions">
+        <button type="button" class="calc-copy" id="calcCopyBtn" onclick="calcCopy()">복사</button>
+        <button type="button" class="calc-close" onclick="closeCalc()" aria-label="닫기">✕</button>
+      </div>
+    </div>
+    <div class="calc-display">
+      <div id="calcExpr" class="calc-expr"></div>
+      <div id="calcValue" class="calc-value">0</div>
+    </div>
+    <div id="calcKeys" class="calc-keys">
+      <button type="button" class="calc-key fn danger" onclick="calcKey('C')" aria-label="전체 지우기">C</button>
+      <button type="button" class="calc-key fn danger" onclick="calcKey('⌫')" aria-label="한 글자 지우기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 4.5H19a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9.6L3 12z"/><path d="M12.8 9.4l5 5.2M17.8 9.4l-5 5.2"/></svg></button>
+      <button type="button" class="calc-key fn" onclick="calcKey('%')" aria-label="퍼센트">%</button>
+      <button type="button" class="calc-key op" data-op="÷" onclick="calcKey('÷')">÷</button>
+      <button type="button" class="calc-key" onclick="calcKey('7')">7</button>
+      <button type="button" class="calc-key" onclick="calcKey('8')">8</button>
+      <button type="button" class="calc-key" onclick="calcKey('9')">9</button>
+      <button type="button" class="calc-key op" data-op="×" onclick="calcKey('×')">×</button>
+      <button type="button" class="calc-key" onclick="calcKey('4')">4</button>
+      <button type="button" class="calc-key" onclick="calcKey('5')">5</button>
+      <button type="button" class="calc-key" onclick="calcKey('6')">6</button>
+      <button type="button" class="calc-key op" data-op="−" onclick="calcKey('−')">−</button>
+      <button type="button" class="calc-key" onclick="calcKey('1')">1</button>
+      <button type="button" class="calc-key" onclick="calcKey('2')">2</button>
+      <button type="button" class="calc-key" onclick="calcKey('3')">3</button>
+      <button type="button" class="calc-key op" data-op="+" onclick="calcKey('+')">+</button>
+      <button type="button" class="calc-key" onclick="calcKey('00')">00</button>
+      <button type="button" class="calc-key" onclick="calcKey('0')">0</button>
+      <button type="button" class="calc-key" onclick="calcKey('.')">.</button>
+      <button type="button" class="calc-key eq" onclick="calcKey('=')" aria-label="계산">=</button>
     </div>
   </div>
 </div>
