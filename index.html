@@ -4670,8 +4670,40 @@ document.addEventListener('keydown', (e) => {
 });
 
 /* ── 사칙연산 계산기 (DSR 계산과 무관한 독립 도구) ───────────── */
+const CALC_POPUP_STATE_KEY = 'dsr_calc_popup_state_v1';
 const calcState = { cur: null, prev: null, op: null, justEval: false, expr: '', error: false };
 let calcCopyTimer = null;
+
+// 팝업을 닫거나 창을 다시 열어도 직전 계산이 그대로 남도록 상태 전체를 저장·복원한다.
+function saveCalcState() {
+  try {
+    localStorage.setItem(CALC_POPUP_STATE_KEY, JSON.stringify({
+      cur: calcState.cur,
+      prev: calcState.prev,
+      op: calcState.op,
+      justEval: calcState.justEval,
+      expr: calcState.expr,
+      error: calcState.error
+    }));
+  } catch (err) {}
+}
+
+function loadCalcState() {
+  let raw = null;
+  try { raw = localStorage.getItem(CALC_POPUP_STATE_KEY); } catch (err) { return; }
+  if (!raw) return;
+  let s = null;
+  try { s = JSON.parse(raw); } catch (err) { return; }
+  if (!s || typeof s !== 'object') return;
+  calcState.cur = typeof s.cur === 'string' ? s.cur : null;
+  calcState.prev = (typeof s.prev === 'number' && isFinite(s.prev)) ? s.prev : null;
+  calcState.op = (typeof s.op === 'string' && (s.op === '+' || s.op === '−' || s.op === '×' || s.op === '÷')) ? s.op : null;
+  calcState.justEval = s.justEval === true;
+  calcState.expr = typeof s.expr === 'string' ? s.expr : '';
+  calcState.error = s.error === true;
+}
+
+loadCalcState();
 
 function calcFmt(s) {
   if (s === null || s === undefined || s === '') return '0';
@@ -4746,6 +4778,7 @@ function calcRender() {
     const on = !st.error && !st.justEval && st.op !== null && st.cur === null && keys[i].getAttribute('data-op') === st.op;
     keys[i].classList.toggle('active', !!on);
   }
+  saveCalcState();
 }
 
 function calcClear() {
@@ -4945,8 +4978,9 @@ function calcCopy() {
 function openCalc() {
   const b = document.getElementById('calcBackdrop');
   if (!b) return;
-  calcClear();
   b.classList.add('open');
+  // 초기화하지 않고 저장해 둔 직전 계산 상태를 그대로 그린다(C를 눌러야 0으로 돌아간다).
+  calcRender();
 }
 
 function closeCalc(e) {
