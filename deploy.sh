@@ -45,14 +45,14 @@ pwa_head = """<meta name="color-scheme" content="light dark">
 })();
 </script>"""
 pwa_sw = """<script>
-// KB시세: 안드로이드가 아니면(데스크톱 등) 앱 실행 인텐트 대신 웹 지도로 연다.
+// KB시세: 안드로이드가 아니면(데스크톱 등) 앱 실행 인텐트 대신 공식 연결 링크로 연다.
 (function() {
   document.addEventListener('click', function(ev) {
-    var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="intent://map#Intent"]') : null;
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="intent://map"]') : null;
     if (!a) return;
     if (/Android/i.test(navigator.userAgent)) return;
     ev.preventDefault();
-    window.open('https://kbland.kr/map?xy=35.8299,128.5328,14', '_blank', 'noopener');
+    window.open('https://kbland.kr/se/l/cp?buildingType=apartment&district=2729000000', '_blank', 'noopener');
   }, true);
 })();
 </script>
@@ -66,20 +66,17 @@ if ('serviceWorker' in navigator) {
 </body>"""
 out = src.replace('<meta name="color-scheme" content="light dark">', pwa_head, 1).replace('</body>', pwa_sw, 1)
 
-# KB시세 버튼만 KB부동산 앱(com.kbstar.land)의 공식 커스텀 스킴(liivland://map) 인텐트로 바꿔 실행한다.
-# 미니앱 원본은 https: 링크 그대로 두고, PWA 빌드본에서만 치환한다.
-kb_old = 'href="https://kbland.kr/map?xy=35.8299,128.5328,14" target="_blank" rel="noopener noreferrer"'
-kb_new = 'href="intent://map#Intent;scheme=liivland;package=com.kbstar.land;S.browser_fallback_url=https%3A%2F%2Fkbland.kr%2Fmap%3Fxy%3D35.8299%2C128.5328%2C14;end"'
+# 미니앱은 https://kbland.kr/se/l/cp?... 유지, PWA 빌드본에서만 중간 웹페이지 없이 바로 앱(liivland://map)을 띄우도록 치환한다.
+kb_old = 'href="https://kbland.kr/se/l/cp?buildingType=apartment&district=2729000000" target="_blank" rel="noopener noreferrer"'
+kb_new = 'href="intent://map?buildingType=apartment&district=2729000000&detailType=BLANK&alarmHostPath=main%2FquickPriceSearch&danji=#Intent;scheme=liivland;package=com.kbstar.land;S.browser_fallback_url=https%3A%2F%2Fkbland.kr%2Fse%2Fl%2Fcp%3FbuildingType%3Dapartment%26district%3D2729000000;end"'
 if out.count(kb_old) != 1:
     raise SystemExit("KB_INTENT_PATCH_FAILED: KB시세 링크를 정확히 1곳에서 찾지 못했습니다(발견 %d곳)." % out.count(kb_old))
 out = out.replace(kb_old, kb_new, 1)
-if 'intent://map#Intent;scheme=liivland;package=com.kbstar.land;' not in out:
+if 'scheme=liivland;package=com.kbstar.land;' not in out:
     raise SystemExit("KB_INTENT_PATCH_FAILED: liivland 스킴 인텐트 치환 결과를 확인할 수 없습니다.")
-if 'intent:#Intent;package=' in out:
-    raise SystemExit("KB_INTENT_PATCH_FAILED: 예전 intent:#Intent URL이 남아 있습니다.")
 
 Path("$DIR/index.html").write_text(out, encoding="utf-8")
-print("KB시세 링크 -> intent://map (scheme=liivland, package=com.kbstar.land) 치환 완료")
+print("KB시세 링크 -> intent://map?... (scheme=liivland, 달서구 시세간편조회) 치환 완료")
 PY
 
 echo "== 1) 저장소 접근 확인 =="
