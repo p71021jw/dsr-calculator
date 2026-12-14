@@ -1427,7 +1427,13 @@
     border-radius: 22px;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.30);
     padding: 12px 14px 16px;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    scrollbar-width: none;
   }
+
+  .calc-sheet::-webkit-scrollbar { display: none; }
 
   @media (prefers-color-scheme: dark) {
     .calc-sheet {
@@ -1515,9 +1521,9 @@
     flex-direction: column;
     justify-content: flex-end;
     gap: 8px;
-    padding: 20px 6px 26px;
+    padding: 24px 6px 28px;
     text-align: right;
-    min-height: 124px;
+    min-height: 180px;
   }
 
   .calc-expr {
@@ -1610,6 +1616,18 @@
   }
 
   .calc-key svg { display: block; }
+
+  /* 낮은 화면(360x640 등)에서도 모달이 화면 밖으로 잘리지 않도록 압축 */
+  @media (max-height: 700px) {
+    .calc-sheet { padding: 10px 12px 12px; }
+    .calc-display {
+      min-height: 146px;
+      padding: 14px 6px 18px;
+      gap: 6px;
+    }
+    .calc-keys { gap: 8px; }
+    .calc-value { font-size: 34px; }
+  }
 
 </style>
 </head>
