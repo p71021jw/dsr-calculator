@@ -2025,7 +2025,8 @@ function getStressRate(loan, totalCreditAmount, region) {
 
   if (loan.category === 'mortgage' || loan.category === 'officetel') {
     if (!loan.rateType) return 0;
-    const isMetro = region === 'metro';
+    const effectiveRegion = loan.stressRegion || region || 'local';
+    const isMetro = effectiveRegion === 'metro';
     let base = 1.5;
     let stepRatio = 0.5;
     let useStage3Ratio = false;
@@ -2328,6 +2329,8 @@ function renderLoans() {
     const isMortgageLike = loan.category === 'mortgage' || loan.category === 'officetel';
     const stressStage = loan.stressStage || (isMortgageLike && !loan.rateType ? 'none' : 'current');
     const effRateType = loan.rateType || (isMortgageLike ? 'cycle5' : 'credit_under3');
+    const loanRegion = loan.stressRegion || state.region || 'local';
+    const showRegionSub = isMortgageLike && stressStage !== 'none' && stressStage !== 'stage1';
     const stressStageOpts = `
       <option value="none" ${stressStage === 'none' ? 'selected' : ''}>비대상 (~24.2.25)</option>
       <option value="stage1" ${stressStage === 'stage1' ? 'selected' : ''}>1단계 (24.2.26~24.8.31)</option>
@@ -2557,13 +2560,28 @@ function renderLoans() {
             ${stressStageOpts}
           </select>
         </div>
-        ${stressStage !== 'none' ? `
+        ${stressStage !== 'none' ? (showRegionSub ? `
+        <div class="row-2">
+          <div class="field">
+            <div class="field-label"><span>금리 유형</span></div>
+            <select ${dis} onchange="updateLoan(${loan.id}, 'rateType', this.value)">
+              ${rateTypeOpts}
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>물건지</span></div>
+            <select ${dis} onchange="updateLoan(${loan.id}, 'stressRegion', this.value)">
+              <option value="local" ${loanRegion === 'local' ? 'selected' : ''}>지방 (비규제)</option>
+              <option value="metro" ${loanRegion === 'metro' ? 'selected' : ''}>수도권·규제지역</option>
+            </select>
+          </div>
+        </div>` : `
         <div class="field">
           <div class="field-label"><span>금리 유형</span></div>
           <select ${dis} onchange="updateLoan(${loan.id}, 'rateType', this.value)">
             ${rateTypeOpts}
           </select>
-        </div>` : ''}
+        </div>`) : ''}
         ` : loan.category === 'nonhouse' ? `
         <div class="field" style="${stressStage !== 'none' ? 'margin-bottom:8px;' : ''}">
           <div class="field-label"><span>스트레스 DSR 적용</span><button ${dis} type="button" class="ref-btn" onclick="openStressModal()">기준표</button></div>
@@ -4403,6 +4421,7 @@ function updateLoan(id, field, value, skipRender) {
         years: loan.years,
         repay: loan.repay,
         stressStage: loan.stressStage,
+        stressRegion: loan.stressRegion,
         rateType: loan.rateType
       };
     }
@@ -4420,6 +4439,7 @@ function updateLoan(id, field, value, skipRender) {
       loan.years = cached.years ?? '';
       loan.repay = cached.repay ?? 'epi';
       loan.stressStage = cached.stressStage ?? (value === 'mortgage' ? 'none' : 'current');
+      loan.stressRegion = cached.stressRegion ?? (state.region || 'local');
       loan.rateType = cached.rateType ?? (value === 'mortgage' ? 'cycle5' : value === 'officetel' ? 'var' : 'credit_under3');
     } else {
       loan.amount = '';
@@ -4489,6 +4509,9 @@ function updateLoan(id, field, value, skipRender) {
     }
   } else {
     loan[field] = value;
+    if (field === 'stressStage' && value !== 'none' && value !== 'stage1' && !loan.stressRegion) {
+      loan.stressRegion = state.region || 'local';
+    }
   }
 
   saveKey(STORAGE_KEY_LOANS, state.loans);
