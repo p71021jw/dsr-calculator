@@ -1676,8 +1676,8 @@
         <span id="legendProjWrap"><i class="legend-dot" style="background:#38bdf8;"></i>가능액 반영</span>
       </div>
       <div id="legendProjLoanWrap" style="display:flex; flex-direction:column; align-items:flex-end; gap:2px; margin-left:auto; flex-shrink:0; text-align:right;">
-        <span id="legendProjLoan" style="font-family:var(--sans); font-variant-numeric:tabular-nums; letter-spacing:-0.02em; font-weight:700; color:var(--accent); white-space:nowrap;">+0원 가능</span>
-        <span id="legendProjLoanMax" style="display:none; font-family:var(--sans); font-variant-numeric:tabular-nums; letter-spacing:-0.02em; font-weight:600; font-size:10.5px; color:var(--text-muted); white-space:nowrap;">(최대 가능 약 0원)</span>
+        <span id="legendProjLoan" style="font-family:var(--sans); font-variant-numeric:tabular-nums; letter-spacing:-0.02em; font-weight:700; color:var(--accent); white-space:nowrap;">희망금액 0원 가능</span>
+        <span id="legendProjLoanMax" style="display:none; font-family:var(--sans); font-variant-numeric:tabular-nums; letter-spacing:-0.02em; font-weight:700; color:var(--accent); white-space:nowrap;">최대 약 0원 가능</span>
       </div>
     </div>
     <div class="summary-grid">
@@ -2943,13 +2943,13 @@ function recalculate() {
     if (isWishMode) {
       const over = projDsr > effectiveLimit;
       legendProjLoan.textContent = over
-        ? `약 ${formatWonShort(targetLoanWon)} (초과)`
-        : `약 ${formatWonShort(targetLoanWon)} 가능`;
+        ? `희망금액 ${formatWonShort(targetLoanWon)} (초과)`
+        : `희망금액 ${formatWonShort(targetLoanWon)} 가능`;
       legendProjLoan.style.color = over ? 'var(--danger)' : 'var(--accent)';
-      // 신청금액 입력 시: 위 문구 바로 아래 줄에 최대 가능액을 작게 안내
+      // 신청금액 입력 시: 위 문구 바로 아래 줄에 최대 가능액을 같은 폰트·색으로 안내
       legendProjLoanMax.textContent = maxLoanWon > 0
-        ? `(최대 가능 약 ${formatWonShort(maxLoanWon)})`
-        : '(최대 가능 없음)';
+        ? `최대 약 ${formatWonShort(maxLoanWon)} 가능`
+        : '최대 가능 없음';
       legendProjLoanMax.style.display = '';
     } else {
       legendProjLoan.textContent = `약 ${formatWonShort(targetLoanWon)} 가능`;
