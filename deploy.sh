@@ -54,11 +54,11 @@ if ('serviceWorker' in navigator) {
 </body>"""
 out = src.replace('<meta name="color-scheme" content="light dark">', pwa_head, 1).replace('</body>', pwa_sw, 1)
 
-if 'https://kbland.kr/se/l/cp?buildingType=apartment&district=2729000000' not in out:
+if 'https://kbland.kr/main/quickPriceSearch?buildingType=apartment&district=2729000000' not in out:
     raise SystemExit("KB_LINK_CHECK_FAILED: 새 KB시세 URL이 확인되지 않습니다.")
 
 Path("$DIR/index.html").write_text(out, encoding="utf-8")
-print("KB시세 링크 -> https://kbland.kr/se/l/cp?buildingType=apartment&district=2729000000 반영 완료")
+print("KB시세 링크 -> https://kbland.kr/main/quickPriceSearch?buildingType=apartment&district=2729000000 반영 완료")
 PY
 
 echo "== 1) 저장소 접근 확인 =="
