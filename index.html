@@ -1458,6 +1458,13 @@
     margin-bottom: 2px;
   }
 
+  .calc-head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
   .calc-title {
     font-family: var(--sans);
     font-size: 12.5px;
@@ -5053,9 +5060,11 @@ document.addEventListener('keydown', (e) => {
 <div id="calcBackdrop" class="calc-backdrop" onclick="closeCalc(event)">
   <div class="calc-sheet" role="dialog" aria-modal="true" aria-label="사칙연산 계산기">
     <div class="calc-head">
-      <div class="calc-title">계산기</div>
-      <div class="calc-head-actions">
+      <div class="calc-head-left">
+        <div class="calc-title">계산기</div>
         <button type="button" class="calc-copy" id="calcCopyBtn" onclick="calcCopy()">복사</button>
+      </div>
+      <div class="calc-head-actions">
         <button type="button" class="calc-close" onclick="closeCalc()" aria-label="닫기">✕</button>
       </div>
     </div>
