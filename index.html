@@ -1785,7 +1785,7 @@
         <div class="card-title-row has-tools" style="margin-bottom:10px;">
           <h2 class="card-title" style="line-height:1.2;">신규 주담대 계산</h2>
           <div class="header-tools">
-            <a class="utility-btn" href="intent://kbland.kr/map?xy=35.8299,128.5328,14#Intent;scheme=https;package=com.kbstar.land;S.browser_fallback_url=https%3A%2F%2Fkbland.kr%2Fmap%3Fxy%3D35.8299%2C128.5328%2C14;end" title="KB부동산 시세 지도">KB시세</a>
+            <a class="utility-btn" href="intent:#Intent;package=com.kbstar.land;S.browser_fallback_url=https%3A%2F%2Fkbland.kr%2Fmap%3Fxy%3D35.8299%2C128.5328%2C14;end" title="KB부동산 시세 지도">KB시세</a>
             <button type="button" class="utility-btn" onclick="openCalc()" aria-haspopup="dialog" title="사칙연산 계산기">계산기</button>
             <button type="button" id="clearRevBtn" class="btn-ghost" style="display:inline-flex; align-items:center; justify-content:center; padding:4px 10px; font-size:11.5px; line-height:normal; color:var(--danger); border:1px solid var(--danger); background:var(--surface); border-radius:999px; font-weight:700; white-space:nowrap; flex-shrink:0;" onclick="clearRevInputs()">조건초기화</button>
           </div>
@@ -5236,7 +5236,7 @@ document.addEventListener('keydown', (e) => {
 // KB시세: 안드로이드가 아니면(데스크톱 등) intent:// 대신 웹 지도로 연다.
 (function() {
   document.addEventListener('click', function(ev) {
-    var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="intent://kbland.kr"]') : null;
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="intent:#Intent"]') : null;
     if (!a) return;
     if (/Android/i.test(navigator.userAgent)) return;
     ev.preventDefault();
