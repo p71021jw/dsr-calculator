@@ -3178,7 +3178,7 @@ function summaryOverNoteText(d) {
 function buildSummaryText() {
   const d = getSummaryData();
   if (!d) return '';
-  const amtTitle = d.isWishMode ? '신청 희망 금액' : '신청 가능 예상 금액';
+  const amtTitle = d.isOverLimit ? '주택담보대출 희망금액' : '신청 가능 예상 금액';
   const amtLine = d.isOverLimit
     ? `• ${amtTitle} : ${d.maxLoanText} (한도 초과 · ${d.maxLoanWon > 0 ? `최대 가능액 약 ${formatWonShort(d.maxLoanWon)}` : '추가 한도 없음'} · 예상 총 DSR ${d.totalDsrText})`
     : `• ${amtTitle} : ${d.maxLoanText} (예상 총 DSR ${d.totalDsrText})`;
@@ -3229,7 +3229,7 @@ function updateSummaryBox() {
     bodyEl.innerHTML = '<div style="background:#FFFFFF;border-radius:18px;text-align:center;color:#6B7684;padding:28px 12px;font-size:13.5px;line-height:1.5;">연소득을 입력하면<br>결과를 확인할 수 있습니다.</div>';
   } else {
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const amtLabel = d.isWishMode ? 'DSR 기준 주택담보대출 희망금액' : 'DSR 기준 주택담보대출 가능금액';
+    const amtLabel = d.isOverLimit ? '주택담보대출 희망금액' : 'DSR 기준 주택담보대출 가능금액';
     const amtDisplay = !d.hasRev
       ? '조건 미입력'
       : (d.targetLoanWon > 0 ? `${d.targetLoanWon.toLocaleString('ko-KR')}원` : '0원');
@@ -3535,7 +3535,7 @@ function renderSummaryCanvas(d) {
   const OVER_NOTE = summaryOverNoteText(d);
   const BLUE = '※ 실제 대출 가능금액은 LTV 등의 규제 및 개별 상품의 한도에 따라 달라질 수 있습니다.';
 
-  const amtLabel = d.isWishMode ? 'DSR 기준 주택담보대출 희망금액' : 'DSR 기준 주택담보대출 가능금액';
+  const amtLabel = d.isOverLimit ? '주택담보대출 희망금액' : 'DSR 기준 주택담보대출 가능금액';
   const amtDisplay = !d.hasRev
     ? '조건 미입력'
     : (d.targetLoanWon > 0 ? `${d.targetLoanWon.toLocaleString('ko-KR')}원` : '0원');
