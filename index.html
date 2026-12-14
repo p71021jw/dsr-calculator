@@ -1418,6 +1418,7 @@
     --calc-green: #21bf73;
     --calc-value: #16191a;
     --calc-expr: #7b8488;
+    --calc-expr-text: #4b5563;
     --calc-key-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
     width: 100%;
     max-width: 352px;
@@ -1446,6 +1447,7 @@
       --calc-green: #21bf73;
       --calc-value: #f2f5f5;
       --calc-expr: #889194;
+      --calc-expr-text: #cbd5e1;
       --calc-key-shadow: none;
     }
   }
@@ -1527,23 +1529,27 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 8px;
-    padding: 16px 6px 24px;
+    gap: 6px;
+    padding: 14px 6px 20px;
     text-align: right;
     min-height: 180px;
   }
 
+  /* 삼성 계산기처럼 수식줄을 크게, 긴 계산식은 2~3줄로 이어서 보여 준다. */
   .calc-expr {
     font-family: var(--sans);
-    font-size: 13px;
+    font-size: 19px;
     font-weight: 500;
-    line-height: 1.3;
+    line-height: 1.35;
     letter-spacing: -0.01em;
-    color: var(--calc-expr);
-    min-height: 17px;
-    white-space: nowrap;
+    color: var(--calc-expr-text);
+    min-height: 1.35em;
+    max-height: 4.05em;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: anywhere;
     overflow: hidden;
-    text-overflow: ellipsis;
+    text-align: right;
     font-variant-numeric: tabular-nums;
   }
 
@@ -1630,8 +1636,9 @@
     .calc-display {
       min-height: 146px;
       padding: 12px 6px 16px;
-      gap: 6px;
+      gap: 5px;
     }
+    .calc-expr { font-size: 17px; }
     .calc-keys { gap: 8px; }
     .calc-value { font-size: 34px; }
   }
@@ -4671,7 +4678,7 @@ document.addEventListener('keydown', (e) => {
 
 /* ── 사칙연산 계산기 (DSR 계산과 무관한 독립 도구) ───────────── */
 const CALC_POPUP_STATE_KEY = 'dsr_calc_popup_state_v1';
-const calcState = { cur: null, prev: null, op: null, justEval: false, expr: '', error: false };
+const calcState = { cur: null, prev: null, op: null, justEval: false, expr: '', chain: '', entryInChain: false, error: false };
 let calcCopyTimer = null;
 
 // 팝업을 닫거나 창을 다시 열어도 직전 계산이 그대로 남도록 상태 전체를 저장·복원한다.
@@ -4683,6 +4690,8 @@ function saveCalcState() {
       op: calcState.op,
       justEval: calcState.justEval,
       expr: calcState.expr,
+      chain: calcState.chain,
+      entryInChain: calcState.entryInChain,
       error: calcState.error
     }));
   } catch (err) {}
@@ -4700,6 +4709,8 @@ function loadCalcState() {
   calcState.op = (typeof s.op === 'string' && (s.op === '+' || s.op === '−' || s.op === '×' || s.op === '÷')) ? s.op : null;
   calcState.justEval = s.justEval === true;
   calcState.expr = typeof s.expr === 'string' ? s.expr : '';
+  calcState.chain = typeof s.chain === 'string' ? s.chain : '';
+  calcState.entryInChain = s.entryInChain === true;
   calcState.error = s.error === true;
 }
 
@@ -4746,13 +4757,38 @@ function calcShown() {
   return '0';
 }
 
+// 수식줄에 보일 문자열: 지금까지 입력한 수식 전체(예: '12 × 5 + 8').
+function calcExprSource() {
+  const st = calcState;
+  let s = st.chain || '';
+  if (st.cur !== null && !st.entryInChain) {
+    const curTxt = calcFmt(st.cur);
+    s = s ? s + ' ' + curTxt : curTxt;
+  }
+  return s;
+}
+
 function calcUpdateExpr() {
   const st = calcState;
   if (st.justEval) return;
-  if (st.op !== null && st.prev !== null) {
-    st.expr = calcFmt(calcNumToStr(st.prev)) + ' ' + st.op + (st.cur !== null ? ' ' + calcFmt(st.cur) : '');
-  } else {
-    st.expr = '';
+  // 예전에 저장된 상태(chain 없음)도 중간 합계가 아니라 입력한 수식이 이어서 보이게 한다.
+  if (!st.chain && st.op !== null && st.prev !== null) {
+    st.chain = calcFmt(calcNumToStr(st.prev)) + ' ' + st.op;
+    st.entryInChain = false;
+  }
+  st.expr = calcExprSource();
+}
+
+// 수식이 3줄을 넘으면 앞쪽(오래된 계산)부터 줄여 최근 계산이 늘 보이게 한다.
+function calcFitExpr(el, txt) {
+  el.textContent = txt;
+  if (!txt) return;
+  if (el.scrollHeight <= el.clientHeight + 1) return;
+  const parts = txt.split(' ');
+  let i = 0;
+  while (i < parts.length - 1 && el.scrollHeight > el.clientHeight + 1) {
+    i++;
+    el.textContent = '… ' + parts.slice(i).join(' ');
   }
 }
 
@@ -4772,7 +4808,10 @@ function calcRender() {
     }
     valEl.scrollLeft = valEl.scrollWidth;
   }
-  if (exprEl) exprEl.textContent = st.error ? '0으로 나눌 수 없습니다' : st.expr;
+  if (exprEl) {
+    if (!st.justEval && !st.error) calcUpdateExpr();
+    calcFitExpr(exprEl, st.error ? '0으로 나눌 수 없습니다' : st.expr);
+  }
   const keys = document.querySelectorAll('#calcKeys .calc-key.op');
   for (let i = 0; i < keys.length; i++) {
     const on = !st.error && !st.justEval && st.op !== null && st.cur === null && keys[i].getAttribute('data-op') === st.op;
@@ -4787,6 +4826,8 @@ function calcClear() {
   calcState.op = null;
   calcState.justEval = false;
   calcState.expr = '';
+  calcState.chain = '';
+  calcState.entryInChain = false;
   calcState.error = false;
   calcRender();
 }
@@ -4797,6 +4838,8 @@ function calcResetEntry() {
   st.prev = null;
   st.op = null;
   st.expr = '';
+  st.chain = '';
+  st.entryInChain = false;
   st.justEval = false;
 }
 
@@ -4804,6 +4847,8 @@ function calcDigit(ch) {
   const st = calcState;
   if (st.error) calcClear();
   if (st.justEval) calcResetEntry();
+  // ⌫·% 뒤에 새 숫자를 치면 수식줄도 새 입력부터 다시 시작한다.
+  if (st.entryInChain) { st.chain = ''; st.entryInChain = false; }
   const base = st.cur === null ? '' : st.cur;
   let next;
   if (base === '' || base === '0') {
@@ -4822,6 +4867,7 @@ function calcDot() {
   const st = calcState;
   if (st.error) calcClear();
   if (st.justEval) calcResetEntry();
+  if (st.entryInChain) { st.chain = ''; st.entryInChain = false; }
   const base = st.cur === null ? '0' : st.cur;
   if (base.indexOf('.') >= 0) return;
   st.cur = base + '.';
@@ -4833,15 +4879,21 @@ function calcSetOp(op) {
   const st = calcState;
   if (st.error) calcClear();
   if (st.justEval) {
+    // 결과값에서 이어서 계산 — 수식은 결과값부터 다시 시작한다.
     st.justEval = false;
     st.expr = '';
     st.prev = calcNum(st.cur);
     st.cur = null;
     st.op = op;
+    st.chain = calcFmt(calcNumToStr(st.prev)) + ' ' + op;
+    st.entryInChain = false;
     calcUpdateExpr();
     calcRender();
     return;
   }
+  const hadCur = st.cur !== null;
+  const curTxt = hadCur ? calcFmt(st.cur) : '';
+  const newEntry = hadCur && !st.entryInChain;
   if (st.op !== null && st.cur !== null) {
     const r = calcApply(calcNum(st.prev), calcNum(st.cur), st.op);
     if (!isFinite(r)) { st.error = true; calcRender(); return; }
@@ -4855,6 +4907,16 @@ function calcSetOp(op) {
   } else {
     st.op = op;
   }
+  // 수식 문자열은 중간 합계로 덮어쓰지 않고 입력한 그대로 누적한다.
+  if (newEntry) {
+    st.chain = (st.chain ? st.chain + ' ' : '') + curTxt + ' ' + op;
+  } else if (hadCur) {
+    st.chain = (st.chain ? st.chain + ' ' : '') + op;
+  } else {
+    const base = (st.chain || '').replace(/\s*[÷×−+]\s*$/, '').trim();
+    st.chain = (base || calcFmt(calcNumToStr(st.prev !== null ? st.prev : 0))) + ' ' + op;
+  }
+  st.entryInChain = false;
   calcUpdateExpr();
   calcRender();
 }
@@ -4862,6 +4924,7 @@ function calcSetOp(op) {
 function calcPercent() {
   const st = calcState;
   if (st.error) calcClear();
+  const wasEval = st.justEval;
   const base = st.cur !== null ? st.cur : calcShown();
   const v = calcNum(base);
   let r;
@@ -4871,6 +4934,11 @@ function calcPercent() {
     r = calcRound(v / 100);
   }
   st.justEval = false;
+  // 수식에는 입력한 숫자와 %를 그대로 남긴다(예: '200 + 10%').
+  let prefix = wasEval ? '' : (st.chain || '');
+  if (st.entryInChain) prefix = prefix.replace(/\s*\S+$/, '').trim();
+  st.chain = (prefix ? prefix + ' ' : '') + calcFmt(base) + '%';
+  st.entryInChain = true;
   st.cur = calcNumToStr(r);
   calcUpdateExpr();
   calcRender();
@@ -4890,7 +4958,14 @@ function calcEquals() {
   const bStr = st.cur !== null ? st.cur : calcNumToStr(a);
   const r = calcApply(a, calcNum(bStr), st.op);
   if (!isFinite(r)) { st.error = true; calcRender(); return; }
-  st.expr = calcFmt(calcNumToStr(a)) + ' ' + st.op + ' ' + calcFmt(bStr) + ' =';
+  // '12 × 5 + 8 =' 처럼 입력한 수식 전체를 남긴다.
+  let full = st.chain || '';
+  if (st.cur !== null) {
+    if (!st.entryInChain) full = full ? full + ' ' + calcFmt(st.cur) : calcFmt(st.cur);
+  } else {
+    full = full ? full + ' ' + calcFmt(bStr) : calcFmt(bStr);
+  }
+  st.expr = (full ? full : calcFmt(calcNumToStr(a)) + ' ' + st.op + ' ' + calcFmt(bStr)) + ' =';
   st.cur = calcNumToStr(r);
   st.prev = null;
   st.op = null;
@@ -4907,6 +4982,9 @@ function calcBack() {
       st.op = null;
       st.cur = st.prev !== null ? calcNumToStr(st.prev) : null;
       st.prev = null;
+      // 연산자를 지우면 수식줄도 직전 수식까지로 돌아간다(값은 그 결과).
+      st.chain = (st.chain || '').replace(/\s*[÷×−+]\s*$/, '').trim();
+      st.entryInChain = true;
     }
     calcUpdateExpr();
     calcRender();
