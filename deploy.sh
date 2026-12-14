@@ -45,7 +45,7 @@ pwa_head = """<meta name="color-scheme" content="light dark">
 })();
 </script>"""
 pwa_sw = """<script>
-// KB시세: 안드로이드가 아니면(데스크톱 등) intent:// 대신 웹 지도로 연다.
+// KB시세: 안드로이드가 아니면(데스크톱 등) 앱 실행 인텐트 대신 웹 지도로 연다.
 (function() {
   document.addEventListener('click', function(ev) {
     var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="intent:#Intent"]') : null;
