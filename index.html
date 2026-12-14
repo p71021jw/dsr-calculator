@@ -2943,7 +2943,7 @@ function recalculate() {
     if (isWishMode) {
       const over = projDsr > effectiveLimit;
       legendProjLoan.textContent = over
-        ? `희망금액 ${formatWonShort(targetLoanWon)} (초과)`
+        ? `희망금액 ${formatWonShort(targetLoanWon)} 불가`
         : `희망금액 ${formatWonShort(targetLoanWon)} 가능`;
       legendProjLoan.style.color = over ? 'var(--danger)' : 'var(--accent)';
       // 신청금액 입력 시: 위 문구 바로 아래 줄에 최대 가능액을 같은 폰트·색으로 안내
