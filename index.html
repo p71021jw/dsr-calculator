@@ -2058,21 +2058,21 @@ const STORAGE_KEY_REV = 'dsr_rev_v1';
 const STORAGE_KEY_FUTURE = 'dsr_future_v1';
 
 const FUTURE_INCOME_TABLE = {
-  '20_24': { label: '20~24세', rates: { 10: 20.6, 15: 31.1, 20: 39.7, 30: 50.7 } },
-  '25_29': { label: '25~29세', rates: { 10: 16.8, 15: 23.5, 20: 28.4, 30: 31.6 } },
-  '30_34': { label: '30~34세', rates: { 10: 13.0, 15: 16.6, 20: 18.4, 30: 13.5 } },
-  '35_39': { label: '35~39세', rates: { 10: 5.8,  15: 6.5,  20: 5.1,  30: null } },
-  '40_44': { label: '40~44세', rates: { 10: 1.6,  15: 0,    20: 0,    30: null } }
+  '20_24': { label: '20~24세', rates: { 10: 23.3, 15: 34.3, 20: 43.3, 30: 54.3 } },
+  '25_29': { label: '25~29세', rates: { 10: 16.5, 15: 23.2, 20: 28.0, 30: 30.8 } },
+  '30_34': { label: '30~34세', rates: { 10: 13.1, 15: 16.6, 20: 18.8, 30: 13.0 } },
+  '35_39': { label: '35~39세', rates: { 10: 5.7,  15: 6.1,  20: 4.7,  30: null } },
+  '40_44': { label: '40~44세', rates: { 10: 0.8,  15: null, 20: null, 30: null } }
 };
 
 function defaultFutureState() {
   return {
     enabled: false,
+    kind: 'general', // 'general' (최대 10%) | 'youth' (신혼부부·청년 최대 20%)
     age: '30_34',
     term: 'auto',
     customPct: '',
-    spouseEnabled: false,
-    spouseAge: '30_34'
+    spouseEnabled: false
   };
 }
 
@@ -2093,33 +2093,35 @@ function getTotalIncomeWon() {
   return (Number(state.income) || 0) + (state.spouseOpen ? (Number(state.spouseIncome) || 0) : 0);
 }
 
-function resolveFuturePct(ageKey, termMode, customPctStr, revYears) {
+function getFutureTermBucket(termMode, revYears) {
+  if (termMode && termMode !== 'auto') return Number(termMode);
   const rawYears = Number(revYears);
   const actualYears = rawYears > 0 ? rawYears : 30;
-  if (rawYears > 0 && rawYears < 10 && termMode === 'auto' && customPctStr === '') {
-    return { pct: 0, usedTerm: null, under10: true };
-  }
+  const months = actualYears * 12;
+  if (rawYears > 0 && months < 120) return 0;
+  if (months < 180) return 10;
+  if (months < 240) return 15;
+  if (months < 360) return 20;
+  return 30;
+}
+
+function resolveFuturePct(ageKey, kind, termMode, customPctStr, revYears) {
   if (customPctStr !== '' && customPctStr !== null && customPctStr !== undefined && !isNaN(Number(customPctStr))) {
     const cp = Math.max(0, Number(customPctStr));
-    return { pct: cp, usedTerm: 'custom', under10: false };
+    return { pct: cp, rawPct: cp, cap: null, usedTerm: 'custom', under10: false, notEligible: false };
+  }
+  const bucket = getFutureTermBucket(termMode, revYears);
+  if (bucket === 0) {
+    return { pct: 0, rawPct: 0, cap: null, usedTerm: null, under10: true, notEligible: false };
   }
   const row = FUTURE_INCOME_TABLE[ageKey] || FUTURE_INCOME_TABLE['30_34'];
-  if (termMode && termMode !== 'auto') {
-    const t = Number(termMode);
-    const val = row.rates[t];
-    return { pct: val === null || val === undefined ? 0 : val, usedTerm: t, under10: false };
+  const rawVal = row.rates[bucket];
+  if (rawVal === null || rawVal === undefined) {
+    return { pct: 0, rawPct: null, cap: null, usedTerm: bucket, under10: false, notEligible: true };
   }
-  const stdTerms = [10, 15, 20, 30].filter(t => t <= actualYears);
-  let bestPct = 0;
-  let bestTerm = null;
-  stdTerms.forEach(t => {
-    const v = row.rates[t];
-    if (v !== null && v !== undefined && v > bestPct) {
-      bestPct = v;
-      bestTerm = t;
-    }
-  });
-  return { pct: bestPct, usedTerm: bestTerm, under10: false };
+  const cap = kind === 'youth' ? 20 : 10;
+  const pct = Math.min(rawVal, cap);
+  return { pct, rawPct: rawVal, cap, usedTerm: bucket, under10: false, notEligible: false };
 }
 
 function getFutureIncomeDetail() {
@@ -2134,16 +2136,17 @@ function getFutureIncomeDetail() {
       selfEff: baseSelf,
       spouseEff: baseSpouse,
       totalEff: baseSelf + baseSpouse,
-      selfInfo: { pct: 0, usedTerm: null, under10: false },
-      spouseInfo: { pct: 0, usedTerm: null, under10: false }
+      selfInfo: { pct: 0, rawPct: 0, cap: null, usedTerm: null, under10: false, notEligible: false },
+      spouseInfo: { pct: 0, rawPct: 0, cap: null, usedTerm: null, under10: false, notEligible: false }
     };
   }
-  const selfInfo = resolveFuturePct(f.age, f.term, f.customPct, state.rev && state.rev.years);
+  const selfInfo = resolveFuturePct(f.age, f.kind || 'general', f.term, f.customPct, state.rev && state.rev.years);
   const selfEff = Math.round(baseSelf * (1 + selfInfo.pct / 100));
-  let spouseInfo = { pct: 0, usedTerm: null, under10: false };
+  let spouseInfo = { pct: 0, rawPct: 0, cap: null, usedTerm: null, under10: false, notEligible: false };
   let spouseEff = baseSpouse;
   if (state.spouseOpen && f.spouseEnabled) {
-    spouseInfo = resolveFuturePct(f.spouseAge || f.age, f.term, '', state.rev && state.rev.years);
+    // 하나은행 기준: 배우자 합산 시 차주 기준 나이 적용, 배우자는 신혼부부/청년(20%) 불가 → 일반형(최대 10%)
+    spouseInfo = resolveFuturePct(f.age, 'general', f.term, '', state.rev && state.rev.years);
     spouseEff = Math.round(baseSpouse * (1 + spouseInfo.pct / 100));
   }
   return {
@@ -2256,11 +2259,11 @@ function loadState() {
       if (pf && typeof pf === 'object') {
         state.future = {
           enabled: !!pf.enabled,
+          kind: pf.kind === 'youth' ? 'youth' : 'general',
           age: FUTURE_INCOME_TABLE[pf.age] ? pf.age : '30_34',
           term: ['auto', '10', '15', '20', '30'].includes(String(pf.term)) ? String(pf.term) : 'auto',
           customPct: pf.customPct ?? '',
-          spouseEnabled: !!pf.spouseEnabled,
-          spouseAge: FUTURE_INCOME_TABLE[pf.spouseAge] ? pf.spouseAge : '30_34'
+          spouseEnabled: !!pf.spouseEnabled
         };
       }
     }
@@ -5674,18 +5677,29 @@ document.addEventListener('keydown', (e) => {
 <div id="futureModalBackdrop" class="stress-modal-backdrop" onclick="closeFutureModal(event)">
   <div class="stress-modal" role="dialog" aria-modal="true" aria-label="장래소득 적용 및 기준표">
     <div class="stress-modal-head">
-      <div class="stress-modal-title">장래소득 적용 <span class="paren">(</span>모범규준 별표5<span class="paren">)</span></div>
+      <div class="stress-modal-title">장래예상소득 <span class="paren">(</span>하나은행 기준<span class="paren">)</span></div>
       <button type="button" class="stress-modal-close" onclick="closeFutureModal()">닫기</button>
     </div>
 
-    <div class="seg" style="margin-bottom:10px;">
+    <div class="seg" style="margin-bottom:8px;">
       <button type="button" id="futOffBtn" class="active" onclick="setFutureEnabled(false)">미적용</button>
       <button type="button" id="futOnBtn" onclick="setFutureEnabled(true)">장래소득 적용</button>
     </div>
 
     <div id="futureControlsWrap">
       <div class="field" style="margin-bottom:8px;">
-        <div class="field-label"><span>본인 만 나이</span><span id="futAgeSelLabel" style="font-size:11px; color:var(--accent);"></span></div>
+        <div class="field-label">
+          <span>적용 구분</span>
+          <span style="font-size:11px; color:var(--text-muted);">상한 적용</span>
+        </div>
+        <div class="seg" style="margin-bottom:0;">
+          <button type="button" id="futKindGenBtn" class="active" onclick="setFutureKind('general')">일반형 <span class="paren">(</span>최대 10%<span class="paren">)</span></button>
+          <button type="button" id="futKindYouthBtn" onclick="setFutureKind('youth')">신혼 · 청년 <span class="paren">(</span>최대 20%<span class="paren">)</span></button>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:8px;">
+        <div class="field-label"><span>차주 만 나이</span><span id="futAgeSelLabel" style="font-size:11px; color:var(--accent);"></span></div>
         <div id="futAgeGrid" class="future-chip-grid">
           <button type="button" class="future-chip" data-age="20_24" onclick="setFutureAge('20_24')">20~24세</button>
           <button type="button" class="future-chip" data-age="25_29" onclick="setFutureAge('25_29')">25~29세</button>
@@ -5697,22 +5711,22 @@ document.addEventListener('keydown', (e) => {
 
       <div class="field" style="margin-bottom:8px;">
         <div class="field-label">
-          <span>적용 만기 기준</span>
-          <span style="font-size:11px; color:var(--text-muted);">만기 이하 유리한 비율</span>
+          <span>대출기간 구간</span>
+          <span style="font-size:11px; color:var(--text-muted);">자동: 주담대 만기 기준</span>
         </div>
         <div id="futTermGrid" class="future-chip-grid">
           <button type="button" class="future-chip" data-term="auto" onclick="setFutureTerm('auto')">자동</button>
-          <button type="button" class="future-chip" data-term="10" onclick="setFutureTerm('10')">10년</button>
-          <button type="button" class="future-chip" data-term="15" onclick="setFutureTerm('15')">15년</button>
-          <button type="button" class="future-chip" data-term="20" onclick="setFutureTerm('20')">20년</button>
-          <button type="button" class="future-chip" data-term="30" onclick="setFutureTerm('30')">30년</button>
+          <button type="button" class="future-chip" data-term="10" onclick="setFutureTerm('10')">10~14년</button>
+          <button type="button" class="future-chip" data-term="15" onclick="setFutureTerm('15')">15~19년</button>
+          <button type="button" class="future-chip" data-term="20" onclick="setFutureTerm('20')">20~29년</button>
+          <button type="button" class="future-chip" data-term="30" onclick="setFutureTerm('30')">30년+</button>
         </div>
       </div>
 
       <div class="field" style="margin-bottom:8px;">
         <div class="field-label">
           <span>증가율 직접 입력 <span class="paren">(</span>선택<span class="paren">)</span></span>
-          <span style="font-size:11px; color:var(--text-muted);">비우면 아래 표준표 적용</span>
+          <span style="font-size:11px; color:var(--text-muted);">비우면 아래 기준표 적용</span>
         </div>
         <div class="input-wrap has-unit short-unit">
           <input id="futCustomPctInput" type="number" inputmode="decimal" step="0.1" min="0" max="100" placeholder="0" oninput="onFutureCustomPct(this.value)">
@@ -5721,16 +5735,9 @@ document.addEventListener('keydown', (e) => {
       </div>
 
       <div id="futSpouseBox" style="display:none; margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);">
-        <div class="field-label" style="margin-bottom:6px;">
-          <span>배우자 장래소득</span>
+        <div class="field-label" style="margin-bottom:2px;">
+          <span>배우자 장래소득 <span class="paren">(</span>차주 나이 · 최대 10%<span class="paren">)</span></span>
           <button type="button" id="futSpouseToggleBtn" class="ref-btn" onclick="toggleSpouseFuture()">미적용</button>
-        </div>
-        <div id="futSpouseAgeGrid" class="future-chip-grid" style="display:none;">
-          <button type="button" class="future-chip" data-sage="20_24" onclick="setSpouseFutureAge('20_24')">20~24세</button>
-          <button type="button" class="future-chip" data-sage="25_29" onclick="setSpouseFutureAge('25_29')">25~29세</button>
-          <button type="button" class="future-chip" data-sage="30_34" onclick="setSpouseFutureAge('30_34')">30~34세</button>
-          <button type="button" class="future-chip" data-sage="35_39" onclick="setSpouseFutureAge('35_39')">35~39세</button>
-          <button type="button" class="future-chip" data-sage="40_44" onclick="setSpouseFutureAge('40_44')">40~44세</button>
         </div>
       </div>
 
@@ -5738,26 +5745,26 @@ document.addEventListener('keydown', (e) => {
     </div>
 
     <div class="stress-sec-head" style="margin-top:12px;">
-      <strong>표준 장래소득 증가율표</strong>
+      <strong>2025 고용노동통계 증가율표</strong>
       <span>눌러서 바로 선택</span>
     </div>
     <table class="stress-tbl future-tbl">
       <thead>
         <tr>
           <th style="text-align:left;">연령<span class="paren">(</span>만<span class="paren">)</span></th>
-          <th>10년</th>
-          <th>15년</th>
-          <th>20년</th>
-          <th>30년</th>
+          <th>10~14년</th>
+          <th>15~19년</th>
+          <th>20~29년</th>
+          <th>30년+</th>
         </tr>
       </thead>
       <tbody id="futureTableBody"></tbody>
     </table>
 
     <div class="stress-notes" style="margin-top:10px;">
-      • 대상: 무주택 근로자 · 주택구입 목적 주담대<span class="paren">(</span>등기 후 3개월 이내<span class="paren">)</span> · 만기 10년 이상 비거치식 분할상환<br>
-      • 하나은행: 별도 연령 제한 없이 개인신용평점 655점 이상 요건 적용<span class="paren">(</span>배우자 합산 시 배우자도 반영 가능<span class="paren">)</span><br>
-      • 기준: 여신심사 선진화 모범규준<span class="paren">(</span>26.8.31 개정<span class="paren">)</span> 별표5 · 2024 고용노동통계 기준<span class="paren">(</span>은행별 자체 기준 상이 가능<span class="paren">)</span>
+      • 대상: 주택구입자금 · 신청일 무주택 근로자<span class="paren">(</span>처분조건부 제외 · 세대원 조회 생략<span class="paren">)</span><br>
+      • 상환 · 신용: 만기 10년 이상 비거치식<span class="paren">(</span>12개월 거치<span class="paren">)</span> 분할상환 · CB평점 655점<span class="paren">(</span>KCB/NICE 낮은 값<span class="paren">)</span> 이상<br>
+      • 우대 · 배우자: 청년 만 40세 미만 · 신혼 혼인 7년 이내<span class="paren">(</span>배우자 합산 시 차주 나이 · 일반형 10%만 적용<span class="paren">)</span>
     </div>
   </div>
 </div>
@@ -5786,19 +5793,24 @@ function syncFutureIncomeUI() {
       noteEl.style.display = '';
       noteEl.className = 'future-note-pill warn';
       noteEl.innerHTML = formatParenHtml('주담대 만기 10년 이상 시 장래소득 적용 대상입니다 (현재 0% 적용)');
+    } else if (fut.selfInfo.notEligible) {
+      noteEl.style.display = '';
+      noteEl.className = 'future-note-pill warn';
+      noteEl.innerHTML = formatParenHtml(`${FUTURE_INCOME_TABLE[f.age].label} 해당 대출기간은 장래소득 적용 대상이 아닙니다`);
     } else {
       noteEl.style.display = '';
       noteEl.className = 'future-note-pill';
       const baseInc = getTotalIncomeWon();
+      const kindLbl = (f.kind === 'youth') ? '신혼·청년' : '일반형';
       if (state.spouseOpen && f.spouseEnabled) {
         noteEl.innerHTML = formatParenHtml(`장래소득 반영 인정소득 ${formatWonExact(fut.totalEff)} (본인 +${fut.selfPct}% · 배우자 +${fut.spousePct}%)`);
       } else if (baseInc > 0) {
-        const termTag = fut.selfInfo.usedTerm === 'custom'
-          ? '직접입력'
-          : (fut.selfInfo.usedTerm ? `${FUTURE_INCOME_TABLE[f.age].label} · ${fut.selfInfo.usedTerm}년` : FUTURE_INCOME_TABLE[f.age].label);
-        noteEl.innerHTML = formatParenHtml(`장래소득 반영 인정소득 ${formatWonExact(fut.totalEff)} (+${fut.selfPct}% · ${termTag})`);
+        const capTxt = (fut.selfInfo.rawPct !== null && fut.selfInfo.rawPct > fut.selfPct)
+          ? `, 표 ${fut.selfInfo.rawPct}%→${kindLbl} 상한`
+          : '';
+        noteEl.innerHTML = formatParenHtml(`장래소득 반영 인정소득 ${formatWonExact(fut.totalEff)} (+${fut.selfPct}% · ${FUTURE_INCOME_TABLE[f.age].label}${capTxt})`);
       } else {
-        noteEl.innerHTML = formatParenHtml(`장래소득 적용중 (${FUTURE_INCOME_TABLE[f.age].label} · +${fut.selfPct}%)`);
+        noteEl.innerHTML = formatParenHtml(`장래소득 적용중 (${FUTURE_INCOME_TABLE[f.age].label} · ${kindLbl} +${fut.selfPct}%)`);
       }
     }
   }
@@ -5829,6 +5841,15 @@ function setFutureEnabled(on) {
   saveFutureAndRecalc();
 }
 
+function setFutureKind(kind) {
+  state.future.enabled = true;
+  state.future.kind = kind === 'youth' ? 'youth' : 'general';
+  state.future.customPct = '';
+  const inp = document.getElementById('futCustomPctInput');
+  if (inp) inp.value = '';
+  saveFutureAndRecalc();
+}
+
 function setFutureAge(ageKey) {
   state.future.enabled = true;
   state.future.age = ageKey;
@@ -5855,12 +5876,6 @@ function toggleSpouseFuture() {
   saveFutureAndRecalc();
 }
 
-function setSpouseFutureAge(ageKey) {
-  state.future.spouseEnabled = true;
-  state.future.spouseAge = ageKey;
-  saveFutureAndRecalc();
-}
-
 function selectFutureCell(ageKey, term) {
   state.future.enabled = true;
   state.future.age = ageKey;
@@ -5877,6 +5892,11 @@ function renderFutureModal() {
   const onBtn = document.getElementById('futOnBtn');
   if (offBtn) offBtn.classList.toggle('active', !f.enabled);
   if (onBtn) onBtn.classList.toggle('active', f.enabled);
+
+  const kindGen = document.getElementById('futKindGenBtn');
+  const kindYouth = document.getElementById('futKindYouthBtn');
+  if (kindGen) kindGen.classList.toggle('active', (f.kind || 'general') === 'general');
+  if (kindYouth) kindYouth.classList.toggle('active', f.kind === 'youth');
 
   const wrap = document.getElementById('futureControlsWrap');
   if (wrap) wrap.style.opacity = f.enabled ? '1' : '0.62';
@@ -5895,25 +5915,27 @@ function renderFutureModal() {
   const fut = getFutureIncomeDetail();
   const ageLbl = document.getElementById('futAgeSelLabel');
   if (ageLbl) {
-    ageLbl.textContent = fut.selfInfo.usedTerm === 'custom'
-      ? `직접 +${fut.selfPct}%`
-      : (fut.selfInfo.usedTerm ? `${fut.selfInfo.usedTerm}년 기준 +${fut.selfPct}%` : `${FUTURE_INCOME_TABLE[f.age].label}`);
+    if (fut.selfInfo.usedTerm === 'custom') {
+      ageLbl.textContent = `직접 +${fut.selfPct}%`;
+    } else if (fut.selfInfo.notEligible) {
+      ageLbl.textContent = '대상 아님';
+    } else if (fut.selfInfo.usedTerm) {
+      const capNote = (fut.selfInfo.rawPct > fut.selfPct) ? ` (표 ${fut.selfInfo.rawPct}% → 상한 ${fut.selfPct}%)` : '';
+      ageLbl.innerHTML = formatParenHtml(`+${fut.selfPct}%${capNote}`);
+    } else {
+      ageLbl.textContent = FUTURE_INCOME_TABLE[f.age].label;
+    }
   }
 
   const spBox = document.getElementById('futSpouseBox');
   if (spBox) {
     spBox.style.display = state.spouseOpen ? '' : 'none';
     const spBtn = document.getElementById('futSpouseToggleBtn');
-    const spGrid = document.getElementById('futSpouseAgeGrid');
     if (spBtn) {
       spBtn.classList.toggle('active', !!f.spouseEnabled);
-      spBtn.textContent = f.spouseEnabled ? `적용 (+${fut.spousePct}%)` : '미적용';
-    }
-    if (spGrid) {
-      spGrid.style.display = f.spouseEnabled ? 'grid' : 'none';
-      spGrid.querySelectorAll('.future-chip').forEach(b => {
-        b.classList.toggle('active', b.dataset.sage === (f.spouseAge || f.age));
-      });
+      spBtn.textContent = f.spouseEnabled
+        ? (fut.spouseInfo.notEligible ? '대상 아님' : `적용 (+${fut.spousePct}%)`)
+        : '미적용';
     }
   }
 
@@ -5922,15 +5944,20 @@ function renderFutureModal() {
     const baseSelf = Number(state.income) || 0;
     const baseSpouse = state.spouseOpen ? (Number(state.spouseIncome) || 0) : 0;
     if (!f.enabled) {
-      prev.innerHTML = formatParenHtml('현재 미적용 상태입니다. 위에서 나이를 고르거나 아래 표를 누르면 바로 적용됩니다.');
+      prev.innerHTML = formatParenHtml('현재 미적용 상태입니다. 위에서 구분·나이를 고르거나 아래 표를 누르면 바로 적용됩니다.');
     } else if (fut.selfInfo.under10) {
       prev.innerHTML = formatParenHtml('신규 주담대 만기가 10년 미만이라 장래소득이 반영되지 않습니다 (만기 10년 이상 필요).');
+    } else if (fut.selfInfo.notEligible) {
+      prev.innerHTML = formatParenHtml('선택한 연령·기간 구간은 하나은행 기준 장래소득 적용 대상이 아닙니다.');
     } else {
       const lines = [];
-      lines.push(`본인: ${formatWonExact(baseSelf)} → <strong>${formatWonExact(fut.selfEff)}</strong> <span style="color:var(--accent); font-weight:700;">+${fut.selfPct}%</span>`);
+      const selfCap = (fut.selfInfo.rawPct !== null && fut.selfInfo.rawPct > fut.selfPct)
+        ? ` <span style="color:var(--text-muted); font-size:11px;">(표 ${fut.selfInfo.rawPct}% → 상한)</span>`
+        : '';
+      lines.push(`차주: ${formatWonExact(baseSelf)} → <strong>${formatWonExact(fut.selfEff)}</strong> <span style="color:var(--accent); font-weight:700;">+${fut.selfPct}%</span>${selfCap}`);
       if (state.spouseOpen) {
         const spSuffix = f.spouseEnabled
-          ? ` <span style="color:var(--accent); font-weight:700;">+${fut.spousePct}%</span>`
+          ? (fut.spouseInfo.notEligible ? ' <span style="color:var(--danger);">대상 아님</span>' : ` <span style="color:var(--accent); font-weight:700;">+${fut.spousePct}%</span>`)
           : ' ' + formatParenHtml('(미적용)');
         lines.push(`배우자: ${formatWonExact(baseSpouse)} → <strong>${formatWonExact(fut.spouseEff)}</strong>` + spSuffix);
       }
@@ -5949,7 +5976,7 @@ function renderFutureModal() {
         const v = row.rates[t];
         if (v === null || v === undefined) return '<td style="color:var(--text-muted);">-</td>';
         const isSel = f.enabled && activeAge === ageKey && Number(activeTerm) === t;
-        const txt = v === 0 ? '0%' : `+${v.toFixed(1)}%`;
+        const txt = `+${v.toFixed(1)}%`;
         return `<td class="clickable${isSel ? ' selected-cell' : ''}" onclick="selectFutureCell('${ageKey}', ${t})">${txt}</td>`;
       }).join('');
       return `<tr><td style="text-align:left; font-weight:700;">${row.label}</td>${cells}</tr>`;
