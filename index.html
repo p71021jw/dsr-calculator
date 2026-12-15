@@ -1796,6 +1796,78 @@
     .calc-value { font-size: 34px; }
   }
 
+  /* KB시세 검색 모달 */
+  .kb-sise-tag {
+    display: inline-block;
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(0, 145, 120, 0.10);
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+  .kb-sise-search-row {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .kb-sise-list {
+    max-height: 52vh;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+  }
+  .kb-sise-apt {
+    border-bottom: 1px solid var(--border);
+  }
+  .kb-sise-apt:last-child { border-bottom: none; }
+  .kb-sise-apt-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: none;
+    padding: 10px 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--text);
+  }
+  .kb-sise-apt-btn:hover { background: rgba(0, 145, 120, 0.05); }
+  .kb-sise-apt-name { font-size: 13.5px; font-weight: 700; line-height: 1.3; }
+  .kb-sise-apt-loc { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+  .kb-sise-units {
+    background: var(--bg);
+    padding: 6px 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    border-top: 1px dashed var(--border);
+  }
+  .kb-sise-unit-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--text);
+  }
+  .kb-sise-unit-btn:hover { border-color: var(--accent); background: rgba(0, 145, 120, 0.05); }
+
 </style>
 </head>
 <body>
@@ -1952,6 +2024,23 @@
         </div>
         <div class="field" style="margin-bottom:8px;">
           <div class="field-label">
+            <span style="display:inline-flex; align-items:center; gap:5px; min-width:0;">
+              <span>주택가격</span>
+              <button type="button" class="ref-btn" onclick="openKbSiseModal()">시세검색</button>
+              <span id="housePriceTag" class="kb-sise-tag" style="display:none;"></span>
+            </span>
+            <span id="housePriceWon" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted); flex-shrink:0;">0원</span>
+          </div>
+          <div class="input-wrap has-unit short-unit">
+            <input id="housePriceInput" type="text" inputmode="numeric" placeholder="0" oninput="onHousePriceInput(this)">
+            <span class="unit" style="margin-right:8px;">원</span>
+            <button type="button" id="clearHousePriceBtn" class="x-clear" onclick="clearHousePrice()" disabled aria-label="주택가격 지우기" title="지우기">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <div class="field-label">
             <span>희망 대출금액</span>
             <span id="revWishWon" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted);">0원</span>
           </div>
@@ -2082,7 +2171,7 @@ let state = {
   spouseOpen: false,
   region: 'local', // 'local' | 'metro'
   limit: 40,       // 40 | 50
-  rev: { rate: '', years: '', type: 'cycle5', repay: 'epi' },
+  rev: { rate: '', years: '', type: 'cycle5', repay: 'epi', wishAmount: '', housePrice: '', houseTag: '' },
   loans: [],
   future: defaultFutureState()
 };
@@ -2248,7 +2337,9 @@ function loadState() {
           years: parsed.years ?? '',
           type: parsed.type ?? 'cycle5',
           repay: parsed.repay ?? 'epi',
-          wishAmount: parsed.wishAmount ?? ''
+          wishAmount: parsed.wishAmount ?? '',
+          housePrice: parsed.housePrice ?? '',
+          houseTag: parsed.houseTag ?? ''
         };
       }
     }
@@ -3379,6 +3470,27 @@ function syncControlsUI() {
   document.getElementById('lim40').classList.toggle('active', state.limit === 40);
   document.getElementById('lim50').classList.toggle('active', state.limit === 50);
 
+  const hpEl = document.getElementById('housePriceInput');
+  if (hpEl) {
+    const hv = state.rev.housePrice;
+    hpEl.value = (hv === '' || hv === null || hv === undefined) ? '' : Number(hv).toLocaleString('ko-KR');
+  }
+  const hpWonEl = document.getElementById('housePriceWon');
+  if (hpWonEl) {
+    hpWonEl.textContent = formatWonExact(Number(state.rev.housePrice) || 0);
+  }
+  const hpTagEl = document.getElementById('housePriceTag');
+  if (hpTagEl) {
+    if (state.rev.houseTag) {
+      hpTagEl.style.display = 'inline-block';
+      hpTagEl.textContent = state.rev.houseTag;
+      hpTagEl.title = state.rev.houseTag;
+    } else {
+      hpTagEl.style.display = 'none';
+      hpTagEl.textContent = '';
+    }
+  }
+
   const wishEl = document.getElementById('revWishInput');
   if (wishEl) {
     const wv = state.rev.wishAmount;
@@ -3502,6 +3614,8 @@ function updateLoanClearButtons() {
     const prBtn = document.getElementById(`clearDirectPrincipal_${l.id}`);
     if (prBtn) prBtn.disabled = !!l.excluded || !(Number(l.directPrincipalWon) > 0);
   });
+  const hpBtn = document.getElementById('clearHousePriceBtn');
+  if (hpBtn) hpBtn.disabled = !(Number(state.rev.housePrice) > 0);
   const revBtn = document.getElementById('clearRevWishBtn');
   if (revBtn) revBtn.disabled = !(Number(state.rev.wishAmount) > 0);
 }
@@ -4670,6 +4784,41 @@ function saveSummaryImage() {
   setTimeout(() => { if (btn) btn.innerHTML = origHtml; }, 1600);
 }
 
+function onHousePriceInput(el) {
+  const digits = el.value.replace(/[^0-9]/g, '');
+  if (digits === '') {
+    el.value = '';
+    state.rev.housePrice = '';
+  } else {
+    const num = Number(digits);
+    const prevLen = el.value.length;
+    const prevPos = el.selectionStart || 0;
+    const formatted = num.toLocaleString('ko-KR');
+    el.value = formatted;
+    const diff = formatted.length - prevLen;
+    try { el.setSelectionRange(Math.max(0, prevPos + diff), Math.max(0, prevPos + diff)); } catch (e) {}
+    state.rev.housePrice = num;
+  }
+  state.rev.houseTag = '';
+  const hpTagEl = document.getElementById('housePriceTag');
+  if (hpTagEl) { hpTagEl.style.display = 'none'; hpTagEl.textContent = ''; }
+  const hpWonEl = document.getElementById('housePriceWon');
+  if (hpWonEl) hpWonEl.textContent = formatWonExact(Number(state.rev.housePrice) || 0);
+  const hpBtn = document.getElementById('clearHousePriceBtn');
+  if (hpBtn) hpBtn.disabled = !(Number(state.rev.housePrice) > 0);
+  saveKey(STORAGE_KEY_REV, state.rev);
+}
+
+function clearHousePrice() {
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+  state.rev.housePrice = '';
+  state.rev.houseTag = '';
+  saveKey(STORAGE_KEY_REV, state.rev);
+  syncControlsUI();
+  const hpBtn = document.getElementById('clearHousePriceBtn');
+  if (hpBtn) hpBtn.disabled = true;
+}
+
 function onRevWishInput(el) {
   const digits = el.value.replace(/[^0-9]/g, '');
   if (digits === '') {
@@ -4695,6 +4844,8 @@ function onRevWishInput(el) {
 }
 
 function clearRevInputs() {
+  state.rev.housePrice = '';
+  state.rev.houseTag = '';
   state.rev.wishAmount = '';
   state.rev.rate = '';
   state.rev.years = '';
@@ -4711,7 +4862,9 @@ function onRevChange() {
     years: yRaw === '' ? '' : Number(yRaw),
     type: document.getElementById('revType').value,
     repay: document.getElementById('revRepay').value,
-    wishAmount: state.rev.wishAmount ?? ''
+    wishAmount: state.rev.wishAmount ?? '',
+    housePrice: state.rev.housePrice ?? '',
+    houseTag: state.rev.houseTag ?? ''
   };
   syncRevRepayDisplay();
   saveKey(STORAGE_KEY_REV, state.rev);
@@ -5015,7 +5168,7 @@ function resetAll() {
     spouseOpen: false,
     region: 'local',
     limit: 40,
-    rev: { rate: '', years: '', type: 'cycle5', repay: 'epi', wishAmount: '' },
+    rev: { rate: '', years: '', type: 'cycle5', repay: 'epi', wishAmount: '', housePrice: '', houseTag: '' },
     loans: [],
     future: defaultFutureState()
   };
@@ -5979,6 +6132,187 @@ function renderFutureModal() {
       return `<tr><td style="text-align:left; font-weight:700;">${row.label}</td>${cells}</tr>`;
     }).join('');
   }
+}
+</script>
+<div id="kbSiseModalBackdrop" class="stress-modal-backdrop" onclick="closeKbSiseModal(event)">
+  <div class="stress-modal" role="dialog" aria-modal="true" aria-labelledby="kbSiseTitle">
+    <div class="stress-modal-header" style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
+      <div style="min-width:0;">
+        <div id="kbSiseTitle" style="font-size:15px; font-weight:800;">KB시세 아파트 검색</div>
+        <div id="kbSisePeriod" style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">시세 데이터 불러오는 중...</div>
+      </div>
+      <button type="button" class="btn-ghost" onclick="closeKbSiseModal()" style="height:26px; padding:0 10px; font-size:12px; flex-shrink:0;">닫기</button>
+    </div>
+    <div style="padding:12px 14px 14px;">
+      <div class="kb-sise-search-row">
+        <select id="kbSiseSido" onchange="renderKbSiseList()" style="height:36px; font-size:12.5px;">
+          <option value="">전국 전체</option>
+        </select>
+        <input id="kbSiseQuery" type="text" placeholder="아파트명 또는 동 이름 (예: 월성, 래미안)" oninput="renderKbSiseList()" style="height:36px; font-size:13px;">
+      </div>
+      <div id="kbSiseCount" style="font-size:11.5px; color:var(--text-muted); margin-bottom:6px;"></div>
+      <div id="kbSiseList" class="kb-sise-list"></div>
+    </div>
+  </div>
+</div>
+<script defer src="kb-sise.js"></script>
+<script>
+let _kbSiseExpandedIdx = -1;
+
+function ensureKbSiseLoaded(cb) {
+  if (window.KB_SISE_DB) { cb(); return; }
+  const s = document.querySelector('script[src="kb-sise.js"]');
+  if (s) {
+    s.addEventListener('load', () => cb(), { once: true });
+    return;
+  }
+  const el = document.createElement('script');
+  el.src = 'kb-sise.js';
+  el.onload = () => cb();
+  document.body.appendChild(el);
+}
+
+function openKbSiseModal() {
+  const bd = document.getElementById('kbSiseModalBackdrop');
+  if (!bd) return;
+  bd.classList.add('open');
+  _kbSiseExpandedIdx = -1;
+  ensureKbSiseLoaded(() => {
+    const db = window.KB_SISE_DB;
+    const pEl = document.getElementById('kbSisePeriod');
+    if (pEl && db) {
+      pEl.textContent = `기준일 ${db.period} · 전국 ${db.apts.length.toLocaleString('ko-KR')}개 단지`;
+    }
+    const sidoSel = document.getElementById('kbSiseSido');
+    if (sidoSel && db && sidoSel.options.length <= 1) {
+      db.sidos.forEach((sd, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = sd;
+        sidoSel.appendChild(opt);
+      });
+    }
+    renderKbSiseList();
+    setTimeout(() => {
+      const q = document.getElementById('kbSiseQuery');
+      if (q) q.focus();
+    }, 60);
+  });
+}
+
+function closeKbSiseModal(e) {
+  if (e && e.target && e.target.id !== 'kbSiseModalBackdrop') return;
+  const bd = document.getElementById('kbSiseModalBackdrop');
+  if (bd) bd.classList.remove('open');
+}
+
+function fmtManwon(man) {
+  if (!man || man <= 0) return '-';
+  return formatWonExact(man * 10000);
+}
+
+function renderKbSiseList() {
+  const db = window.KB_SISE_DB;
+  const listEl = document.getElementById('kbSiseList');
+  const cntEl = document.getElementById('kbSiseCount');
+  if (!db || !listEl) return;
+  const sidoVal = document.getElementById('kbSiseSido')?.value || '';
+  const qRaw = (document.getElementById('kbSiseQuery')?.value || '').trim().toLowerCase().replace(/\s+/g, '');
+  const tokens = qRaw ? [qRaw] : [];
+  const rawTokens = (document.getElementById('kbSiseQuery')?.value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+
+  if (!rawTokens.length && sidoVal === '') {
+    if (cntEl) cntEl.textContent = '시/도를 고르거나 아파트명·동 이름을 입력해 주세요.';
+    listEl.innerHTML = '<div style="padding:26px 14px; text-align:center; font-size:12.5px; color:var(--text-muted);">예: <strong>대구 월성</strong>, <strong>사동</strong>, <strong>수목원</strong>, <strong>래미안</strong></div>';
+    return;
+  }
+
+  const matches = [];
+  for (let i = 0; i < db.apts.length; i++) {
+    const a = db.apts[i];
+    if (sidoVal !== '' && String(a[0]) !== sidoVal) continue;
+    if (rawTokens.length) {
+      const hay = (db.sidos[a[0]] + ' ' + db.sigungus[a[1]] + ' ' + db.dongs[a[2]] + ' ' + a[3]).toLowerCase();
+      const hayNoSp = hay.replace(/\s+/g, '');
+      let ok = true;
+      for (let t = 0; t < rawTokens.length; t++) {
+        if (!hay.includes(rawTokens[t]) && !hayNoSp.includes(rawTokens[t])) { ok = false; break; }
+      }
+      if (!ok) continue;
+    }
+    matches.push(i);
+    if (matches.length >= 60) break;
+  }
+
+  if (cntEl) {
+    cntEl.textContent = matches.length >= 60
+      ? '검색 결과 상위 60개 단지를 표시합니다. (검색어를 더 입력하면 좁혀집니다)'
+      : `검색 결과 ${matches.length}개 단지`;
+  }
+
+  if (!matches.length) {
+    listEl.innerHTML = '<div style="padding:24px 14px; text-align:center; font-size:12.5px; color:var(--text-muted);">일치하는 아파트가 없습니다.</div>';
+    return;
+  }
+
+  listEl.innerHTML = matches.map(idx => {
+    const a = db.apts[idx];
+    const loc = `${db.sidos[a[0]]} ${db.sigungus[a[1]]} ${db.dongs[a[2]]}`;
+    const isExp = _kbSiseExpandedIdx === idx;
+    let unitsHtml = '';
+    if (isExp) {
+      unitsHtml = `<div class="kb-sise-units">` + a[4].map((u, ui) => {
+        const pyTxt = u[2] ? `${Math.round(Number(u[2]))}평` : '';
+        const areaTxt = `전용 ${u[1]}㎡${pyTxt ? ' · 구 ' + pyTxt : ''} (주택형 ${u[0]}㎡)`;
+        const midTxt = u[4] > 0 ? fmtManwon(u[4]) : '시세없음';
+        const subTxt = `하한 ${fmtManwon(u[3])} · 상한 ${fmtManwon(u[5])}`;
+        return `<button type="button" class="kb-sise-unit-btn" onclick="selectKbSiseUnit(${idx}, ${ui})">
+          <div style="min-width:0;">
+            <div style="font-size:12.5px; font-weight:700;">${escapeHtml(areaTxt)}</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${escapeHtml(subTxt)}</div>
+          </div>
+          <div style="text-align:right; flex-shrink:0;">
+            <div style="font-size:13px; font-weight:800; color:var(--accent);">${escapeHtml(midTxt)}</div>
+            <div style="font-size:10.5px; color:var(--text-muted);">일반거래가</div>
+          </div>
+        </button>`;
+      }).join('') + `</div>`;
+    }
+    return `<div class="kb-sise-apt">
+      <button type="button" class="kb-sise-apt-btn" onclick="toggleKbSiseApt(${idx})">
+        <div style="min-width:0;">
+          <div class="kb-sise-apt-name">${escapeHtml(a[3])}</div>
+          <div class="kb-sise-apt-loc">${escapeHtml(loc)} · ${a[4].length}개 평형</div>
+        </div>
+        <span style="font-size:12px; color:var(--text-muted); flex-shrink:0;">${isExp ? '▲' : '▼'}</span>
+      </button>
+      ${unitsHtml}
+    </div>`;
+  }).join('');
+}
+
+function toggleKbSiseApt(idx) {
+  _kbSiseExpandedIdx = (_kbSiseExpandedIdx === idx) ? -1 : idx;
+  renderKbSiseList();
+}
+
+function selectKbSiseUnit(aptIdx, unitIdx) {
+  const db = window.KB_SISE_DB;
+  if (!db) return;
+  const a = db.apts[aptIdx];
+  if (!a) return;
+  const u = a[4][unitIdx];
+  if (!u) return;
+  const midMan = Number(u[4]) || Number(u[3]) || 0;
+  if (midMan <= 0) return;
+  state.rev.housePrice = midMan * 10000;
+  const pyTxt = u[2] ? `(${Math.round(Number(u[2]))}평)` : '';
+  state.rev.houseTag = `${a[3]} · ${u[1]}㎡${pyTxt}`;
+  saveKey(STORAGE_KEY_REV, state.rev);
+  syncControlsUI();
+  const hpBtn = document.getElementById('clearHousePriceBtn');
+  if (hpBtn) hpBtn.disabled = false;
+  closeKbSiseModal();
 }
 </script>
 <script>

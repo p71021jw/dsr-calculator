@@ -3,10 +3,11 @@
    오프라인일 때만 캐시를 돌려줍니다. 새 버전은 skipWaiting + clients.claim 으로
    앱을 다시 설치하지 않아도 다음 실행 때 자동 반영됩니다. */
 
-const CACHE_NAME = 'dsr-calculator-v45';
+const CACHE_NAME = 'dsr-calculator-v46';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './kb-sise.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png'
