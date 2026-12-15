@@ -3711,7 +3711,7 @@ function getSummaryData() {
     : formatWonExact(totalInc);
   const futureApplied = !!(fut.enabled && (fut.selfPct > 0 || fut.spousePct > 0));
   if (futureApplied) {
-    incomeText = `(장래예상소득 적용) ${formatWonExact(totalInc)}`;
+    incomeText = `장래예상소득 적용 ${formatWonExact(totalInc)}`;
   }
 
   const activeList = state.loans.filter(l => !l.excluded);
@@ -3960,7 +3960,7 @@ function updateSummaryBox() {
 
     const condRows = [
       { k: '신청할 대출', v: '주택담보대출', cls: 'rose' },
-      { k: '소득금액', v: `${d.futureApplied ? '(장래예상소득 적용) ' : ''}${d.totalInc.toLocaleString('ko-KR')}원` },
+      { k: '소득금액', v: `${d.futureApplied ? '장래예상소득 적용 ' : ''}${d.totalInc.toLocaleString('ko-KR')}원` },
       { k: '금리유형', v: d.hasRev ? esc(d.revTypeText) : '-' },
       { k: '대출금리', v: d.hasRev ? `${d.revRate.toFixed(2)}%` : '-' },
       { k: '대출기간', v: d.hasRev ? `${d.revYears}년` : '-' }
@@ -4264,7 +4264,7 @@ function renderSummaryCanvas(d) {
 
   const condRows = [
     { k: '신청할 대출', v: '주택담보대출', cls: 'rose' },
-    { k: '소득금액', v: `${d.futureApplied ? '(장래예상소득 적용) ' : ''}${d.totalInc.toLocaleString('ko-KR')}원` },
+    { k: '소득금액', v: `${d.futureApplied ? '장래예상소득 적용 ' : ''}${d.totalInc.toLocaleString('ko-KR')}원` },
     { k: '금리유형', v: d.hasRev ? d.revTypeText : '-' },
     { k: '대출금리', v: d.hasRev ? `${d.revRate.toFixed(2)}%` : '-' },
     { k: '대출기간', v: d.hasRev ? `${d.revYears}년` : '-' }
