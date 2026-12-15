@@ -3709,14 +3709,9 @@ function getSummaryData() {
   let incomeText = hasSpouse
     ? `${formatWonExact(totalInc)} (본인 ${formatWonExact(Number(state.income) || 0)} + 배우자 ${formatWonExact(Number(state.spouseIncome) || 0)})`
     : formatWonExact(totalInc);
-  if (fut.enabled && (fut.selfPct > 0 || fut.spousePct > 0)) {
-    if (hasSpouse) {
-      const sTag = fut.selfPct > 0 ? `+${fut.selfPct}%` : '미적용';
-      const spTag = fut.spousePct > 0 ? `+${fut.spousePct}%` : '미적용';
-      incomeText = `${formatWonExact(totalInc)} (장래소득 본인 ${sTag} · 배우자 ${spTag})`;
-    } else {
-      incomeText = `${formatWonExact(totalInc)} (기존 ${formatWonExact(baseInc)} · 장래소득 +${fut.selfPct}%)`;
-    }
+  const futureApplied = !!(fut.enabled && (fut.selfPct > 0 || fut.spousePct > 0));
+  if (futureApplied) {
+    incomeText = `(장래예상소득 적용) ${formatWonExact(totalInc)}`;
   }
 
   const activeList = state.loans.filter(l => !l.excluded);
@@ -3824,6 +3819,7 @@ function getSummaryData() {
     isOverLimit,
     totalInc,
     incomeText,
+    futureApplied,
     currentDsr: window._lastCurrentDsr || 0,
     projDsr,
     totalDsrText: `${projDsr.toFixed(1)}%`,
@@ -3964,7 +3960,7 @@ function updateSummaryBox() {
 
     const condRows = [
       { k: '신청할 대출', v: '주택담보대출', cls: 'rose' },
-      { k: '소득금액', v: `${d.totalInc.toLocaleString('ko-KR')}원` },
+      { k: '소득금액', v: `${d.futureApplied ? '(장래예상소득 적용) ' : ''}${d.totalInc.toLocaleString('ko-KR')}원` },
       { k: '금리유형', v: d.hasRev ? esc(d.revTypeText) : '-' },
       { k: '대출금리', v: d.hasRev ? `${d.revRate.toFixed(2)}%` : '-' },
       { k: '대출기간', v: d.hasRev ? `${d.revYears}년` : '-' }
@@ -3976,7 +3972,7 @@ function updateSummaryBox() {
     const condHtml = condRows.map(r => {
       const size = fitCondValueSize(r.k, r.v, COND_ROW_AVAIL_W);
       const vStyle = size < 17.5 ? ` style="font-size:${size}px;"` : '';
-      return `<div class="dsr-cond-row"><span class="k">${r.k}</span><span class="v${r.cls ? ' ' + r.cls : ''}"${vStyle}>${esc(r.v)}</span></div>`;
+      return `<div class="dsr-cond-row"><span class="k">${r.k}</span><span class="v${r.cls ? ' ' + r.cls : ''}"${vStyle}>${formatParenHtml(esc(r.v))}</span></div>`;
     }).join('');
 
     const schedHtml = d.schedule && d.schedule.length ? `
@@ -4268,7 +4264,7 @@ function renderSummaryCanvas(d) {
 
   const condRows = [
     { k: '신청할 대출', v: '주택담보대출', cls: 'rose' },
-    { k: '소득금액', v: `${d.totalInc.toLocaleString('ko-KR')}원` },
+    { k: '소득금액', v: `${d.futureApplied ? '(장래예상소득 적용) ' : ''}${d.totalInc.toLocaleString('ko-KR')}원` },
     { k: '금리유형', v: d.hasRev ? d.revTypeText : '-' },
     { k: '대출금리', v: d.hasRev ? `${d.revRate.toFixed(2)}%` : '-' },
     { k: '대출기간', v: d.hasRev ? `${d.revYears}년` : '-' }
