@@ -1810,7 +1810,10 @@
       </div>
       <div class="dsr-total-col">
         <div id="dsrTotal" class="dsr-value idle" style="line-height:1.1;">0.00%</div>
-        <button type="button" id="copySummaryBtn" class="btn-copy-summary" onclick="toggleSummaryBox()">요약 보기</button>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:nowrap;">
+          <button type="button" id="copySummaryBtn" class="btn-copy-summary" onclick="toggleSummaryBox()">요약 보기</button>
+          <button class="btn-ghost" type="button" style="display:inline-flex; align-items:center; justify-content:center; height:24px; font-size:11.5px; line-height:normal; color:var(--danger); border:1px solid var(--danger); background:var(--surface); border-radius:999px; padding:3px 10px; font-weight:700; white-space:nowrap;" onclick="resetAll()">전체 초기화</button>
+        </div>
       </div>
     </div>
     <div id="gaugeMarkers" class="gauge-markers" style="display: none;">
@@ -1854,10 +1857,10 @@
     <div style="display:flex; flex-direction:column; gap:14px; min-width:0;">
       <section class="card">
         <div class="card-title-row has-tools">
-          <h2 class="card-title">차주 조건</h2>
+          <h2 class="card-title">차주 소득 조건</h2>
           <div class="header-tools">
             <button type="button" id="futureIncomeBtn" class="utility-btn" onclick="openFutureModal()">장래소득</button>
-            <button class="btn-ghost" type="button" style="display:inline-flex; align-items:center; justify-content:center; height:24px; font-size:11.5px; line-height:normal; color:var(--danger); border:1px solid var(--danger); background:var(--surface); border-radius:999px; padding:3px 10px; font-weight:700; white-space:nowrap;" onclick="resetAll()">전체 초기화</button>
+            <button type="button" id="clearBorrowerBtn" class="btn-ghost" style="display:inline-flex; align-items:center; justify-content:center; height:24px; font-size:11.5px; line-height:normal; color:var(--danger); border:1px solid var(--danger); background:var(--surface); border-radius:999px; padding:3px 10px; font-weight:700; white-space:nowrap;" onclick="clearBorrowerInputs()">조건초기화</button>
           </div>
         </div>
 
@@ -1940,7 +1943,7 @@
       <!-- Reverse Max Limit Calculator -->
       <section class="card">
         <div class="card-title-row has-tools" style="margin-bottom:10px;">
-          <h2 class="card-title" style="line-height:1.2;">신규 주담대 계산</h2>
+          <h2 class="card-title" style="line-height:1.2;">신규 주담대 조건</h2>
           <div class="header-tools">
             <a class="utility-btn" href="https://kbland.kr/se/l/cp?buildingType=apartment&district=2729000000" target="_blank" rel="noopener noreferrer" title="KB부동산 시세 지도">KB시세</a>
             <button type="button" class="utility-btn" onclick="openCalc()" aria-haspopup="dialog" title="사칙연산 계산기">계산기</button>
@@ -4989,6 +4992,23 @@ function resetLoans() {
   recalculate();
 }
 
+function clearBorrowerInputs() {
+  state.income = '';
+  state.spouseIncome = '';
+  state.spouseOpen = false;
+  state.region = 'local';
+  state.limit = 40;
+  state.future = defaultFutureState();
+  saveKey(STORAGE_KEY_INCOME, '');
+  saveKey(STORAGE_KEY_SPOUSE_INCOME, '');
+  saveKey(STORAGE_KEY_SPOUSE_OPEN, 'false');
+  saveKey(STORAGE_KEY_REGION, state.region);
+  saveKey(STORAGE_KEY_LIMIT, String(state.limit));
+  saveKey(STORAGE_KEY_FUTURE, state.future);
+  syncControlsUI();
+  recalculate();
+}
+
 function resetAll() {
   state = {
     income: '',
@@ -5695,7 +5715,7 @@ document.addEventListener('keydown', (e) => {
           <span style="font-size:11px; color:var(--text-muted);">비우면 아래 표준표 적용</span>
         </div>
         <div class="input-wrap has-unit short-unit">
-          <input id="futCustomPctInput" type="number" inputmode="decimal" step="0.1" min="0" max="100" placeholder="표준표 자동" oninput="onFutureCustomPct(this.value)">
+          <input id="futCustomPctInput" type="number" inputmode="decimal" step="0.1" min="0" max="100" placeholder="0" oninput="onFutureCustomPct(this.value)">
           <span class="unit">%</span>
         </div>
       </div>
