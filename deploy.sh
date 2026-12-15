@@ -54,12 +54,13 @@ if ('serviceWorker' in navigator) {
 </body>"""
 out = src.replace('<meta name="color-scheme" content="light dark">', pwa_head, 1).replace('</body>', pwa_sw, 1)
 
-# 미니앱 원본은 순수 웹 주소(quickPriceSearch)를 유지하고, PWA 빌드본에서만 /se/l/cp 브릿지 링크로 바꾼다.
+# 미니앱과 PWA 모두 /se/l/cp 브릿지 링크를 쓴다(이전 quickPriceSearch가 남아 있으면 치환).
 kb_old = 'href="https://kbland.kr/main/quickPriceSearch?buildingType=apartment&district=2729000000"'
 kb_new = 'href="https://kbland.kr/se/l/cp?buildingType=apartment&district=2729000000"'
-if out.count(kb_old) != 1:
-    raise SystemExit("KB_LINK_PATCH_FAILED: KB시세 링크를 정확히 1곳에서 찾지 못했습니다(발견 %d곳)." % out.count(kb_old))
-out = out.replace(kb_old, kb_new, 1)
+if out.count(kb_old) == 1:
+    out = out.replace(kb_old, kb_new, 1)
+elif out.count(kb_new) != 1:
+    raise SystemExit("KB_LINK_PATCH_FAILED: KB시세 링크를 정확히 1곳에서 찾지 못했습니다(old=%d, new=%d)." % (out.count(kb_old), out.count(kb_new)))
 
 if 'https://kbland.kr/se/l/cp?buildingType=apartment&district=2729000000' not in out:
     raise SystemExit("KB_LINK_CHECK_FAILED: 새 KB시세 URL이 확인되지 않습니다.")

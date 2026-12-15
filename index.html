@@ -598,6 +598,22 @@
     margin-bottom: 0;
   }
 
+  .three-col {
+    display: grid;
+    grid-template-columns: 0.78fr 0.62fr 1.6fr;
+    gap: 8px;
+  }
+
+  .three-col > .field {
+    min-width: 0;
+    margin-bottom: 0;
+  }
+
+  .three-col select {
+    padding: 0 18px 0 8px;
+    font-size: 12.8px;
+  }
+
   /* Loan Item Card */
   .loan-list {
     display: flex;
@@ -2522,14 +2538,23 @@ function renderLoans() {
             </button>
           </div>
         </div>
-        ${hasTermRow ? `<div class="two-col" style="margin-bottom:8px;">${rateField('0px')}
+        ${hasTermRow ? `<div class="three-col" style="margin-bottom:8px;">${rateField('0px')}
           <div class="field" style="min-width:0; margin-bottom:0;">
-            <div class="field-label"><span>만기${loan.category === 'credit' ? ' (분할 5~10년)' : loan.category === 'card_loan' ? ' (분할 5년·외 3년)' : ''}</span></div>
+            <div class="field-label"><span>만기</span></div>
             <div class="input-wrap has-unit short-unit">
               <input ${dis} type="number" inputmode="numeric" step="1" min="1" max="50" placeholder="0" value="${loan.years === '' || loan.years === undefined ? '' : loan.years}"
                 oninput="updateLoan(${loan.id}, 'years', this.value === '' ? '' : Number(this.value), true)">
               <span class="unit">년</span>
             </div>
+          </div>
+          <div class="field" style="min-width:0; margin-bottom:0;">
+            <div class="field-label"><span>상환 방식</span></div>
+            <select ${dis} onchange="updateLoan(${loan.id}, 'repay', this.value)">
+              <option value="epi" ${loan.repay === 'epi' ? 'selected' : ''}>원리금균등</option>
+              <option value="ep_avg" ${loan.repay === 'ep_avg' ? 'selected' : ''}>원금균등</option>
+              <option value="ep" ${loan.repay === 'ep' ? 'selected' : ''}>원금균등 (1년차)</option>
+              <option value="bullet" ${loan.repay === 'bullet' ? 'selected' : ''}>${bulletLabel}</option>
+            </select>
           </div>
         </div>` : loan.category === 'etc_1y' ? `<div class="two-col" style="margin-bottom:8px;">${rateField('0px')}
           <div class="field" style="min-width:0; margin-bottom:0;">
@@ -2544,16 +2569,6 @@ function renderLoans() {
         `}
 
         ${hasTermRow ? `
-        <div class="field" style="margin-bottom:8px;">
-          <div class="field-label"><span>상환 방식</span></div>
-          <select ${dis} onchange="updateLoan(${loan.id}, 'repay', this.value)">
-            <option value="epi" ${loan.repay === 'epi' ? 'selected' : ''}>원리금균등</option>
-            <option value="ep_avg" ${loan.repay === 'ep_avg' ? 'selected' : ''}>원금균등</option>
-            <option value="ep" ${loan.repay === 'ep' ? 'selected' : ''}>원금균등 (1년차)</option>
-            <option value="bullet" ${loan.repay === 'bullet' ? 'selected' : ''}>${bulletLabel}</option>
-          </select>
-        </div>
-
         <div class="field" style="${stressStage !== 'none' ? 'margin-bottom:8px;' : ''}">
           <div class="field-label"><span>스트레스 DSR 적용</span><button ${dis} type="button" class="ref-btn" onclick="openStressModal()">기준표</button></div>
           <select ${dis} onchange="updateLoan(${loan.id}, 'stressStage', this.value)">
@@ -2561,14 +2576,14 @@ function renderLoans() {
           </select>
         </div>
         ${stressStage !== 'none' ? (showRegionSub ? `
-        <div class="row-2">
-          <div class="field">
+        <div class="two-col">
+          <div class="field" style="min-width:0; margin-bottom:0;">
             <div class="field-label"><span>금리 유형</span></div>
             <select ${dis} onchange="updateLoan(${loan.id}, 'rateType', this.value)">
               ${rateTypeOpts}
             </select>
           </div>
-          <div class="field">
+          <div class="field" style="min-width:0; margin-bottom:0;">
             <div class="field-label"><span>물건지</span></div>
             <select ${dis} onchange="updateLoan(${loan.id}, 'stressRegion', this.value)">
               <option value="local" ${loanRegion === 'local' ? 'selected' : ''}>지방·비규제지역</option>
