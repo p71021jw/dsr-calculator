@@ -4662,9 +4662,10 @@ function updateLoan(id, field, value, skipRender) {
 
 function getDirectFontSize(won) {
   const n = Math.round(Number(won) || 0);
-  if (n >= 10000000000) return '12.5px'; // 100억 이상
-  if (n >= 1000000000) return '14.5px';  // 10억 단위
-  return '17px';                         // 억 단위(9억대) 이하: 전체 입력칸 기본 크기와 동일
+  if (n >= 10000000000) return '11.5px'; // 100억 이상
+  if (n >= 1000000000) return '13px';    // 10억 단위
+  if (n >= 100000000) return '14.5px';   // 억 단위
+  return '17px';                         // 천만 단위 이하: 전체 입력칸 기본 크기와 동일
 }
 
 function setFormattedValueKeepCaret(inputEl, formatted) {
