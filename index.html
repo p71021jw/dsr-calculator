@@ -1805,7 +1805,7 @@
         <div class="field">
           <div class="field-label">
             <span>연소득 <span class="paren">(</span>세전 · 합산<span class="paren">)</span></span>
-            <span id="incomeWon" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">0원</span>
+            <span id="incomeWon" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted);">0원</span>
           </div>
           <div class="input-wrap has-unit short-unit">
             <button type="button" id="undoIncomeBtn" onclick="undoIncome()" disabled aria-label="소득 입력 되돌리기" title="되돌리기"
@@ -1832,7 +1832,7 @@
           <div id="spouseRow" class="spouse-row" style="display: none;">
             <div class="field-label" style="margin-bottom:4px;">
               <span>배우자 연소득 <span class="paren">(</span>세전<span class="paren">)</span></span>
-              <span id="spouseWon" style="font-family:var(--mono); font-size:11px; color:var(--text-muted);">0원</span>
+              <span id="spouseWon" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11px; color:var(--text-muted);">0원</span>
             </div>
             <div class="input-wrap has-unit short-unit">
               <button type="button" id="undoSpouseIncomeBtn" onclick="undoSpouseIncome()" disabled aria-label="배우자 소득 입력 되돌리기" title="되돌리기"
@@ -1879,7 +1879,7 @@
         <div class="field" style="margin-bottom:8px;">
           <div class="field-label">
             <span>희망 대출금액</span>
-            <span id="revWishWon" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);"></span>
+            <span id="revWishWon" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted);"></span>
           </div>
           <div class="input-wrap has-unit short-unit">
             <input id="revWishInput" type="text" inputmode="numeric" placeholder="0" oninput="onRevWishInput(this)">
@@ -2567,7 +2567,7 @@ function renderLoans() {
         <div class="field" style="margin-bottom:8px;">
           <div class="field-label">
             <span>대출금액</span>
-            <span class="loan-principal-won" id="directPrincipalWonLabel_${loan.id}" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${Number(loan.directPrincipalWon) > 0 ? formatWonExact(Number(loan.directPrincipalWon)) : ''}</span>
+            <span class="loan-principal-won" id="directPrincipalWonLabel_${loan.id}" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted);">${Number(loan.directPrincipalWon) > 0 ? formatWonExact(Number(loan.directPrincipalWon)) : ''}</span>
           </div>
           <div class="input-wrap has-unit short-unit">
             <input ${dis} id="directPrincipal_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${loan.directPrincipalWon === 0 || loan.directPrincipalWon === '' || loan.directPrincipalWon === undefined ? '' : Number(loan.directPrincipalWon).toLocaleString('ko-KR')}"
@@ -2613,7 +2613,7 @@ function renderLoans() {
         <div class="field" style="margin-bottom:8px;">
           <div class="field-label">
             <span>${loan.category === 'credit' ? '대출/한도액' : '대출금액'}</span>
-            <span class="loan-amt-won" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">${Number(loan.amount) > 0 ? formatWonExact(Number(loan.amount)) : ''}</span>
+            <span class="loan-amt-won" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted);">${Number(loan.amount) > 0 ? formatWonExact(Number(loan.amount)) : ''}</span>
           </div>
           <div class="input-wrap has-unit short-unit">
             <input ${dis} id="loanAmount_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${loan.amount === 0 || loan.amount === '' ? '' : Number(loan.amount).toLocaleString('ko-KR')}"
