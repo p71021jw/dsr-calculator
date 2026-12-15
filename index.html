@@ -1879,7 +1879,7 @@
         <div class="field" style="margin-bottom:8px;">
           <div class="field-label">
             <span>희망 대출금액</span>
-            <span id="revWishWon" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted);"></span>
+            <span id="revWishWon" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted);">0원</span>
           </div>
           <div class="input-wrap has-unit short-unit">
             <input id="revWishInput" type="text" inputmode="numeric" placeholder="0" oninput="onRevWishInput(this)">
@@ -2567,7 +2567,7 @@ function renderLoans() {
         <div class="field" style="margin-bottom:8px;">
           <div class="field-label">
             <span>대출금액</span>
-            <span class="loan-principal-won" id="directPrincipalWonLabel_${loan.id}" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted);">${Number(loan.directPrincipalWon) > 0 ? formatWonExact(Number(loan.directPrincipalWon)) : ''}</span>
+            <span class="loan-principal-won" id="directPrincipalWonLabel_${loan.id}" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted);">${formatWonExact(Number(loan.directPrincipalWon) || 0)}</span>
           </div>
           <div class="input-wrap has-unit short-unit">
             <input ${dis} id="directPrincipal_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${loan.directPrincipalWon === 0 || loan.directPrincipalWon === '' || loan.directPrincipalWon === undefined ? '' : Number(loan.directPrincipalWon).toLocaleString('ko-KR')}"
@@ -2613,7 +2613,7 @@ function renderLoans() {
         <div class="field" style="margin-bottom:8px;">
           <div class="field-label">
             <span>${loan.category === 'credit' ? '대출/한도액' : '대출금액'}</span>
-            <span class="loan-amt-won" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted);">${Number(loan.amount) > 0 ? formatWonExact(Number(loan.amount)) : ''}</span>
+            <span class="loan-amt-won" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted);">${formatWonExact(Number(loan.amount) || 0)}</span>
           </div>
           <div class="input-wrap has-unit short-unit">
             <input ${dis} id="loanAmount_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${loan.amount === 0 || loan.amount === '' ? '' : Number(loan.amount).toLocaleString('ko-KR')}"
@@ -2865,9 +2865,9 @@ function recalculate() {
 
     const loanItem = document.querySelectorAll('.loan-item')[idx];
     const amtWonEl = loanItem ? loanItem.querySelector('.loan-amt-won') : null;
-    if (amtWonEl) amtWonEl.textContent = Number(loan.amount) > 0 ? formatWonExact(Number(loan.amount)) : '';
+    if (amtWonEl) amtWonEl.textContent = formatWonExact(Number(loan.amount) || 0);
     const prWonEl = loanItem ? loanItem.querySelector('.loan-principal-won') : null;
-    if (prWonEl) prWonEl.textContent = Number(loan.directPrincipalWon) > 0 ? formatWonExact(Number(loan.directPrincipalWon)) : '';
+    if (prWonEl) prWonEl.textContent = formatWonExact(Number(loan.directPrincipalWon) || 0);
     const pillEl = loanItem ? loanItem.querySelector('.loan-result-pill') : null;
     if (pillEl) pillEl.textContent = `연 ${formatWonShort(annual)}`;
     const noteEl = loanItem ? loanItem.querySelector('.stress-note') : null;
@@ -3203,7 +3203,7 @@ function syncControlsUI() {
   const wishWonEl = document.getElementById('revWishWon');
   if (wishWonEl) {
     const wNum = Number(state.rev.wishAmount) || 0;
-    wishWonEl.textContent = wNum > 0 ? formatWonExact(wNum) : '';
+    wishWonEl.textContent = formatWonExact(wNum);
   }
 
   document.getElementById('revRate').value = state.rev.rate;
@@ -3352,7 +3352,7 @@ function clearRevWish() {
   const el = document.getElementById('revWishInput');
   if (el) el.value = '';
   const wonEl = document.getElementById('revWishWon');
-  if (wonEl) wonEl.textContent = '';
+  if (wonEl) wonEl.textContent = '0원';
   saveKey(STORAGE_KEY_REV, state.rev);
   syncControlsUI();
   recalculate();
@@ -4497,7 +4497,7 @@ function onRevWishInput(el) {
   const wishWonEl = document.getElementById('revWishWon');
   if (wishWonEl) {
     const wNum = Number(state.rev.wishAmount) || 0;
-    wishWonEl.textContent = wNum > 0 ? formatWonExact(wNum) : '';
+    wishWonEl.textContent = formatWonExact(wNum);
   }
   saveKey(STORAGE_KEY_REV, state.rev);
   recalculate();
@@ -4706,7 +4706,7 @@ function onDirectPrincipalInput(id, el) {
   setFormattedValueKeepCaret(el, valWon === '' ? '' : valWon.toLocaleString('ko-KR'));
   loan.directPrincipalWon = valWon;
   const lab = document.getElementById(`directPrincipalWonLabel_${id}`);
-  if (lab) lab.textContent = valWon === '' || valWon <= 0 ? '' : formatWonExact(valWon);
+  if (lab) lab.textContent = formatWonExact(Number(valWon) || 0);
   saveKey(STORAGE_KEY_LOANS, state.loans);
   recalculate();
 }
