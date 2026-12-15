@@ -627,6 +627,58 @@
     letter-spacing: -0.02em;
   }
 
+  .paren {
+    display: inline-block;
+    position: relative;
+    top: -0.09em;
+  }
+
+  .select-shell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    width: 100%;
+    height: 42px;
+    padding: 0 8px 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-sub);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .select-shell-text {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .select-shell .paren {
+    display: inline-block;
+    position: relative;
+    top: -0.09em;
+  }
+
+  .select-shell select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 0;
+  }
+
   /* Loan Item Card */
   .loan-list {
     display: flex;
@@ -1737,7 +1789,7 @@
         <div class="field">
           <div class="field-label">
             <span>스트레스 DSR 지역 기준</span>
-            <span id="regionHint" style="font-size:11px; color:var(--accent);">2단계 (지방 50% 적용)</span>
+            <span id="regionHint" style="font-size:11px; color:var(--accent);">2단계 <span class="paren">(</span>지방 50% 적용<span class="paren">)</span></span>
           </div>
           <div class="seg" role="tablist">
             <button type="button" id="regLocal" class="active" onclick="setRegion('local')">지방·비규제지역</button>
@@ -1747,7 +1799,7 @@
 
         <div class="field">
           <div class="field-label">
-            <span>연소득 (세전 · 합산)</span>
+            <span>연소득 <span class="paren">(</span>세전 · 합산<span class="paren">)</span></span>
             <span id="incomeWon" style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted);">0원</span>
           </div>
           <div class="input-wrap has-unit short-unit">
@@ -1774,7 +1826,7 @@
           </div>
           <div id="spouseRow" class="spouse-row" style="display: none;">
             <div class="field-label" style="margin-bottom:4px;">
-              <span>배우자 연소득 (세전)</span>
+              <span>배우자 연소득 <span class="paren">(</span>세전<span class="paren">)</span></span>
               <span id="spouseWon" style="font-family:var(--mono); font-size:11px; color:var(--text-muted);">0원</span>
             </div>
             <div class="input-wrap has-unit short-unit">
@@ -1860,11 +1912,15 @@
           </div>
           <div class="field">
             <div class="field-label"><span>상환 방식</span></div>
-            <select id="revRepay" onchange="onRevChange()">
-              <option value="epi">원리금균등</option>
-              <option value="ep_avg">원금균등</option>
-              <option value="ep">원금균등 (1년차)</option>
-            </select>
+            <div class="select-shell">
+              <span id="revRepayDisplay" class="select-shell-text">원리금균등</span>
+              <svg width="10" height="6" viewBox="0 0 10 6" style="flex-shrink:0; color:var(--text-sub);" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <select id="revRepay" onchange="onRevChange()">
+                <option value="epi">원리금균등</option>
+                <option value="ep_avg">원금균등</option>
+                <option value="ep">원금균등 (1년차)</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -2360,6 +2416,18 @@ function renderLoans() {
     const effRateType = loan.rateType || (isMortgageLike ? 'cycle5' : 'credit_under3');
     const loanRegion = loan.stressRegion || state.region || 'local';
     const showRegionSub = isMortgageLike && stressStage !== 'none' && stressStage !== 'stage1';
+    const stressStageLabels = {
+      none: '비대상 (~24.2.25)',
+      stage1: '1단계 (24.2.26~24.8.31)',
+      stage2: '2단계 (24.9.1~25.6.30)',
+      stage3: '3단계 (25.7.1~25.10.15)',
+      current: '현행 (25.10.16~)'
+    };
+    const stressStageLabel = stressStageLabels[stressStage] || stressStageLabels.current;
+    const rateTypeLabels = isMortgageLike
+      ? { cycle5: '5년 주기형', mixed5: '5년 혼합형', var: '변동형', fixed: '만기 고정형' }
+      : { credit_under3: '변동·단기 (100%)', var: '변동·단기 (100%)', cycle5: '변동·단기 (100%)', credit_3_5: '3~5년 미만 고정 (60%)', credit_5plus: '5년 이상 고정 (0%)', fixed: '5년 이상 고정 (0%)' };
+    const rateTypeLabel = rateTypeLabels[effRateType] || (isMortgageLike ? '5년 주기형' : '변동·단기 (100%)');
     const stressStageOpts = `
       <option value="none" ${stressStage === 'none' ? 'selected' : ''}>비대상 (~24.2.25)</option>
       <option value="stage1" ${stressStage === 'stage1' ? 'selected' : ''}>1단계 (24.2.26~24.8.31)</option>
@@ -2434,7 +2502,7 @@ function renderLoans() {
             <div class="loan-title-block">
               <span class="loan-name-line" id="loanCustomChip_${loan.id}"${headerName ? '' : ' style="display:none;"'}>${escapeHtml(headerName)}</span>
               <span class="loan-cat-line">
-                <span style="font-family:var(--sans); font-size:14px; font-weight:700; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${catLabel}</span>
+                <span style="font-family:var(--sans); font-size:14px; font-weight:700; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${formatParenHtml(catLabel)}</span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; color:var(--text-sub); margin-top:1px;" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
               </span>
               <select ${dis} style="position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px;"
@@ -2531,7 +2599,7 @@ function renderLoans() {
         </div>
         ` : `
         <div class="field" style="margin-bottom:8px;">
-          <div class="field-label"><span>부채 종류(직접입력)</span></div>
+          <div class="field-label"><span>부채 종류<span class="paren">(</span>직접입력<span class="paren">)</span></span></div>
           <div class="input-wrap">
             <input ${dis} class="name-input" type="text" value="${escapeHtml(customName)}"
               autocomplete="off" enterkeyhint="done" oninput="updateLoanCustomName(${loan.id}, this.value)">
@@ -2562,12 +2630,16 @@ function renderLoans() {
           </div>
           <div class="field" style="min-width:0; margin-bottom:0;">
             <div class="field-label"><span>상환 방식</span></div>
-            <select ${dis} onchange="updateLoan(${loan.id}, 'repay', this.value)">
-              <option value="epi" ${loan.repay === 'epi' ? 'selected' : ''}>원리금균등</option>
-              <option value="ep_avg" ${loan.repay === 'ep_avg' ? 'selected' : ''}>원금균등</option>
-              <option value="ep" ${loan.repay === 'ep' ? 'selected' : ''}>원금균등 (1년차)</option>
-              <option value="bullet" ${loan.repay === 'bullet' ? 'selected' : ''}>${bulletLabel}</option>
-            </select>
+            <div class="select-shell">
+              <span class="select-shell-text">${loan.repay === 'epi' ? '원리금균등' : loan.repay === 'ep_avg' ? '원금균등' : loan.repay === 'ep' ? formatParenHtml('원금균등 (1년차)') : formatParenHtml(bulletLabel)}</span>
+              <svg width="10" height="6" viewBox="0 0 10 6" style="flex-shrink:0; color:var(--text-sub);" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <select ${dis} onchange="updateLoan(${loan.id}, 'repay', this.value)">
+                <option value="epi" ${loan.repay === 'epi' ? 'selected' : ''}>원리금균등</option>
+                <option value="ep_avg" ${loan.repay === 'ep_avg' ? 'selected' : ''}>원금균등</option>
+                <option value="ep" ${loan.repay === 'ep' ? 'selected' : ''}>원금균등 (1년차)</option>
+                <option value="bullet" ${loan.repay === 'bullet' ? 'selected' : ''}>${bulletLabel}</option>
+              </select>
+            </div>
           </div>
         </div>` : loan.category === 'etc_1y' ? `<div class="two-col" style="margin-bottom:8px;">${rateField('0px')}
           <div class="field" style="min-width:0; margin-bottom:0;">
@@ -2584,17 +2656,25 @@ function renderLoans() {
         ${hasTermRow ? `
         <div class="field" style="${stressStage !== 'none' ? 'margin-bottom:8px;' : ''}">
           <div class="field-label"><span>스트레스 DSR 적용</span><button ${dis} type="button" class="ref-btn" onclick="openStressModal()">기준표</button></div>
-          <select ${dis} onchange="updateLoan(${loan.id}, 'stressStage', this.value)">
-            ${stressStageOpts}
-          </select>
+          <div class="select-shell">
+            <span class="select-shell-text">${formatParenHtml(stressStageLabel)}</span>
+            <svg width="10" height="6" viewBox="0 0 10 6" style="flex-shrink:0; color:var(--text-sub);" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <select ${dis} onchange="updateLoan(${loan.id}, 'stressStage', this.value)">
+              ${stressStageOpts}
+            </select>
+          </div>
         </div>
         ${stressStage !== 'none' ? (showRegionSub ? `
         <div class="two-col">
           <div class="field" style="min-width:0; margin-bottom:0;">
             <div class="field-label"><span>금리 유형</span></div>
-            <select ${dis} onchange="updateLoan(${loan.id}, 'rateType', this.value)">
-              ${rateTypeOpts}
-            </select>
+            <div class="select-shell">
+              <span class="select-shell-text">${formatParenHtml(rateTypeLabel)}</span>
+              <svg width="10" height="6" viewBox="0 0 10 6" style="flex-shrink:0; color:var(--text-sub);" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <select ${dis} onchange="updateLoan(${loan.id}, 'rateType', this.value)">
+                ${rateTypeOpts}
+              </select>
+            </div>
           </div>
           <div class="field" style="min-width:0; margin-bottom:0;">
             <div class="field-label"><span>물건지</span></div>
@@ -2606,23 +2686,35 @@ function renderLoans() {
         </div>` : `
         <div class="field">
           <div class="field-label"><span>금리 유형</span></div>
-          <select ${dis} onchange="updateLoan(${loan.id}, 'rateType', this.value)">
-            ${rateTypeOpts}
-          </select>
+          <div class="select-shell">
+            <span class="select-shell-text">${formatParenHtml(rateTypeLabel)}</span>
+            <svg width="10" height="6" viewBox="0 0 10 6" style="flex-shrink:0; color:var(--text-sub);" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <select ${dis} onchange="updateLoan(${loan.id}, 'rateType', this.value)">
+              ${rateTypeOpts}
+            </select>
+          </div>
         </div>`) : ''}
         ` : loan.category === 'nonhouse' ? `
         <div class="field" style="${stressStage !== 'none' ? 'margin-bottom:8px;' : ''}">
           <div class="field-label"><span>스트레스 DSR 적용</span><button ${dis} type="button" class="ref-btn" onclick="openStressModal()">기준표</button></div>
-          <select ${dis} onchange="updateLoan(${loan.id}, 'stressStage', this.value)">
-            ${stressStageOpts}
-          </select>
+          <div class="select-shell">
+            <span class="select-shell-text">${formatParenHtml(stressStageLabel)}</span>
+            <svg width="10" height="6" viewBox="0 0 10 6" style="flex-shrink:0; color:var(--text-sub);" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <select ${dis} onchange="updateLoan(${loan.id}, 'stressStage', this.value)">
+              ${stressStageOpts}
+            </select>
+          </div>
         </div>
         ${stressStage !== 'none' ? `
         <div class="field">
           <div class="field-label"><span>금리 유형</span></div>
-          <select ${dis} onchange="updateLoan(${loan.id}, 'rateType', this.value)">
-            ${rateTypeOpts}
-          </select>
+          <div class="select-shell">
+            <span class="select-shell-text">${formatParenHtml(rateTypeLabel)}</span>
+            <svg width="10" height="6" viewBox="0 0 10 6" style="flex-shrink:0; color:var(--text-sub);" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <select ${dis} onchange="updateLoan(${loan.id}, 'rateType', this.value)">
+              ${rateTypeOpts}
+            </select>
+          </div>
         </div>` : ''}
         ` : ''}
 
@@ -3089,9 +3181,9 @@ function syncControlsUI() {
 
   document.getElementById('regLocal').classList.toggle('active', state.region === 'local');
   document.getElementById('regMetro').classList.toggle('active', state.region === 'metro');
-  document.getElementById('regionHint').textContent = state.region === 'local'
+  document.getElementById('regionHint').innerHTML = formatParenHtml(state.region === 'local'
     ? '2단계 (지방 50% 적용)'
-    : '3단계 (수도권 100% 적용)';
+    : '3단계 (수도권 100% 적용)');
 
   document.getElementById('lim40').classList.toggle('active', state.limit === 40);
   document.getElementById('lim50').classList.toggle('active', state.limit === 50);
@@ -3111,6 +3203,21 @@ function syncControlsUI() {
   document.getElementById('revYears').value = state.rev.years;
   document.getElementById('revType').value = state.rev.type;
   document.getElementById('revRepay').value = state.rev.repay;
+  syncRevRepayDisplay();
+}
+
+function formatParenHtml(s) {
+  return escapeHtml(String(s == null ? '' : s)).replace(/[()]/g, function(ch) {
+    return '<span class="paren">' + ch + '</span>';
+  });
+}
+
+function syncRevRepayDisplay() {
+  const sel = document.getElementById('revRepay');
+  const disp = document.getElementById('revRepayDisplay');
+  if (!sel || !disp) return;
+  const opt = sel.options[sel.selectedIndex];
+  disp.innerHTML = formatParenHtml(opt ? opt.text : '원리금균등');
 }
 
 function setRegion(r) {
@@ -3673,7 +3780,7 @@ function updateSummaryBox() {
     const schedHtml = d.schedule && d.schedule.length ? `
           <div class="dsr-sched">
             <div class="dsr-sched-head">
-              <span class="dsr-sched-title">예상 상환 스케줄 (1~6개월)</span>
+              <span class="dsr-sched-title">예상 상환 스케줄 <span class="paren">(</span>1~6개월<span class="paren">)</span></span>
               <span class="dsr-sched-badge">${d.repayBadge}</span>
             </div>
             <table class="dsr-sched-tbl">
@@ -4408,6 +4515,7 @@ function onRevChange() {
     repay: document.getElementById('revRepay').value,
     wishAmount: state.rev.wishAmount ?? ''
   };
+  syncRevRepayDisplay();
   saveKey(STORAGE_KEY_REV, state.rev);
   recalculate();
 }
@@ -4776,7 +4884,7 @@ function setStressTab(band) {
     b.classList.toggle('active', b.dataset.band === band);
   });
   const titleEl = document.getElementById('stressTabTitle');
-  if (titleEl) titleEl.textContent = data.label;
+  if (titleEl) titleEl.innerHTML = formatParenHtml(data.label);
   const tbody = document.getElementById('stressTableBody');
   if (!tbody) return;
   tbody.innerHTML = data.rows.map(r => `
@@ -5222,7 +5330,7 @@ document.addEventListener('keydown', (e) => {
     </div>
 
     <div class="stress-sec-head" style="margin-top:4px;">
-      <strong id="stressTabTitle">17~40년 (고정비중 30% 미만)</strong>
+      <strong id="stressTabTitle">17~40년 <span class="paren">(</span>고정비중 30% 미만<span class="paren">)</span></strong>
       <span>주담대 · 시기별</span>
     </div>
     <table class="stress-tbl">
