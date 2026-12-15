@@ -493,6 +493,15 @@
     font-size: 12px;
   }
 
+  .input-wrap.has-unit.short-unit.direct-amt-wrap {
+    padding: 0 8px 0 6px;
+    gap: 4px;
+  }
+
+  .input-wrap.has-unit.short-unit.direct-amt-wrap input {
+    letter-spacing: -0.02em;
+  }
+
   .input-wrap.has-unit:has(input:focus) {
     border-color: var(--accent);
     background: var(--surface);
@@ -2578,7 +2587,7 @@ function renderLoans() {
             <div class="field-label">
               <span>연간 상환액</span>
             </div>
-            <div class="input-wrap has-unit short-unit">
+            <div class="input-wrap has-unit short-unit direct-amt-wrap">
               <input ${dis} id="directAnnual_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${directAnnualWon === 0 || directAnnualWon === '' ? '' : Number(directAnnualWon).toLocaleString('ko-KR')}"
                 style="font-size:${getDirectFontSize(directAnnualWon)};"
                 oninput="updateDirectAmount(${loan.id}, 'annual', this.value)">
@@ -2589,7 +2598,7 @@ function renderLoans() {
             <div class="field-label">
               <span>월 납입액</span>
             </div>
-            <div class="input-wrap has-unit short-unit">
+            <div class="input-wrap has-unit short-unit direct-amt-wrap">
               <input ${dis} id="directMonthly_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${directMonthlyWon === 0 || directMonthlyWon === '' ? '' : Number(directMonthlyWon).toLocaleString('ko-KR')}"
                 style="font-size:${getDirectFontSize(directMonthlyWon)};"
                 oninput="updateDirectAmount(${loan.id}, 'monthly', this.value)">
@@ -4657,10 +4666,9 @@ function updateLoan(id, field, value, skipRender) {
 
 function getDirectFontSize(won) {
   const n = Math.round(Number(won) || 0);
-  if (n >= 1000000000) return '10.5px'; // 10억 이상
-  if (n >= 100000000) return '12px';    // 억 단위
-  if (n >= 10000000) return '14.5px';   // 천만 단위
-  return '17px';                        // 백만 단위 이하: 전체 입력칸 기본 크기와 동일
+  if (n >= 10000000000) return '12.5px'; // 100억 이상
+  if (n >= 1000000000) return '14.5px';  // 10억 단위
+  return '17px';                         // 억 단위(9억대) 이하: 전체 입력칸 기본 크기와 동일
 }
 
 function setFormattedValueKeepCaret(inputEl, formatted) {
