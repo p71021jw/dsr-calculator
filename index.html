@@ -1759,7 +1759,7 @@
     <div class="gauge-legend">
       <div class="gauge-legend-items" style="flex-wrap:wrap; row-gap:4px;">
         <span id="legendNowItems" style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;"><span><i id="legendNowDot" class="legend-dot" style="background:var(--ok);"></i>현재</span></span>
-        <span id="legendProjWrap"><i class="legend-dot" style="background:#38bdf8;"></i>가능액 반영</span>
+        <span id="legendProjWrap"><i class="legend-dot" style="background:#38bdf8;"></i>신규금액 반영</span>
       </div>
       <div id="legendProjLoanWrap" style="display:flex; flex-direction:column; align-items:flex-end; gap:2px; margin-left:auto; flex-shrink:0; text-align:right;">
         <span id="legendProjLoan" style="font-family:var(--sans); font-variant-numeric:tabular-nums; letter-spacing:-0.02em; font-weight:700; color:var(--accent); white-space:nowrap;">희망금액 0원 가능</span>
@@ -2909,10 +2909,7 @@ function recalculate() {
   badgeEl.className = `status-badge status-${cls}`;
   badgeEl.textContent = badgeTxt;
 
-  const pctWidth = Math.min(100, (dsr / 70) * 100);
-  fillEl.style.width = `${pctWidth}%`;
   fillEl.style.backgroundColor = cls === 'danger' ? 'var(--danger)' : cls === 'warn' ? 'var(--warn)' : 'var(--ok)';
-  limitMarkEl.style.left = `${(state.limit / 70) * 100}%`;
   limitMarkEl.style.opacity = isIdle ? '0.18' : '0.45';
 
   const fmtApprox = won => won > 0 ? `약 ${formatWonShort(won)}` : '0원';
@@ -3055,6 +3052,13 @@ function recalculate() {
   const legendProjLoanMax = document.getElementById('legendProjLoanMax');
 
   const hasProj = targetLoanWon > 0 && incomeWon > 0 && hasRevInputs;
+  const projAnnual = hasProj ? calcAnnualPayment(targetLoanWon, revEff, revCappedYears, state.rev.repay, 'mortgage', state.region) : 0;
+  const projDsr = hasProj ? ((annualSum + projAnnual) / incomeWon) * 100 : 0;
+  const gaugeMax = Math.max(70, dsr, projDsr);
+  const pctWidth = Math.min(100, (dsr / gaugeMax) * 100);
+  fillEl.style.width = `${pctWidth}%`;
+  limitMarkEl.style.left = `${(state.limit / gaugeMax) * 100}%`;
+
   const showMarkers = !isIdle && (annualSum > 0 || hasProj);
 
   const barColor = isIdle ? 'var(--text-muted)' : (cls === 'danger' ? 'var(--danger)' : cls === 'warn' ? 'var(--warn)' : 'var(--ok)');
@@ -3072,7 +3076,7 @@ function recalculate() {
     let legHtml = '';
     activeLoans.forEach((al, k) => {
       const col = LOAN_COLORS[k % LOAN_COLORS.length];
-      const pct = Math.max(0, ((al.annual / incomeWon) * 100 / 70) * 100);
+      const pct = Math.max(0, ((al.annual / incomeWon) * 100 / gaugeMax) * 100);
       const drawW = Math.max(0, Math.min(100 - accLeft, pct));
       if (drawW > 0) {
         segHtml += `<div style="position:absolute; top:0; bottom:0; left:${accLeft.toFixed(3)}%; width:${drawW.toFixed(3)}%; background:${col}; box-shadow: inset -1.5px 0 0 var(--surface);"></div>`;
@@ -3114,10 +3118,8 @@ function recalculate() {
   }
 
   if (hasProj) {
-    const projAnnual = calcAnnualPayment(targetLoanWon, revEff, revCappedYears, state.rev.repay, 'mortgage', state.region);
     document.getElementById('monthlyTotal').textContent = fmtApprox(projAnnual);
     document.getElementById('annualRoom').textContent = fmtApprox(annualSum + projAnnual);
-    const projDsr = ((annualSum + projAnnual) / incomeWon) * 100;
     dsrEl.textContent = `${projDsr.toFixed(2)}%`;
     if (isWishMode) {
       const over = projDsr > effectiveLimit;
@@ -3133,7 +3135,7 @@ function recalculate() {
       badgeEl.className = `status-badge status-${projCls}`;
       badgeEl.textContent = over ? `${effectiveLimit}% 초과` : (projDsr >= effectiveLimit - 5 ? '한도 임박' : '여유');
     }
-    const projWidth = Math.min(100, (projDsr / 70) * 100);
+    const projWidth = Math.min(100, (projDsr / gaugeMax) * 100);
     projEl.style.width = `${projWidth}%`;
     legendProjWrap.style.display = '';
     if (isWishMode) {
@@ -3145,7 +3147,7 @@ function recalculate() {
       // 신청금액 입력 시: 위 문구 바로 아래 줄에 최대 가능액을 같은 폰트·색으로 안내
       legendProjLoanMax.textContent = maxLoanWon > 0
         ? `최대 약 ${formatWonShort(maxLoanWon)} 가능`
-        : '최대 가능 없음';
+        : '최대 가능금액 없음';
       legendProjLoanMax.style.display = '';
     } else {
       legendProjLoan.textContent = `약 ${formatWonShort(targetLoanWon)} 가능`;
