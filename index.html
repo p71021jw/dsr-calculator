@@ -595,12 +595,19 @@
   }
 
   .two-col > .field {
+    min-width: 0;
     margin-bottom: 0;
+  }
+
+  .two-col select {
+    font-size: 13px;
+    padding: 0 8px;
+    letter-spacing: -0.02em;
   }
 
   .three-col {
     display: grid;
-    grid-template-columns: 0.78fr 0.62fr 1.6fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
 
@@ -610,8 +617,22 @@
   }
 
   .three-col select {
-    padding: 0 18px 0 8px;
-    font-size: 12.8px;
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235b6a6c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 6px center;
+    padding: 0 18px 0 6px;
+    font-size: 10.5px;
+    letter-spacing: -0.04em;
+  }
+
+  @media (max-width: 375px) {
+    .three-col select {
+      background-position: right 4px center;
+      padding: 0 15px 0 5px;
+      font-size: 9.8px;
+    }
   }
 
   /* Loan Item Card */
