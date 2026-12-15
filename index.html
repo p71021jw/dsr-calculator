@@ -1518,7 +1518,7 @@
     background: var(--surface);
     color: var(--accent);
     font-family: var(--sans);
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 700;
     line-height: normal;
     letter-spacing: -0.01em;
@@ -1526,6 +1526,10 @@
     text-decoration: none;
     cursor: pointer;
     flex-shrink: 0;
+  }
+  .utility-btn.active {
+    background: var(--accent);
+    color: #fff;
   }
 
   .utility-btn:active {
@@ -1852,8 +1856,8 @@
         <div class="card-title-row has-tools">
           <h2 class="card-title">차주 조건</h2>
           <div class="header-tools">
-            <button type="button" id="futureIncomeBtn" class="ref-btn" onclick="openFutureModal()">장래소득</button>
-            <button class="btn-ghost" type="button" style="display:inline-flex; align-items:center; justify-content:center; font-size:11.5px; line-height:normal; color:var(--danger); border:1px solid var(--danger); background:var(--surface); border-radius:999px; padding:4px 10px; font-weight:700; white-space:nowrap;" onclick="resetAll()">전체 초기화</button>
+            <button type="button" id="futureIncomeBtn" class="utility-btn" onclick="openFutureModal()">장래소득</button>
+            <button class="btn-ghost" type="button" style="display:inline-flex; align-items:center; justify-content:center; height:26px; font-size:11.5px; line-height:normal; color:var(--danger); border:1px solid var(--danger); background:var(--surface); border-radius:999px; padding:3px 10px; font-weight:700; white-space:nowrap;" onclick="resetAll()">전체 초기화</button>
           </div>
         </div>
 
@@ -1940,7 +1944,7 @@
           <div class="header-tools">
             <a class="utility-btn" href="https://kbland.kr/se/l/cp?buildingType=apartment&district=2729000000" target="_blank" rel="noopener noreferrer" title="KB부동산 시세 지도">KB시세</a>
             <button type="button" class="utility-btn" onclick="openCalc()" aria-haspopup="dialog" title="사칙연산 계산기">계산기</button>
-            <button type="button" id="clearRevBtn" class="btn-ghost" style="display:inline-flex; align-items:center; justify-content:center; padding:4px 10px; font-size:11.5px; line-height:normal; color:var(--danger); border:1px solid var(--danger); background:var(--surface); border-radius:999px; font-weight:700; white-space:nowrap; flex-shrink:0;" onclick="clearRevInputs()">조건초기화</button>
+            <button type="button" id="clearRevBtn" class="btn-ghost" style="display:inline-flex; align-items:center; justify-content:center; height:26px; padding:3px 10px; font-size:11.5px; line-height:normal; color:var(--danger); border:1px solid var(--danger); background:var(--surface); border-radius:999px; font-weight:700; white-space:nowrap; flex-shrink:0;" onclick="clearRevInputs()">조건초기화</button>
           </div>
         </div>
         <div class="field" style="margin-bottom:8px;">
