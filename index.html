@@ -1931,7 +1931,7 @@
 
         <div class="limit-result-box">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-            <span id="revResultTitle" style="font-size:12px; font-weight:600; color:var(--text-sub);">현재 보유 대출 반영 시 신규 주담대 가능액</span>
+            <span id="revResultTitle" style="font-size:12px; font-weight:600; color:var(--text-sub);">현재 보유 대출 반영 시 신규 주담대 가능금액</span>
             <span id="revLimitStatus" class="status-badge" style="display:none; font-size:10.5px; padding:2px 7px;"></span>
           </div>
           <div id="revMaxLoan" class="limit-big">0원</div>
@@ -3012,14 +3012,14 @@ function recalculate() {
       }
     }
   } else {
-    if (revTitleEl) revTitleEl.textContent = '현재 보유 대출 반영 시 신규 주담대 가능액';
+    if (revTitleEl) revTitleEl.textContent = '현재 보유 대출 반영 시 신규 주담대 가능금액';
     if (revStatusEl) revStatusEl.style.display = 'none';
     if (revMaxSubEl) revMaxSubEl.style.display = 'none';
     if (revBigEl) {
       revBigEl.style.color = '';
       revBigEl.textContent = !hasRevInputs
         ? '0원'
-        : (maxLoanWon > 0 ? `${maxLoanWon.toLocaleString('ko-KR')}원` : '예상 가능액 없음');
+        : (maxLoanWon > 0 ? `${maxLoanWon.toLocaleString('ko-KR')}원` : '예상 가능금액 없음');
     }
   }
   const revSub100El = document.getElementById('revSub100Note');
@@ -3166,7 +3166,7 @@ function recalculate() {
     document.getElementById('annualRoom').textContent = fmtApprox(annualSum);
     projEl.style.width = '0%';
     legendProjWrap.style.display = 'none';
-    legendProjLoan.textContent = dsr >= effectiveLimit ? '예상 가능액 없음' : '예상 가능액 0원';
+    legendProjLoan.textContent = dsr >= effectiveLimit ? '예상 가능금액 없음' : '예상 가능금액 0원';
     legendProjLoan.style.color = 'var(--text-muted)';
     legendProjLoanMax.style.display = 'none';
     markerProj.style.display = 'none';
@@ -3641,7 +3641,7 @@ function getSummaryData() {
     repayConds,
     sub100: !!window._lastSub100,
     schedule,
-    maxLoanText: !hasRev ? '조건 미입력' : (targetLoanWon > 0 ? `약 ${formatWonShort(targetLoanWon)}` : '예상 가능액 없음'),
+    maxLoanText: !hasRev ? '조건 미입력' : (targetLoanWon > 0 ? `약 ${formatWonShort(targetLoanWon)}` : '예상 가능금액 없음'),
     debts,
     exCount,
     hasRev,
@@ -3651,7 +3651,7 @@ function getSummaryData() {
     revTypeText,
     revRepayText,
     newMonthlyWon,
-    newMonthlyText: newMonthlyWon > 0 ? `약 ${formatWonShort(newMonthlyWon)}` : (hasRev && targetLoanWon <= 0 ? '예상 가능액 없음' : '-')
+    newMonthlyText: newMonthlyWon > 0 ? `약 ${formatWonShort(newMonthlyWon)}` : (hasRev && targetLoanWon <= 0 ? '예상 가능금액 없음' : '-')
   };
 }
 
@@ -3702,7 +3702,7 @@ function summaryOverNoteText(d) {
   if (!d || !d.isOverLimit) return '';
   const base = `※ DSR ${d.effectiveLimit}% 기준 초과`;
   return d.maxLoanWon > 0
-    ? `${base} · 최대 가능액 ${d.maxLoanWon.toLocaleString('ko-KR')}원`
+    ? `${base} · 최대 가능금액 ${d.maxLoanWon.toLocaleString('ko-KR')}원`
     : `${base} · 추가 한도 없음`;
 }
 
@@ -3711,7 +3711,7 @@ function buildSummaryText() {
   if (!d) return '';
   const amtTitle = d.isOverLimit ? '주택담보대출 희망금액' : '신청 가능 예상 금액';
   const amtLine = d.isOverLimit
-    ? `• ${amtTitle} : ${d.maxLoanText} (한도 초과 · ${d.maxLoanWon > 0 ? `최대 가능액 약 ${formatWonShort(d.maxLoanWon)}` : '추가 한도 없음'} · 예상 총 DSR ${d.totalDsrText})`
+    ? `• ${amtTitle} : ${d.maxLoanText} (한도 초과 · ${d.maxLoanWon > 0 ? `최대 가능금액 약 ${formatWonShort(d.maxLoanWon)}` : '추가 한도 없음'} · 예상 총 DSR ${d.totalDsrText})`
     : `• ${amtTitle} : ${d.maxLoanText} (예상 총 DSR ${d.totalDsrText})`;
   const lines = [
     `[DSR 산출 안내서 · DSR ${d.effectiveLimit}% 기준]`,
