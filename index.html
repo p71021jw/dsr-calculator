@@ -3454,7 +3454,7 @@ function recalculate() {
         const over = isLtvOver || isDsrOver;
         revStatusEl.style.display = '';
         revStatusEl.className = `status-badge ${over ? 'status-danger' : 'status-ok'}`;
-        if (isLtvOver && isDsrOver) revStatusEl.textContent = 'LTV · DSR 초과';
+        if (isLtvOver && isDsrOver) revStatusEl.textContent = 'LTV·DSR 한도 초과';
         else if (isLtvOver) revStatusEl.textContent = 'LTV 한도 초과';
         else if (isDsrOver) revStatusEl.textContent = 'DSR 한도 초과';
         else revStatusEl.textContent = '한도 이내';
