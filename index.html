@@ -2031,9 +2031,10 @@
   <!-- Sticky Summary -->
   <section class="summary-card" aria-label="DSR 계산 결과">
     <div class="summary-top">
-      <div class="dsr-label">
+      <div class="dsr-label" style="flex-wrap:wrap;">
         예상 총 DSR
         <span id="statusBadge" class="status-badge status-idle">입력 대기</span>
+        <span id="ltvBadge" class="status-badge status-danger" style="display:none;">LTV한도초과</span>
       </div>
       <div class="dsr-total-col">
         <div id="dsrTotal" class="dsr-value idle" style="line-height:1.1;">0.00%</div>
@@ -3433,6 +3434,11 @@ function recalculate() {
   const revStatusEl = document.getElementById('revLimitStatus');
   const revMaxSubEl = document.getElementById('revMaxSub');
   const revBigEl = document.getElementById('revMaxLoan');
+  const ltvBadgeEl = document.getElementById('ltvBadge');
+  if (ltvBadgeEl) {
+    const isLtvOver = hasCollateralCap && isWishMode && incomeWon > 0 && wishWon > collateralMaxWon;
+    ltvBadgeEl.style.display = isLtvOver ? 'inline-flex' : 'none';
+  }
 
   if (isWishMode) {
     if (revTitleEl) revTitleEl.textContent = '희망 금액 기준 신규 대출';
