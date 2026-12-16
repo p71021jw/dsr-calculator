@@ -1813,10 +1813,76 @@
   }
   .kb-sise-search-row {
     display: grid;
-    grid-template-columns: 116px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 6px;
+    align-items: center;
     margin-bottom: 8px;
   }
+  .kb-sise-region-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .kb-sise-region-row select {
+    height: 34px;
+    font-size: 12px;
+    padding: 0 6px;
+    min-width: 0;
+  }
+  .kb-sise-price-seg {
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    height: 36px;
+    flex-shrink: 0;
+  }
+  .kb-sise-price-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 0 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .kb-sise-price-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .kb-choice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 14px;
+  }
+  .kb-choice-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 18px 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    cursor: pointer;
+    text-align: center;
+  }
+  .kb-choice-btn:hover {
+    border-color: var(--accent);
+    background: rgba(0, 145, 120, 0.06);
+  }
+  .kb-choice-title { font-size: 15px; font-weight: 800; }
+  .kb-choice-sub { font-size: 11.5px; color: var(--text-muted); line-height: 1.3; }
   .kb-sise-list {
     max-height: 52vh;
     overflow-y: auto;
@@ -2017,7 +2083,7 @@
         <div class="card-title-row has-tools" style="margin-bottom:10px;">
           <h2 class="card-title" style="line-height:1.2;">신규 주담대 조건</h2>
           <div class="header-tools">
-            <a class="utility-btn" href="https://kbland.kr/se/l/cp?buildingType=apartment&district=2729000000" target="_blank" rel="noopener noreferrer" title="KB부동산 시세 지도">KB시세</a>
+            <button type="button" class="utility-btn" onclick="openKbChoiceModal()" aria-haspopup="dialog" title="KB시세 조회">KB시세</button>
             <button type="button" class="utility-btn" onclick="openCalc()" aria-haspopup="dialog" title="사칙연산 계산기">계산기</button>
             <button type="button" id="clearRevBtn" class="btn-ghost" style="display:inline-flex; align-items:center; justify-content:center; height:22px; padding:2px 8px; font-size:11px; line-height:normal; color:var(--danger); border:1px solid var(--danger); background:var(--surface); border-radius:999px; font-weight:700; white-space:nowrap; flex-shrink:0;" onclick="clearRevInputs()">조건 초기화</button>
           </div>
@@ -2026,7 +2092,6 @@
           <div class="field-label">
             <span style="display:inline-flex; align-items:center; gap:5px; min-width:0;">
               <span>주택가격</span>
-              <button type="button" class="ref-btn" onclick="openKbSiseModal()">시세검색</button>
               <span id="housePriceTag" class="kb-sise-tag" style="display:none;"></span>
             </span>
             <span id="housePriceWon" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted); flex-shrink:0;">0원</span>
@@ -6134,21 +6199,53 @@ function renderFutureModal() {
   }
 }
 </script>
+<div id="kbChoiceModalBackdrop" class="stress-modal-backdrop" onclick="closeKbChoiceModal(event)">
+  <div class="stress-modal" role="dialog" aria-modal="true" aria-labelledby="kbChoiceTitle" style="max-width:340px;">
+    <div class="stress-modal-header" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+      <div id="kbChoiceTitle" style="font-size:15px; font-weight:800;">KB시세 조회 방식</div>
+      <button type="button" class="btn-ghost" onclick="closeKbChoiceModal()" style="height:26px; padding:0 10px; font-size:12px; flex-shrink:0;">닫기</button>
+    </div>
+    <div class="kb-choice-grid">
+      <a class="kb-choice-btn" href="https://kbland.kr/se/l/cp?buildingType=apartment&district=2729000000" target="_blank" rel="noopener noreferrer" onclick="closeKbChoiceModal()">
+        <span style="font-size:24px; line-height:1;">📱</span>
+        <span class="kb-choice-title">KB앱</span>
+        <span class="kb-choice-sub">KB부동산 시세 지도 열기</span>
+      </a>
+      <button type="button" class="kb-choice-btn" onclick="closeKbChoiceModal(); openKbSiseModal();">
+        <span style="font-size:24px; line-height:1;">📊</span>
+        <span class="kb-choice-title">엑셀</span>
+        <span class="kb-choice-sub">시·구·동 검색 후 자동 입력</span>
+      </button>
+    </div>
+  </div>
+</div>
 <div id="kbSiseModalBackdrop" class="stress-modal-backdrop" onclick="closeKbSiseModal(event)">
   <div class="stress-modal" role="dialog" aria-modal="true" aria-labelledby="kbSiseTitle">
     <div class="stress-modal-header" style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
       <div style="min-width:0;">
-        <div id="kbSiseTitle" style="font-size:15px; font-weight:800;">KB시세 아파트 검색</div>
+        <div id="kbSiseTitle" style="font-size:15px; font-weight:800;">KB시세 엑셀 검색</div>
         <div id="kbSisePeriod" style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">시세 데이터 불러오는 중...</div>
       </div>
       <button type="button" class="btn-ghost" onclick="closeKbSiseModal()" style="height:26px; padding:0 10px; font-size:12px; flex-shrink:0;">닫기</button>
     </div>
     <div style="padding:12px 14px 14px;">
-      <div class="kb-sise-search-row">
-        <select id="kbSiseSido" onchange="renderKbSiseList()" style="height:36px; font-size:12.5px;">
-          <option value="">전국 전체</option>
+      <div class="kb-sise-region-row">
+        <select id="kbSiseSido" aria-label="시/도" onchange="onKbSidoChange()">
+          <option value="">시 전체</option>
         </select>
-        <input id="kbSiseQuery" type="text" placeholder="아파트명 또는 동 이름 (예: 월성, 래미안)" oninput="renderKbSiseList()" style="height:36px; font-size:13px;">
+        <select id="kbSiseSigungu" aria-label="구/군" onchange="onKbSigunguChange()" disabled>
+          <option value="">구 전체</option>
+        </select>
+        <select id="kbSiseDong" aria-label="동" onchange="renderKbSiseList()" disabled>
+          <option value="">동 전체</option>
+        </select>
+      </div>
+      <div class="kb-sise-search-row">
+        <input id="kbSiseQuery" type="text" placeholder="아파트명 검색 (예: 월성, 래미안)" oninput="renderKbSiseList()" style="height:36px; font-size:13px;">
+        <div class="kb-sise-price-seg" role="group" aria-label="시세 기준 선택">
+          <button type="button" id="kbPriceMidBtn" class="kb-sise-price-btn active" onclick="setKbPriceType('mid')">일반가</button>
+          <button type="button" id="kbPriceLowBtn" class="kb-sise-price-btn" onclick="setKbPriceType('low')">하한가</button>
+        </div>
       </div>
       <div id="kbSiseCount" style="font-size:11.5px; color:var(--text-muted); margin-bottom:6px;"></div>
       <div id="kbSiseList" class="kb-sise-list"></div>
@@ -6158,6 +6255,27 @@ function renderFutureModal() {
 <script defer src="kb-sise.js"></script>
 <script>
 let _kbSiseExpandedIdx = -1;
+let _kbPriceType = 'mid';
+
+function openKbChoiceModal() {
+  const bd = document.getElementById('kbChoiceModalBackdrop');
+  if (bd) bd.classList.add('open');
+}
+
+function closeKbChoiceModal(e) {
+  if (e && e.target && e.target.id !== 'kbChoiceModalBackdrop') return;
+  const bd = document.getElementById('kbChoiceModalBackdrop');
+  if (bd) bd.classList.remove('open');
+}
+
+function setKbPriceType(type) {
+  _kbPriceType = (type === 'low') ? 'low' : 'mid';
+  const midBtn = document.getElementById('kbPriceMidBtn');
+  const lowBtn = document.getElementById('kbPriceLowBtn');
+  if (midBtn) midBtn.classList.toggle('active', _kbPriceType === 'mid');
+  if (lowBtn) lowBtn.classList.toggle('active', _kbPriceType === 'low');
+  renderKbSiseList();
+}
 
 function ensureKbSiseLoaded(cb) {
   if (window.KB_SISE_DB) { cb(); return; }
@@ -6170,6 +6288,71 @@ function ensureKbSiseLoaded(cb) {
   el.src = 'kb-sise.js';
   el.onload = () => cb();
   document.body.appendChild(el);
+}
+
+function populateKbSigungu() {
+  const db = window.KB_SISE_DB;
+  const sidoVal = document.getElementById('kbSiseSido')?.value || '';
+  const sgSel = document.getElementById('kbSiseSigungu');
+  const dSel = document.getElementById('kbSiseDong');
+  if (!sgSel || !dSel) return;
+  sgSel.innerHTML = '<option value="">구 전체</option>';
+  dSel.innerHTML = '<option value="">동 전체</option>';
+  dSel.disabled = true;
+  if (!db || sidoVal === '') {
+    sgSel.disabled = true;
+    return;
+  }
+  const set = new Set();
+  for (let i = 0; i < db.apts.length; i++) {
+    if (String(db.apts[i][0]) === sidoVal) set.add(db.apts[i][1]);
+  }
+  const sorted = Array.from(set).sort((a, b) => db.sigungus[a].localeCompare(db.sigungus[b], 'ko'));
+  sorted.forEach(idx => {
+    const opt = document.createElement('option');
+    opt.value = String(idx);
+    opt.textContent = db.sigungus[idx];
+    sgSel.appendChild(opt);
+  });
+  sgSel.disabled = false;
+}
+
+function populateKbDong() {
+  const db = window.KB_SISE_DB;
+  const sidoVal = document.getElementById('kbSiseSido')?.value || '';
+  const sgVal = document.getElementById('kbSiseSigungu')?.value || '';
+  const dSel = document.getElementById('kbSiseDong');
+  if (!dSel) return;
+  dSel.innerHTML = '<option value="">동 전체</option>';
+  if (!db || sidoVal === '' || sgVal === '') {
+    dSel.disabled = true;
+    return;
+  }
+  const set = new Set();
+  for (let i = 0; i < db.apts.length; i++) {
+    const a = db.apts[i];
+    if (String(a[0]) === sidoVal && String(a[1]) === sgVal) set.add(a[2]);
+  }
+  const sorted = Array.from(set).sort((a, b) => db.dongs[a].localeCompare(db.dongs[b], 'ko'));
+  sorted.forEach(idx => {
+    const opt = document.createElement('option');
+    opt.value = String(idx);
+    opt.textContent = db.dongs[idx];
+    dSel.appendChild(opt);
+  });
+  dSel.disabled = false;
+}
+
+function onKbSidoChange() {
+  _kbSiseExpandedIdx = -1;
+  populateKbSigungu();
+  renderKbSiseList();
+}
+
+function onKbSigunguChange() {
+  _kbSiseExpandedIdx = -1;
+  populateKbDong();
+  renderKbSiseList();
 }
 
 function openKbSiseModal() {
@@ -6217,20 +6400,23 @@ function renderKbSiseList() {
   const cntEl = document.getElementById('kbSiseCount');
   if (!db || !listEl) return;
   const sidoVal = document.getElementById('kbSiseSido')?.value || '';
-  const qRaw = (document.getElementById('kbSiseQuery')?.value || '').trim().toLowerCase().replace(/\s+/g, '');
-  const tokens = qRaw ? [qRaw] : [];
+  const sgVal = document.getElementById('kbSiseSigungu')?.value || '';
+  const dongVal = document.getElementById('kbSiseDong')?.value || '';
   const rawTokens = (document.getElementById('kbSiseQuery')?.value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
 
   if (!rawTokens.length && sidoVal === '') {
-    if (cntEl) cntEl.textContent = '시/도를 고르거나 아파트명·동 이름을 입력해 주세요.';
-    listEl.innerHTML = '<div style="padding:26px 14px; text-align:center; font-size:12.5px; color:var(--text-muted);">예: <strong>대구 월성</strong>, <strong>사동</strong>, <strong>수목원</strong>, <strong>래미안</strong></div>';
+    if (cntEl) cntEl.textContent = '시·구·동을 고르거나 아파트명을 입력해 주세요.';
+    listEl.innerHTML = '<div style="padding:26px 14px; text-align:center; font-size:12.5px; color:var(--text-muted);">예: <strong>대구광역시 → 달서구 → 월성동</strong> 또는 <strong>래미안</strong></div>';
     return;
   }
 
+  const limit = dongVal !== '' ? 200 : 80;
   const matches = [];
   for (let i = 0; i < db.apts.length; i++) {
     const a = db.apts[i];
     if (sidoVal !== '' && String(a[0]) !== sidoVal) continue;
+    if (sgVal !== '' && String(a[1]) !== sgVal) continue;
+    if (dongVal !== '' && String(a[2]) !== dongVal) continue;
     if (rawTokens.length) {
       const hay = (db.sidos[a[0]] + ' ' + db.sigungus[a[1]] + ' ' + db.dongs[a[2]] + ' ' + a[3]).toLowerCase();
       const hayNoSp = hay.replace(/\s+/g, '');
@@ -6241,12 +6427,12 @@ function renderKbSiseList() {
       if (!ok) continue;
     }
     matches.push(i);
-    if (matches.length >= 60) break;
+    if (matches.length >= limit) break;
   }
 
   if (cntEl) {
-    cntEl.textContent = matches.length >= 60
-      ? '검색 결과 상위 60개 단지를 표시합니다. (검색어를 더 입력하면 좁혀집니다)'
+    cntEl.textContent = matches.length >= limit
+      ? `검색 결과 상위 ${limit}개 단지를 표시합니다. (구·동 또는 검색어로 좁힐 수 있어요)`
       : `검색 결과 ${matches.length}개 단지`;
   }
 
@@ -6264,16 +6450,21 @@ function renderKbSiseList() {
       unitsHtml = `<div class="kb-sise-units">` + a[4].map((u, ui) => {
         const pyTxt = u[2] ? `${Math.round(Number(u[2]))}평` : '';
         const areaTxt = `전용 ${u[1]}㎡${pyTxt ? ' · 구 ' + pyTxt : ''} (주택형 ${u[0]}㎡)`;
-        const midTxt = u[4] > 0 ? fmtManwon(u[4]) : '시세없음';
-        const subTxt = `하한 ${fmtManwon(u[3])} · 상한 ${fmtManwon(u[5])}`;
+        const isLow = _kbPriceType === 'low';
+        const mainMan = isLow ? (u[3] > 0 ? u[3] : u[4]) : (u[4] > 0 ? u[4] : u[3]);
+        const mainTxt = mainMan > 0 ? fmtManwon(mainMan) : '시세없음';
+        const mainLbl = isLow ? '하한가' : '일반가';
+        const subTxt = isLow
+          ? `일반 ${fmtManwon(u[4])} · 상한 ${fmtManwon(u[5])}`
+          : `하한 ${fmtManwon(u[3])} · 상한 ${fmtManwon(u[5])}`;
         return `<button type="button" class="kb-sise-unit-btn" onclick="selectKbSiseUnit(${idx}, ${ui})">
           <div style="min-width:0;">
             <div style="font-size:12.5px; font-weight:700;">${escapeHtml(areaTxt)}</div>
             <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${escapeHtml(subTxt)}</div>
           </div>
           <div style="text-align:right; flex-shrink:0;">
-            <div style="font-size:13px; font-weight:800; color:var(--accent);">${escapeHtml(midTxt)}</div>
-            <div style="font-size:10.5px; color:var(--text-muted);">일반거래가</div>
+            <div style="font-size:13px; font-weight:800; color:var(--accent);">${escapeHtml(mainTxt)}</div>
+            <div style="font-size:10.5px; color:var(--text-muted);">${mainLbl}</div>
           </div>
         </button>`;
       }).join('') + `</div>`;
@@ -6303,11 +6494,12 @@ function selectKbSiseUnit(aptIdx, unitIdx) {
   if (!a) return;
   const u = a[4][unitIdx];
   if (!u) return;
-  const midMan = Number(u[4]) || Number(u[3]) || 0;
-  if (midMan <= 0) return;
-  state.rev.housePrice = midMan * 10000;
+  const isLow = _kbPriceType === 'low';
+  const pickedMan = isLow ? (Number(u[3]) || Number(u[4]) || 0) : (Number(u[4]) || Number(u[3]) || 0);
+  if (pickedMan <= 0) return;
+  state.rev.housePrice = pickedMan * 10000;
   const pyTxt = u[2] ? `(${Math.round(Number(u[2]))}평)` : '';
-  state.rev.houseTag = `${a[3]} · ${u[1]}㎡${pyTxt}`;
+  state.rev.houseTag = `${a[3]} · ${u[1]}㎡${pyTxt} · ${isLow ? '하한' : '일반'}`;
   saveKey(STORAGE_KEY_REV, state.rev);
   syncControlsUI();
   const hpBtn = document.getElementById('clearHousePriceBtn');
