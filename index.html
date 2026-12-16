@@ -1881,6 +1881,10 @@
     background: var(--accent);
     color: #fff;
   }
+  .label-tab-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
   .wish-ratio-option {
     width: 100%;
     display: flex;
@@ -4990,30 +4994,29 @@ function onHousePriceInput(el) {
 }
 
 function syncWishRatioButtons() {
+  const hp = Number(state.rev.housePrice) || 0;
+  const hasHp = hp > 0;
   const ratio = Number(state.rev.wishRatio) || 0.7;
   const pct = Math.round(ratio * 100);
   const btn = document.getElementById('wishRatioBtn');
   if (btn) {
     btn.textContent = `${pct}%`;
+    btn.disabled = !hasHp;
     btn.classList.remove('active');
   }
   const bdBtn = document.getElementById('bangDeductBtn');
   if (bdBtn) {
     const on = !!state.rev.bangDeduct;
-    bdBtn.classList.toggle('active', on);
-    bdBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    bdBtn.disabled = !hasHp;
+    bdBtn.classList.toggle('active', hasHp && on);
+    bdBtn.setAttribute('aria-pressed', (hasHp && on) ? 'true' : 'false');
   }
   const hintEl = document.getElementById('bangDeductHint');
   if (hintEl) {
-    const hp = Number(state.rev.housePrice) || 0;
-    if (state.rev.bangDeduct) {
+    if (hasHp && state.rev.bangDeduct) {
       const info = getBangDeductInfo();
       const deductTxt = formatWonExact(info.amount);
-      if (hp > 0) {
-        hintEl.textContent = `${formatWonExact(hp)} × ${pct}% − 방공제 ${deductTxt} (${info.label}) · 10만원 단위 절하`;
-      } else {
-        hintEl.textContent = `방공제 ${deductTxt} 적용 (${info.label})`;
-      }
+      hintEl.textContent = `${formatWonExact(hp)} × ${pct}% − 방공제 ${deductTxt} (${info.label}) · 10만원 단위 절하`;
       hintEl.style.display = 'block';
     } else {
       hintEl.style.display = 'none';
@@ -5023,11 +5026,10 @@ function syncWishRatioButtons() {
 }
 
 function toggleBangDeduct() {
+  if ((Number(state.rev.housePrice) || 0) <= 0) return;
   if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
   state.rev.bangDeduct = !state.rev.bangDeduct;
-  if ((Number(state.rev.housePrice) || 0) > 0) {
-    recomputeWishFromHousePrice();
-  }
+  recomputeWishFromHousePrice();
   saveKey(STORAGE_KEY_REV, state.rev);
   syncControlsUI();
   const revBtn = document.getElementById('clearRevWishBtn');
@@ -5036,10 +5038,11 @@ function toggleBangDeduct() {
 }
 
 function openWishRatioModal() {
+  const hp = Number(state.rev.housePrice) || 0;
+  if (hp <= 0) return;
   const bd = document.getElementById('wishRatioModalBackdrop');
   const body = document.getElementById('wishRatioBody');
   if (!bd || !body) return;
-  const hp = Number(state.rev.housePrice) || 0;
   const curRatio = Number(state.rev.wishRatio) || 0.7;
   const bang = !!state.rev.bangDeduct;
   const info = bang ? getBangDeductInfo() : null;
