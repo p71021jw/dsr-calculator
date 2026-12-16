@@ -6719,7 +6719,7 @@ function renderKbSiseList() {
     if (isExp) {
       unitsHtml = `<div class="kb-sise-units">` + a[4].map((u, ui) => {
         const pyTxt = u[2] ? `${Math.round(Number(u[2]))}평` : '';
-        const areaTxt = `전용 ${u[1]}㎡${pyTxt ? ' · 구 ' + pyTxt : ''} (주택형 ${u[0]}㎡)`;
+        const areaTxt = `전용 ${u[1]}㎡${pyTxt ? ' · 구 ' + pyTxt : ''} (공급 ${u[0]}㎡)`;
         const isLow = _kbPriceType === 'low';
         const mainMan = isLow ? (u[3] > 0 ? u[3] : u[4]) : (u[4] > 0 ? u[4] : u[3]);
         const mainTxt = mainMan > 0 ? fmtManwon(mainMan) : '시세없음';
@@ -6835,7 +6835,7 @@ function openKbSiseDetailModal() {
     return;
   }
   const pyTxt = d.py ? ` · 구 ${d.py}평` : '';
-  const areaTxt = `전용 ${d.areaExcl}㎡${pyTxt} (주택형 ${d.areaSupply}㎡)`;
+  const areaTxt = `전용 ${d.areaExcl}㎡${pyTxt} (공급 ${d.areaSupply}㎡)`;
   const isLow = d.priceType === 'low';
   const curTxt = formatWonExact(Number(state.rev.housePrice) || 0);
   body.innerHTML = `
