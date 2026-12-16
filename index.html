@@ -6506,13 +6506,13 @@ function renderFutureModal() {
     </div>
   </div>
 </div>
-<div id="kbSiseDetailModalBackdrop" class="stress-modal-backdrop" onclick="closeKbSiseDetailModal(event)" style="padding:12px 8px;">
-  <div class="stress-modal" role="dialog" aria-modal="true" aria-labelledby="kbSiseDetailTitle" style="max-width:440px;">
-    <div class="stress-modal-header" style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 12px 10px;">
-      <div id="kbSiseDetailTitle" style="font-size:15px; font-weight:800;">KB시세 상세정보</div>
-      <button type="button" class="btn-ghost" onclick="closeKbSiseDetailModal()" style="height:26px; padding:0 10px; font-size:12px;">닫기</button>
+<div id="kbSiseDetailModalBackdrop" class="stress-modal-backdrop" onclick="closeKbSiseDetailModal(event)">
+  <div class="stress-modal" role="dialog" aria-modal="true" aria-labelledby="kbSiseDetailTitle">
+    <div class="stress-modal-head">
+      <div id="kbSiseDetailTitle" class="stress-modal-title">KB시세 상세정보</div>
+      <button type="button" class="stress-modal-close" onclick="closeKbSiseDetailModal()">닫기</button>
     </div>
-    <div id="kbSiseDetailBody" style="padding:12px 10px;"></div>
+    <div id="kbSiseDetailBody"></div>
   </div>
 </div>
 <div id="wishRatioModalBackdrop" class="stress-modal-backdrop" onclick="closeWishRatioModal(event)">
