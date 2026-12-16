@@ -1877,39 +1877,39 @@
   .label-tab-btn:active {
     opacity: 0.7;
   }
-  .label-ratio-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    flex-shrink: 0;
+  .label-tab-btn.active {
+    background: var(--accent);
+    color: #fff;
   }
-  .label-ratio-btn {
-    height: 22px;
-    padding: 0 6px;
+  .wish-ratio-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
     border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--surface-sub);
-    color: var(--text-muted);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
     font-family: var(--sans);
-    font-size: 11px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    line-height: normal;
-    white-space: nowrap;
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    transition: border-color 0.14s ease, background 0.14s ease;
   }
-  .label-ratio-btn.active {
+  .wish-ratio-option:hover,
+  .wish-ratio-option.active {
     border-color: var(--accent);
-    background: rgba(0, 145, 120, 0.12);
+    background: rgba(0, 145, 120, 0.08);
+  }
+  .wish-ratio-option .pct {
+    font-size: 15px;
+    font-weight: 800;
     color: var(--accent);
   }
-  .label-ratio-btn:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
+  .wish-ratio-option .amt {
+    font-size: 13.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
   }
   .kb-choice-btn:hover {
     border-color: var(--accent);
@@ -2143,11 +2143,7 @@
           <div class="field-label" style="gap:6px;">
             <span style="display:inline-flex; align-items:center; gap:5px; min-width:0;">
               <span style="white-space:nowrap;">희망 대출금액</span>
-              <span class="label-ratio-group" role="group" aria-label="주택가격 대비 비율">
-                <button type="button" class="label-ratio-btn" data-ratio="0.8" onclick="applyHousePriceRatio(0.8)" disabled>80%</button>
-                <button type="button" class="label-ratio-btn" data-ratio="0.7" onclick="applyHousePriceRatio(0.7)" disabled>70%</button>
-                <button type="button" class="label-ratio-btn" data-ratio="0.6" onclick="applyHousePriceRatio(0.6)" disabled>60%</button>
-              </span>
+              <button type="button" id="wishRatioBtn" class="label-tab-btn" onclick="openWishRatioModal()" aria-haspopup="dialog" title="주택가격 대비 비율 선택">비율</button>
             </span>
             <span id="revWishWon" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted); flex-shrink:0;">0원</span>
           </div>
@@ -4922,13 +4918,56 @@ function onHousePriceInput(el) {
 }
 
 function syncWishRatioButtons() {
+  const btn = document.getElementById('wishRatioBtn');
+  if (!btn) return;
   const hp = Number(state.rev.housePrice) || 0;
   const wish = Number(state.rev.wishAmount) || 0;
-  document.querySelectorAll('.label-ratio-btn').forEach(btn => {
-    const ratio = Number(btn.getAttribute('data-ratio'));
-    btn.disabled = (hp <= 0);
-    btn.classList.toggle('active', hp > 0 && wish > 0 && wish === Math.round(hp * ratio));
-  });
+  let matched = null;
+  if (hp > 0 && wish > 0) {
+    for (const r of [0.8, 0.7, 0.6]) {
+      if (wish === Math.round(hp * r)) {
+        matched = Math.round(r * 100);
+        break;
+      }
+    }
+  }
+  btn.textContent = matched ? `${matched}%` : '비율';
+  btn.classList.toggle('active', matched !== null);
+}
+
+function openWishRatioModal() {
+  const bd = document.getElementById('wishRatioModalBackdrop');
+  const body = document.getElementById('wishRatioBody');
+  if (!bd || !body) return;
+  const hp = Number(state.rev.housePrice) || 0;
+  const wish = Number(state.rev.wishAmount) || 0;
+  if (hp <= 0) {
+    body.innerHTML = `
+      <div style="font-size:13px; color:var(--text-muted); line-height:1.5; margin-bottom:12px;">먼저 주택가격을 입력하거나 시세 검색으로 선택해 주세요.</div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn-ghost" onclick="closeWishRatioModal(); openKbSiseModal();" style="height:34px; padding:0 12px; font-size:12.5px;">KB시세 검색</button>
+      </div>`;
+  } else {
+    const opts = [0.8, 0.7, 0.6].map(r => {
+      const pct = Math.round(r * 100);
+      const amt = Math.round(hp * r);
+      const isActive = (wish > 0 && wish === amt);
+      return `<button type="button" class="wish-ratio-option${isActive ? ' active' : ''}" onclick="applyHousePriceRatio(${r})">
+        <span class="pct">${pct}%</span>
+        <span class="amt">${escapeHtml(formatWonExact(amt))}</span>
+      </button>`;
+    }).join('');
+    body.innerHTML = `
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">주택가격 ${escapeHtml(formatWonExact(hp))} 기준</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">${opts}</div>`;
+  }
+  bd.classList.add('open');
+}
+
+function closeWishRatioModal(e) {
+  if (e && e.target && e.target.id !== 'wishRatioModalBackdrop') return;
+  const bd = document.getElementById('wishRatioModalBackdrop');
+  if (bd) bd.classList.remove('open');
 }
 
 function applyHousePriceRatio(ratio) {
@@ -4939,6 +4978,7 @@ function applyHousePriceRatio(ratio) {
   saveKey(STORAGE_KEY_REV, state.rev);
   syncControlsUI();
   recalculate();
+  closeWishRatioModal();
 }
 
 function clearHousePrice() {
@@ -6313,6 +6353,15 @@ function renderFutureModal() {
       <button type="button" class="btn-ghost" onclick="closeKbSiseDetailModal()" style="height:26px; padding:0 10px; font-size:12px;">닫기</button>
     </div>
     <div id="kbSiseDetailBody" style="padding:14px;"></div>
+  </div>
+</div>
+<div id="wishRatioModalBackdrop" class="stress-modal-backdrop" onclick="closeWishRatioModal(event)">
+  <div class="stress-modal" role="dialog" aria-modal="true" aria-labelledby="wishRatioTitle" style="max-width:340px;">
+    <div class="stress-modal-header" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+      <div id="wishRatioTitle" style="font-size:15px; font-weight:800;">희망 대출금액 비율 선택</div>
+      <button type="button" class="btn-ghost" onclick="closeWishRatioModal()" style="height:26px; padding:0 10px; font-size:12px;">닫기</button>
+    </div>
+    <div id="wishRatioBody" style="padding:14px;"></div>
   </div>
 </div>
 <script defer src="kb-sise.js"></script>
