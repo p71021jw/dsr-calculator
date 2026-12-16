@@ -1870,15 +1870,23 @@
     gap: 2px;
   }
   .input-side-row .input-wrap.has-unit input {
-    font-size: 15px;
+    font-size: 14px;
   }
-  .input-side-row .unit {
-    margin-right: 2px !important;
+  .input-side-row .input-wrap.has-unit input.compact-num {
     font-size: 12.5px;
   }
+  .input-side-row .unit {
+    margin-right: 1px !important;
+    font-size: 12px;
+  }
   .input-side-row .x-clear {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+  }
+  .input-side-row .x-clear svg {
+    width: 12px;
+    height: 12px;
   }
   .side-tab-btn {
     height: 42px;
@@ -3627,6 +3635,7 @@ function syncControlsUI() {
   if (wishEl) {
     const wv = state.rev.wishAmount;
     wishEl.value = (wv === '' || wv === null || wv === undefined) ? '' : Number(wv).toLocaleString('ko-KR');
+    wishEl.classList.toggle('compact-num', (Number(wv) || 0) >= 100000000);
   }
   const wishWonEl = document.getElementById('revWishWon');
   if (wishWonEl) {
@@ -4995,6 +5004,7 @@ function onRevWishInput(el) {
     const wNum = Number(state.rev.wishAmount) || 0;
     wishWonEl.textContent = formatWonExact(wNum);
   }
+  el.classList.toggle('compact-num', (Number(state.rev.wishAmount) || 0) >= 100000000);
   const revBtn = document.getElementById('clearRevWishBtn');
   if (revBtn) revBtn.disabled = !(Number(state.rev.wishAmount) > 0);
   syncWishRatioButtons();
