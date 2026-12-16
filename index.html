@@ -2035,7 +2035,7 @@
       <div class="dsr-label" style="flex-wrap:wrap;">
         예상 총 DSR
         <span id="statusBadge" class="status-badge status-idle">입력 대기</span>
-        <span id="ltvBadge" class="status-badge status-danger" style="display:none;">LTV한도초과</span>
+        <span id="ltvBadge" class="status-badge status-danger" style="display:none;">LTV 한도초과</span>
       </div>
       <div class="dsr-total-col">
         <div id="dsrTotal" class="dsr-value idle" style="line-height:1.1;">0.00%</div>
@@ -3454,9 +3454,9 @@ function recalculate() {
         const over = isLtvOver || isDsrOver;
         revStatusEl.style.display = '';
         revStatusEl.className = `status-badge ${over ? 'status-danger' : 'status-ok'}`;
-        if (isLtvOver && isDsrOver) revStatusEl.textContent = 'LTV·DSR 한도 초과';
-        else if (isLtvOver) revStatusEl.textContent = 'LTV 한도 초과';
-        else if (isDsrOver) revStatusEl.textContent = 'DSR 한도 초과';
+        if (isLtvOver && isDsrOver) revStatusEl.textContent = 'LTV·DSR 한도초과';
+        else if (isLtvOver) revStatusEl.textContent = 'LTV 한도초과';
+        else if (isDsrOver) revStatusEl.textContent = 'DSR 한도초과';
         else revStatusEl.textContent = '한도 이내';
       } else {
         revStatusEl.style.display = 'none';
@@ -4201,7 +4201,7 @@ function summaryNoteLines(d) {
 // 금액 바로 아래 빨간 안내 줄(한도 초과일 때만)
 function summaryOverNoteText(d) {
   if (!d || !d.isOverLimit) return '';
-  const base = d.isDsrOver ? `※ DSR ${d.effectiveLimit}% 기준 초과` : '※ LTV한도 초과';
+  const base = d.isDsrOver ? `※ DSR ${d.effectiveLimit}% 기준 초과` : '※ LTV 한도초과';
   return d.maxLoanWon > 0
     ? `${base} · 최대 가능금액 ${d.maxLoanWon.toLocaleString('ko-KR')}원`
     : `${base} · 추가 한도 없음`;
