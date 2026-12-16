@@ -1859,15 +1859,30 @@
   .input-side-row {
     display: flex;
     align-items: stretch;
-    gap: 6px;
+    gap: 4px;
   }
   .input-side-row .input-wrap {
     flex: 1;
     min-width: 0;
   }
+  .input-side-row .input-wrap.has-unit.short-unit {
+    padding: 0 5px 0 7px;
+    gap: 2px;
+  }
+  .input-side-row .input-wrap.has-unit input {
+    font-size: 15px;
+  }
+  .input-side-row .unit {
+    margin-right: 2px !important;
+    font-size: 12.5px;
+  }
+  .input-side-row .x-clear {
+    width: 22px;
+    height: 22px;
+  }
   .side-tab-btn {
     height: 42px;
-    padding: 0 13px;
+    padding: 0 12px;
     border: 1px solid var(--accent);
     border-radius: 10px;
     background: rgba(0, 145, 120, 0.08);
@@ -1888,18 +1903,18 @@
   .side-ratio-group {
     display: inline-flex;
     align-items: stretch;
-    gap: 4px;
+    gap: 3px;
     flex-shrink: 0;
   }
   .side-ratio-btn {
     height: 42px;
-    padding: 0 8px;
+    padding: 0 6px;
     border: 1px solid var(--border);
     border-radius: 10px;
     background: var(--surface-sub);
     color: var(--text-muted);
     font-family: var(--sans);
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
