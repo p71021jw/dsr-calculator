@@ -4,6 +4,37 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta id="pwaThemeColor" name="theme-color" content="#f4f7f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DSR 계산기">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/static/woff2/SUIT.css">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+(function() {
+  var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+  function syncThemeColor() {
+    var meta = document.getElementById('pwaThemeColor');
+    if (!meta) return;
+    var isDark = mq ? mq.matches : false;
+    var target = isDark ? '#0f1415' : '#f4f7f7';
+    if (meta.getAttribute('content') !== target) meta.setAttribute('content', target);
+  }
+  syncThemeColor();
+  if (mq) {
+    if (mq.addEventListener) mq.addEventListener('change', syncThemeColor);
+    else if (mq.addListener) mq.addListener(syncThemeColor);
+  }
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) syncThemeColor();
+  });
+  window.addEventListener('pageshow', syncThemeColor);
+  window.addEventListener('focus', syncThemeColor);
+})();
+</script>
 <title>DSR 계산기</title>
 <style>
   :root {
@@ -6855,6 +6886,13 @@ function switchKbDetailPrice(type) {
   syncControlsUI();
   recalculate();
   closeKbSiseDetailModal();
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js').catch(function() {});
+  });
 }
 </script>
 </body>
