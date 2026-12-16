@@ -4,37 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta id="pwaThemeColor" name="theme-color" content="#f4f7f7">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="DSR 계산기">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/static/woff2/SUIT.css">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<script>
-(function() {
-  var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-  function syncThemeColor() {
-    var meta = document.getElementById('pwaThemeColor');
-    if (!meta) return;
-    var isDark = mq ? mq.matches : false;
-    var target = isDark ? '#0f1415' : '#f4f7f7';
-    if (meta.getAttribute('content') !== target) meta.setAttribute('content', target);
-  }
-  syncThemeColor();
-  if (mq) {
-    if (mq.addEventListener) mq.addEventListener('change', syncThemeColor);
-    else if (mq.addListener) mq.addListener(syncThemeColor);
-  }
-  document.addEventListener('visibilitychange', function() {
-    if (!document.hidden) syncThemeColor();
-  });
-  window.addEventListener('pageshow', syncThemeColor);
-  window.addEventListener('focus', syncThemeColor);
-})();
-</script>
 <title>DSR 계산기</title>
 <style>
   :root {
@@ -1887,26 +1856,67 @@
     background: var(--accent);
     color: #fff;
   }
-  .kb-choice-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    padding: 14px;
-  }
-  .kb-choice-btn {
+  .input-side-row {
     display: flex;
-    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .input-side-row .input-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+  .side-tab-btn {
+    height: 42px;
+    padding: 0 13px;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    background: rgba(0, 145, 120, 0.08);
+    color: var(--accent);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 18px 10px;
+  }
+  .side-tab-btn:active {
+    background: rgba(0, 145, 120, 0.16);
+  }
+  .side-ratio-group {
+    display: inline-flex;
+    align-items: stretch;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .side-ratio-btn {
+    height: 42px;
+    padding: 0 8px;
     border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
-    color: var(--text);
-    text-decoration: none;
+    border-radius: 10px;
+    background: var(--surface-sub);
+    color: var(--text-muted);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
     cursor: pointer;
-    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+  .side-ratio-btn.active {
+    border-color: var(--accent);
+    background: rgba(0, 145, 120, 0.12);
+    color: var(--accent);
+  }
+  .side-ratio-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
   .kb-choice-btn:hover {
     border-color: var(--accent);
@@ -2114,7 +2124,7 @@
         <div class="card-title-row has-tools" style="margin-bottom:10px;">
           <h2 class="card-title" style="line-height:1.2;">신규 주담대 조건</h2>
           <div class="header-tools">
-            <button type="button" class="utility-btn" onclick="openKbChoiceModal()" aria-haspopup="dialog" title="KB시세 조회">KB시세</button>
+            <a class="utility-btn" href="https://kbland.kr/se/l/cp?buildingType=apartment&district=2729000000" target="_blank" rel="noopener noreferrer" title="KB시세 조회">KB시세</a>
             <button type="button" class="utility-btn" onclick="openCalc()" aria-haspopup="dialog" title="사칙연산 계산기">계산기</button>
             <button type="button" id="clearRevBtn" class="btn-ghost" style="display:inline-flex; align-items:center; justify-content:center; height:22px; padding:2px 8px; font-size:11px; line-height:normal; color:var(--danger); border:1px solid var(--danger); background:var(--surface); border-radius:999px; font-weight:700; white-space:nowrap; flex-shrink:0;" onclick="clearRevInputs()">조건 초기화</button>
           </div>
@@ -2127,12 +2137,15 @@
             </span>
             <span id="housePriceWon" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted); flex-shrink:0;">0원</span>
           </div>
-          <div class="input-wrap has-unit short-unit">
-            <input id="housePriceInput" type="text" inputmode="numeric" placeholder="0" oninput="onHousePriceInput(this)">
-            <span class="unit" style="margin-right:8px;">원</span>
-            <button type="button" id="clearHousePriceBtn" class="x-clear" onclick="clearHousePrice()" disabled aria-label="주택가격 지우기" title="지우기">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
-            </button>
+          <div class="input-side-row">
+            <div class="input-wrap has-unit short-unit">
+              <input id="housePriceInput" type="text" inputmode="numeric" placeholder="0" oninput="onHousePriceInput(this)">
+              <span class="unit" style="margin-right:8px;">원</span>
+              <button type="button" id="clearHousePriceBtn" class="x-clear" onclick="clearHousePrice()" disabled aria-label="주택가격 지우기" title="지우기">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <button type="button" class="side-tab-btn" onclick="openKbSiseModal()" aria-haspopup="dialog" title="KB시세 엑셀 검색">검색</button>
           </div>
         </div>
         <div class="field" style="margin-bottom:8px;">
@@ -2140,12 +2153,19 @@
             <span>희망 대출금액</span>
             <span id="revWishWon" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted);">0원</span>
           </div>
-          <div class="input-wrap has-unit short-unit">
-            <input id="revWishInput" type="text" inputmode="numeric" placeholder="0" oninput="onRevWishInput(this)">
-            <span class="unit" style="margin-right:8px;">원</span>
-            <button type="button" id="clearRevWishBtn" class="x-clear" onclick="clearRevWish()" disabled aria-label="희망 대출금액 지우기" title="지우기">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
-            </button>
+          <div class="input-side-row">
+            <div class="input-wrap has-unit short-unit">
+              <input id="revWishInput" type="text" inputmode="numeric" placeholder="0" oninput="onRevWishInput(this)">
+              <span class="unit" style="margin-right:8px;">원</span>
+              <button type="button" id="clearRevWishBtn" class="x-clear" onclick="clearRevWish()" disabled aria-label="희망 대출금액 지우기" title="지우기">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div class="side-ratio-group" role="group" aria-label="주택가격 대비 비율">
+              <button type="button" class="side-ratio-btn" data-ratio="0.8" onclick="applyHousePriceRatio(0.8)" disabled>80%</button>
+              <button type="button" class="side-ratio-btn" data-ratio="0.7" onclick="applyHousePriceRatio(0.7)" disabled>70%</button>
+              <button type="button" class="side-ratio-btn" data-ratio="0.6" onclick="applyHousePriceRatio(0.6)" disabled>60%</button>
+            </div>
           </div>
         </div>
         <div class="two-col" style="margin-bottom:8px;">
@@ -3715,6 +3735,7 @@ function updateLoanClearButtons() {
   if (hpBtn) hpBtn.disabled = !(Number(state.rev.housePrice) > 0);
   const revBtn = document.getElementById('clearRevWishBtn');
   if (revBtn) revBtn.disabled = !(Number(state.rev.wishAmount) > 0);
+  syncWishRatioButtons();
 }
 
 function clearLoanAmount(id) {
@@ -4904,7 +4925,28 @@ function onHousePriceInput(el) {
   if (hpWonEl) hpWonEl.textContent = formatWonExact(Number(state.rev.housePrice) || 0);
   const hpBtn = document.getElementById('clearHousePriceBtn');
   if (hpBtn) hpBtn.disabled = !(Number(state.rev.housePrice) > 0);
+  syncWishRatioButtons();
   saveKey(STORAGE_KEY_REV, state.rev);
+}
+
+function syncWishRatioButtons() {
+  const hp = Number(state.rev.housePrice) || 0;
+  const wish = Number(state.rev.wishAmount) || 0;
+  document.querySelectorAll('.side-ratio-btn').forEach(btn => {
+    const ratio = Number(btn.getAttribute('data-ratio'));
+    btn.disabled = (hp <= 0);
+    btn.classList.toggle('active', hp > 0 && wish > 0 && wish === Math.round(hp * ratio));
+  });
+}
+
+function applyHousePriceRatio(ratio) {
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+  const hp = Number(state.rev.housePrice) || 0;
+  if (hp <= 0) return;
+  state.rev.wishAmount = Math.round(hp * ratio);
+  saveKey(STORAGE_KEY_REV, state.rev);
+  syncControlsUI();
+  recalculate();
 }
 
 function clearHousePrice() {
@@ -4938,6 +4980,9 @@ function onRevWishInput(el) {
     const wNum = Number(state.rev.wishAmount) || 0;
     wishWonEl.textContent = formatWonExact(wNum);
   }
+  const revBtn = document.getElementById('clearRevWishBtn');
+  if (revBtn) revBtn.disabled = !(Number(state.rev.wishAmount) > 0);
+  syncWishRatioButtons();
   saveKey(STORAGE_KEY_REV, state.rev);
   recalculate();
 }
@@ -6235,26 +6280,6 @@ function renderFutureModal() {
   }
 }
 </script>
-<div id="kbChoiceModalBackdrop" class="stress-modal-backdrop" onclick="closeKbChoiceModal(event)">
-  <div class="stress-modal" role="dialog" aria-modal="true" aria-labelledby="kbChoiceTitle" style="max-width:340px;">
-    <div class="stress-modal-header" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-      <div id="kbChoiceTitle" style="font-size:15px; font-weight:800;">KB시세 조회 방식</div>
-      <button type="button" class="btn-ghost" onclick="closeKbChoiceModal()" style="height:26px; padding:0 10px; font-size:12px; flex-shrink:0;">닫기</button>
-    </div>
-    <div class="kb-choice-grid">
-      <a class="kb-choice-btn" href="https://kbland.kr/se/l/cp?buildingType=apartment&district=2729000000" target="_blank" rel="noopener noreferrer" onclick="closeKbChoiceModal()">
-        <span style="font-size:24px; line-height:1;">📱</span>
-        <span class="kb-choice-title">KB앱</span>
-        <span class="kb-choice-sub">KB부동산 시세 지도 열기</span>
-      </a>
-      <button type="button" class="kb-choice-btn" onclick="closeKbChoiceModal(); openKbSiseModal();">
-        <span style="font-size:24px; line-height:1;">📊</span>
-        <span class="kb-choice-title">엑셀</span>
-        <span class="kb-choice-sub">시·구·동 검색 후 자동 입력</span>
-      </button>
-    </div>
-  </div>
-</div>
 <div id="kbSiseModalBackdrop" class="stress-modal-backdrop" onclick="closeKbSiseModal(event)">
   <div class="stress-modal" role="dialog" aria-modal="true" aria-labelledby="kbSiseTitle">
     <div class="stress-modal-header" style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
@@ -6301,17 +6326,6 @@ function renderFutureModal() {
 <script>
 let _kbSiseExpandedIdx = -1;
 let _kbPriceType = 'mid';
-
-function openKbChoiceModal() {
-  const bd = document.getElementById('kbChoiceModalBackdrop');
-  if (bd) bd.classList.add('open');
-}
-
-function closeKbChoiceModal(e) {
-  if (e && e.target && e.target.id !== 'kbChoiceModalBackdrop') return;
-  const bd = document.getElementById('kbChoiceModalBackdrop');
-  if (bd) bd.classList.remove('open');
-}
 
 function setKbPriceType(type) {
   _kbPriceType = (type === 'low') ? 'low' : 'mid';
@@ -6654,13 +6668,6 @@ function switchKbDetailPrice(type) {
   saveKey(STORAGE_KEY_REV, state.rev);
   syncControlsUI();
   openKbSiseDetailModal();
-}
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function() {
-    navigator.serviceWorker.register('./sw.js').catch(function() {});
-  });
 }
 </script>
 </body>
