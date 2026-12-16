@@ -3449,10 +3449,15 @@ function recalculate() {
     }
     if (revStatusEl) {
       if (hasRevInputs && incomeWon > 0) {
-        const over = wishWon > maxLoanWon;
+        const isLtvOver = hasCollateralCap && wishWon > collateralMaxWon;
+        const isDsrOver = wishWon > dsrMaxWon;
+        const over = isLtvOver || isDsrOver;
         revStatusEl.style.display = '';
         revStatusEl.className = `status-badge ${over ? 'status-danger' : 'status-ok'}`;
-        revStatusEl.textContent = over ? '한도 초과' : '한도 이내';
+        if (isLtvOver && isDsrOver) revStatusEl.textContent = 'LTV · DSR 초과';
+        else if (isLtvOver) revStatusEl.textContent = 'LTV 한도 초과';
+        else if (isDsrOver) revStatusEl.textContent = 'DSR 한도 초과';
+        else revStatusEl.textContent = '한도 이내';
       } else {
         revStatusEl.style.display = 'none';
       }
