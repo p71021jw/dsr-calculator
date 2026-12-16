@@ -3454,7 +3454,7 @@ function recalculate() {
       if (hasRevInputs && incomeWon > 0) {
         revMaxSubEl.style.display = '';
         revMaxSubEl.textContent = maxLoanWon > 0
-          ? `최대 가능 한도 약 ${formatWonShort(maxLoanWon)}${isCollateralLimited ? ' (LTV한도)' : ''}`
+          ? `최대 가능 한도 약 ${formatWonShort(maxLoanWon)}${isCollateralLimited ? ' (LTV한도)' : ' (DSR기준)'}`
           : '최대 가능 한도 없음';
       } else {
         revMaxSubEl.style.display = 'none';
