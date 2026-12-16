@@ -2143,7 +2143,8 @@
           <div class="field-label" style="gap:6px;">
             <span style="display:inline-flex; align-items:center; gap:5px; min-width:0;">
               <span style="white-space:nowrap;">희망 대출금액</span>
-              <button type="button" id="wishRatioBtn" class="label-tab-btn" onclick="openWishRatioModal()" aria-haspopup="dialog" title="주택가격 대비 비율 선택">비율</button>
+              <button type="button" id="wishRatioBtn" class="label-tab-btn" onclick="openWishRatioModal()" aria-haspopup="dialog" title="주택가격 대비 비율 선택">70%</button>
+              <button type="button" id="bangDeductBtn" class="label-tab-btn" onclick="toggleBangDeduct()" aria-pressed="false" title="소액임차보증금(방공제) 자동 차감">방공제</button>
             </span>
             <span id="revWishWon" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted); flex-shrink:0;">0원</span>
           </div>
@@ -2154,6 +2155,7 @@
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
             </button>
           </div>
+          <div id="bangDeductHint" style="display:none; margin-top:4px; font-size:11px; color:var(--accent); line-height:1.35;"></div>
         </div>
         <div class="two-col" style="margin-bottom:8px;">
           <div class="field">
@@ -2274,7 +2276,7 @@ let state = {
   spouseOpen: false,
   region: 'local', // 'local' | 'metro'
   limit: 40,       // 40 | 50
-  rev: { rate: '', years: '', type: 'cycle5', repay: 'epi', wishAmount: '', housePrice: '', houseTag: '', houseDetail: null },
+  rev: { rate: '', years: '', type: 'cycle5', repay: 'epi', wishAmount: '', housePrice: '', houseTag: '', houseDetail: null, wishRatio: 0.7, bangDeduct: false },
   loans: [],
   future: defaultFutureState()
 };
@@ -2443,7 +2445,9 @@ function loadState() {
           wishAmount: parsed.wishAmount ?? '',
           housePrice: parsed.housePrice ?? '',
           houseTag: parsed.houseTag ?? '',
-          houseDetail: parsed.houseDetail ?? null
+          houseDetail: parsed.houseDetail ?? null,
+          wishRatio: [0.8, 0.7, 0.6].includes(Number(parsed.wishRatio)) ? Number(parsed.wishRatio) : 0.7,
+          bangDeduct: !!parsed.bangDeduct
         };
       }
     }
@@ -3612,6 +3616,7 @@ function syncControlsUI() {
   document.getElementById('revType').value = state.rev.type;
   document.getElementById('revRepay').value = state.rev.repay;
   syncRevRepayDisplay();
+  syncWishRatioButtons();
 }
 
 function formatParenHtml(s) {
@@ -3631,6 +3636,10 @@ function syncRevRepayDisplay() {
 function setRegion(r) {
   state.region = r;
   saveKey(STORAGE_KEY_REGION, r);
+  if (state.rev.bangDeduct && !state.rev.houseDetail && (Number(state.rev.housePrice) || 0) > 0) {
+    recomputeWishFromHousePrice();
+    saveKey(STORAGE_KEY_REV, state.rev);
+  }
   syncControlsUI();
   recalculate();
 }
@@ -4890,6 +4899,69 @@ function saveSummaryImage() {
   setTimeout(() => { if (btn) btn.innerHTML = origHtml; }, 1600);
 }
 
+function getBangDeductInfo() {
+  const d = state.rev.houseDetail;
+  let sido = d && d.sido ? String(d.sido) : '';
+  let sigungu = d && d.sigungu ? String(d.sigungu) : '';
+  if ((!sido || !sigungu) && d && d.loc) {
+    const parts = String(d.loc).trim().split(/\s+/);
+    sido = parts[0] || '';
+    sigungu = parts[1] || '';
+  }
+  if (sido) {
+    const locLabel = [sido, sigungu].filter(Boolean).join(' ');
+    if (sido.startsWith('서울')) {
+      return { amount: 55000000, label: locLabel };
+    }
+    if (sido.startsWith('세종')) {
+      return { amount: 48000000, label: locLabel };
+    }
+    if (sido.startsWith('인천')) {
+      if (sigungu.includes('강화') || sigungu.includes('옹진')) {
+        return { amount: 25000000, label: locLabel };
+      }
+      return { amount: 48000000, label: locLabel };
+    }
+    if (sido.startsWith('경기')) {
+      const over4800 = ['의정부', '구리', '하남', '고양', '수원', '성남', '안양', '부천', '광명', '과천', '의왕', '군포', '시흥', '남양주', '용인', '화성', '김포'];
+      const metro2800 = ['안산', '광주', '파주', '이천', '평택'];
+      if (over4800.some(k => sigungu.includes(k))) return { amount: 48000000, label: locLabel };
+      if (metro2800.some(k => sigungu.includes(k))) return { amount: 28000000, label: locLabel };
+      return { amount: 25000000, label: locLabel };
+    }
+    if (['부산', '대구', '광주', '대전', '울산'].some(m => sido.startsWith(m))) {
+      if (sigungu.endsWith('군') || ['달성', '군위', '기장', '울주'].some(g => sigungu.includes(g))) {
+        return { amount: 25000000, label: locLabel };
+      }
+      return { amount: 28000000, label: locLabel };
+    }
+    return { amount: 25000000, label: locLabel };
+  }
+  if (state.region === 'metro') {
+    return { amount: 55000000, label: '수도권(서울 기준)' };
+  }
+  return { amount: 28000000, label: '지방(광역시 기준)' };
+}
+
+function calcWishAmountFromHousePrice(hp, ratio, bangDeduct) {
+  const h = Number(hp) || 0;
+  if (h <= 0) return '';
+  const r = Number(ratio) || 0.7;
+  const deduct = bangDeduct ? getBangDeductInfo().amount : 0;
+  const val = Math.floor((h * r - deduct) / 100000) * 100000;
+  return val > 0 ? val : 0;
+}
+
+function recomputeWishFromHousePrice() {
+  const hp = Number(state.rev.housePrice) || 0;
+  if (hp <= 0) {
+    state.rev.wishAmount = '';
+    return;
+  }
+  const calc = calcWishAmountFromHousePrice(hp, state.rev.wishRatio || 0.7, !!state.rev.bangDeduct);
+  state.rev.wishAmount = calc > 0 ? calc : '';
+}
+
 function onHousePriceInput(el) {
   const digits = el.value.replace(/[^0-9]/g, '');
   if (digits === '') {
@@ -4907,32 +4979,60 @@ function onHousePriceInput(el) {
   }
   state.rev.houseTag = '';
   state.rev.houseDetail = null;
-  const hpTagEl = document.getElementById('housePriceTag');
-  if (hpTagEl) { hpTagEl.style.display = 'none'; hpTagEl.textContent = ''; }
-  const hpWonEl = document.getElementById('housePriceWon');
-  if (hpWonEl) hpWonEl.textContent = formatWonExact(Number(state.rev.housePrice) || 0);
+  recomputeWishFromHousePrice();
+  saveKey(STORAGE_KEY_REV, state.rev);
+  syncControlsUI();
   const hpBtn = document.getElementById('clearHousePriceBtn');
   if (hpBtn) hpBtn.disabled = !(Number(state.rev.housePrice) > 0);
-  syncWishRatioButtons();
-  saveKey(STORAGE_KEY_REV, state.rev);
+  const revBtn = document.getElementById('clearRevWishBtn');
+  if (revBtn) revBtn.disabled = !(Number(state.rev.wishAmount) > 0);
+  recalculate();
 }
 
 function syncWishRatioButtons() {
+  const ratio = Number(state.rev.wishRatio) || 0.7;
+  const pct = Math.round(ratio * 100);
   const btn = document.getElementById('wishRatioBtn');
-  if (!btn) return;
-  const hp = Number(state.rev.housePrice) || 0;
-  const wish = Number(state.rev.wishAmount) || 0;
-  let matched = null;
-  if (hp > 0 && wish > 0) {
-    for (const r of [0.8, 0.7, 0.6]) {
-      if (wish === Math.round(hp * r)) {
-        matched = Math.round(r * 100);
-        break;
+  if (btn) {
+    btn.textContent = `${pct}%`;
+    btn.classList.remove('active');
+  }
+  const bdBtn = document.getElementById('bangDeductBtn');
+  if (bdBtn) {
+    const on = !!state.rev.bangDeduct;
+    bdBtn.classList.toggle('active', on);
+    bdBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  const hintEl = document.getElementById('bangDeductHint');
+  if (hintEl) {
+    const hp = Number(state.rev.housePrice) || 0;
+    if (state.rev.bangDeduct) {
+      const info = getBangDeductInfo();
+      const deductTxt = formatWonExact(info.amount);
+      if (hp > 0) {
+        hintEl.textContent = `${formatWonExact(hp)} × ${pct}% − 방공제 ${deductTxt} (${info.label}) · 10만원 단위 절하`;
+      } else {
+        hintEl.textContent = `방공제 ${deductTxt} 적용 (${info.label})`;
       }
+      hintEl.style.display = 'block';
+    } else {
+      hintEl.style.display = 'none';
+      hintEl.textContent = '';
     }
   }
-  btn.textContent = matched ? `${matched}%` : '비율';
-  btn.classList.toggle('active', matched !== null);
+}
+
+function toggleBangDeduct() {
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+  state.rev.bangDeduct = !state.rev.bangDeduct;
+  if ((Number(state.rev.housePrice) || 0) > 0) {
+    recomputeWishFromHousePrice();
+  }
+  saveKey(STORAGE_KEY_REV, state.rev);
+  syncControlsUI();
+  const revBtn = document.getElementById('clearRevWishBtn');
+  if (revBtn) revBtn.disabled = !(Number(state.rev.wishAmount) > 0);
+  recalculate();
 }
 
 function openWishRatioModal() {
@@ -4940,27 +5040,28 @@ function openWishRatioModal() {
   const body = document.getElementById('wishRatioBody');
   if (!bd || !body) return;
   const hp = Number(state.rev.housePrice) || 0;
-  const wish = Number(state.rev.wishAmount) || 0;
-  if (hp <= 0) {
-    body.innerHTML = `
-      <div style="font-size:13px; color:var(--text-muted); line-height:1.5; margin-bottom:12px;">먼저 주택가격을 입력하거나 시세 검색으로 선택해 주세요.</div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button type="button" class="btn-ghost" onclick="closeWishRatioModal(); openKbSiseModal();" style="height:34px; padding:0 12px; font-size:12.5px;">KB시세 검색</button>
-      </div>`;
-  } else {
-    const opts = [0.8, 0.7, 0.6].map(r => {
-      const pct = Math.round(r * 100);
-      const amt = Math.round(hp * r);
-      const isActive = (wish > 0 && wish === amt);
-      return `<button type="button" class="wish-ratio-option${isActive ? ' active' : ''}" onclick="applyHousePriceRatio(${r})">
-        <span class="pct">${pct}%</span>
-        <span class="amt">${escapeHtml(formatWonExact(amt))}</span>
-      </button>`;
-    }).join('');
-    body.innerHTML = `
-      <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">주택가격 ${escapeHtml(formatWonExact(hp))} 기준</div>
-      <div style="display:flex; flex-direction:column; gap:8px;">${opts}</div>`;
-  }
+  const curRatio = Number(state.rev.wishRatio) || 0.7;
+  const bang = !!state.rev.bangDeduct;
+  const info = bang ? getBangDeductInfo() : null;
+  const opts = [0.8, 0.7, 0.6].map(r => {
+    const pct = Math.round(r * 100);
+    const isActive = Math.abs(curRatio - r) < 0.001;
+    let rightTxt = '주택가격 입력 시 자동 반영';
+    if (hp > 0) {
+      const amt = calcWishAmountFromHousePrice(hp, r, bang);
+      rightTxt = formatWonExact(amt);
+    }
+    return `<button type="button" class="wish-ratio-option${isActive ? ' active' : ''}" onclick="applyHousePriceRatio(${r})">
+      <span class="pct">${pct}%</span>
+      <span class="amt" style="${hp <= 0 ? 'font-size:12px; color:var(--text-muted); font-weight:500;' : ''}">${escapeHtml(rightTxt)}</span>
+    </button>`;
+  }).join('');
+  const subTxt = hp > 0
+    ? `주택가격 ${formatWonExact(hp)} 기준${bang ? ` · 방공제 ${formatWonExact(info.amount)} (${info.label})` : ''} · 10만원 단위 절하`
+    : '선택한 비율은 다음 주택가격 입력 시 자동 적용됩니다.';
+  body.innerHTML = `
+    <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px; line-height:1.4;">${escapeHtml(subTxt)}</div>
+    <div style="display:flex; flex-direction:column; gap:8px;">${opts}</div>`;
   bd.classList.add('open');
 }
 
@@ -4972,11 +5073,14 @@ function closeWishRatioModal(e) {
 
 function applyHousePriceRatio(ratio) {
   if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
-  const hp = Number(state.rev.housePrice) || 0;
-  if (hp <= 0) return;
-  state.rev.wishAmount = Math.round(hp * ratio);
+  state.rev.wishRatio = Number(ratio) || 0.7;
+  if ((Number(state.rev.housePrice) || 0) > 0) {
+    recomputeWishFromHousePrice();
+  }
   saveKey(STORAGE_KEY_REV, state.rev);
   syncControlsUI();
+  const revBtn = document.getElementById('clearRevWishBtn');
+  if (revBtn) revBtn.disabled = !(Number(state.rev.wishAmount) > 0);
   recalculate();
   closeWishRatioModal();
 }
@@ -4986,10 +5090,14 @@ function clearHousePrice() {
   state.rev.housePrice = '';
   state.rev.houseTag = '';
   state.rev.houseDetail = null;
+  state.rev.wishAmount = '';
   saveKey(STORAGE_KEY_REV, state.rev);
   syncControlsUI();
   const hpBtn = document.getElementById('clearHousePriceBtn');
   if (hpBtn) hpBtn.disabled = true;
+  const revBtn = document.getElementById('clearRevWishBtn');
+  if (revBtn) revBtn.disabled = true;
+  recalculate();
 }
 
 function onRevWishInput(el) {
@@ -5043,7 +5151,9 @@ function onRevChange() {
     wishAmount: state.rev.wishAmount ?? '',
     housePrice: state.rev.housePrice ?? '',
     houseTag: state.rev.houseTag ?? '',
-    houseDetail: state.rev.houseDetail ?? null
+    houseDetail: state.rev.houseDetail ?? null,
+    wishRatio: state.rev.wishRatio || 0.7,
+    bangDeduct: !!state.rev.bangDeduct
   };
   syncRevRepayDisplay();
   saveKey(STORAGE_KEY_REV, state.rev);
@@ -5347,7 +5457,7 @@ function resetAll() {
     spouseOpen: false,
     region: 'local',
     limit: 40,
-    rev: { rate: '', years: '', type: 'cycle5', repay: 'epi', wishAmount: '', housePrice: '', houseTag: '', houseDetail: null },
+    rev: { rate: '', years: '', type: 'cycle5', repay: 'epi', wishAmount: '', housePrice: '', houseTag: '', houseDetail: null, wishRatio: 0.7, bangDeduct: false },
     loans: [],
     future: defaultFutureState()
   };
@@ -6632,6 +6742,9 @@ function selectKbSiseUnit(aptIdx, unitIdx) {
   state.rev.houseDetail = {
     aptName: a[3],
     loc,
+    sido: db.sidos[a[0]],
+    sigungu: db.sigungus[a[1]],
+    dong: db.dongs[a[2]],
     areaSupply: u[0],
     areaExcl: u[1],
     py: u[2] ? Math.round(Number(u[2])) : '',
@@ -6641,10 +6754,14 @@ function selectKbSiseUnit(aptIdx, unitIdx) {
     priceType: isLow ? 'low' : 'mid',
     period: db.period || ''
   };
+  recomputeWishFromHousePrice();
   saveKey(STORAGE_KEY_REV, state.rev);
   syncControlsUI();
   const hpBtn = document.getElementById('clearHousePriceBtn');
   if (hpBtn) hpBtn.disabled = false;
+  const revBtn = document.getElementById('clearRevWishBtn');
+  if (revBtn) revBtn.disabled = !(Number(state.rev.wishAmount) > 0);
+  recalculate();
   closeKbSiseModal();
 }
 
@@ -6716,8 +6833,10 @@ function switchKbDetailPrice(type) {
   state.rev.housePrice = pickedMan * 10000;
   const pyTxt = d.py ? `(${d.py}평)` : '';
   state.rev.houseTag = `${d.aptName} · ${d.areaExcl}㎡${pyTxt} · ${type === 'low' ? '하한' : '일반'}`;
+  recomputeWishFromHousePrice();
   saveKey(STORAGE_KEY_REV, state.rev);
   syncControlsUI();
+  recalculate();
   openKbSiseDetailModal();
 }
 </script>
