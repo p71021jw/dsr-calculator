@@ -4952,7 +4952,8 @@ function calcWishAmountFromHousePrice(hp, ratio, bangDeduct) {
   if (h <= 0) return '';
   const r = Number(ratio) || 0.7;
   const deduct = bangDeduct ? getBangDeductInfo().amount : 0;
-  const val = Math.floor((h * r - deduct) / 100000) * 100000;
+  const raw = Number((h * r - deduct).toPrecision(13));
+  const val = Math.floor(raw / 100000) * 100000;
   return val > 0 ? val : 0;
 }
 
@@ -5627,7 +5628,8 @@ function calcNum(s) {
 
 function calcRound(x) {
   if (!isFinite(x)) return x;
-  return Math.round(x * 1e10) / 1e10;
+  if (x === 0) return 0;
+  return Number(x.toPrecision(13));
 }
 
 function calcNumToStr(n) {
