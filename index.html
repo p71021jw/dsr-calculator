@@ -3360,8 +3360,20 @@ function recalculate() {
     };
   }
 
+  const dsrMaxWon = maxLoanWon;
+  const hpWon = Number(state.rev.housePrice) || 0;
+  const hasCollateralCap = hpWon > 0;
+  const collateralMaxWon = hasCollateralCap
+    ? (Number(calcWishAmountFromHousePrice(hpWon, state.rev.wishRatio || 0.7, !!state.rev.bangDeduct)) || 0)
+    : Infinity;
+  const isCollateralLimited = hasCollateralCap && collateralMaxWon < dsrMaxWon;
+  if (hasCollateralCap) {
+    maxLoanWon = Math.min(dsrMaxWon, collateralMaxWon);
+  }
+
   const targetLoanWon = isWishMode ? wishWon : maxLoanWon;
   window._lastMaxLoanWon = maxLoanWon;
+  window._lastIsCollateralLimited = isCollateralLimited;
   window._lastWishWon = wishWon;
   window._lastTargetLoanWon = targetLoanWon;
 
@@ -3391,7 +3403,7 @@ function recalculate() {
       if (hasRevInputs && incomeWon > 0) {
         revMaxSubEl.style.display = '';
         revMaxSubEl.textContent = maxLoanWon > 0
-          ? `최대 가능 한도 약 ${formatWonShort(maxLoanWon)}`
+          ? `최대 가능 한도 약 ${formatWonShort(maxLoanWon)}${isCollateralLimited ? ' (담보 한도)' : ''}`
           : '최대 가능 한도 없음';
       } else {
         revMaxSubEl.style.display = 'none';
@@ -3525,7 +3537,7 @@ function recalculate() {
     projEl.style.width = `${projWidth}%`;
     legendProjWrap.style.display = '';
     if (isWishMode) {
-      const over = projDsr > effectiveLimit;
+      const over = projDsr > effectiveLimit || wishWon > maxLoanWon;
       legendProjLoan.textContent = over
         ? `희망금액 ${formatWonShort(targetLoanWon)} 불가`
         : `희망금액 ${formatWonShort(targetLoanWon)} 가능`;
@@ -4013,8 +4025,9 @@ function getSummaryData() {
     }
   }
 
-  // 희망금액 기준 DSR이 유효 한도를 넘으면 안내서에 한도 초과 안내를 붙인다
-  const isOverLimit = isWishMode && hasRev && totalInc > 0 && projDsr > effectiveLimit;
+  // 희망금액 기준 DSR이 유효 한도를 넘거나 담보 한도를 넘으면 안내서에 한도 초과 안내를 붙인다
+  const isDsrOver = isWishMode && hasRev && totalInc > 0 && projDsr > effectiveLimit;
+  const isOverLimit = isWishMode && hasRev && totalInc > 0 && (isDsrOver || wishWon > maxLoanWon);
 
   const nowD = new Date();
   const ymd = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`;
@@ -4049,6 +4062,7 @@ function getSummaryData() {
   return {
     limit: state.limit,
     effectiveLimit,
+    isDsrOver,
     isOverLimit,
     totalInc,
     incomeText,
@@ -4124,7 +4138,7 @@ function summaryNoteLines(d) {
 // 금액 바로 아래 빨간 안내 줄(한도 초과일 때만)
 function summaryOverNoteText(d) {
   if (!d || !d.isOverLimit) return '';
-  const base = `※ DSR ${d.effectiveLimit}% 기준 초과`;
+  const base = d.isDsrOver ? `※ DSR ${d.effectiveLimit}% 기준 초과` : '※ 담보 한도 초과';
   return d.maxLoanWon > 0
     ? `${base} · 최대 가능금액 ${d.maxLoanWon.toLocaleString('ko-KR')}원`
     : `${base} · 추가 한도 없음`;
