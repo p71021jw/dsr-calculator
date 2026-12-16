@@ -1856,48 +1856,17 @@
     background: var(--accent);
     color: #fff;
   }
-  .input-side-row {
-    display: flex;
-    align-items: stretch;
-    gap: 4px;
-  }
-  .input-side-row .input-wrap {
-    flex: 1;
-    min-width: 0;
-  }
-  .input-side-row .input-wrap.has-unit.short-unit {
-    padding: 0 5px 0 7px;
-    gap: 2px;
-  }
-  .input-side-row .input-wrap.has-unit input {
-    font-size: 14px;
-  }
-  .input-side-row .input-wrap.has-unit input.compact-num {
-    font-size: 12.5px;
-  }
-  .input-side-row .unit {
-    margin-right: 1px !important;
-    font-size: 12px;
-  }
-  .input-side-row .x-clear {
-    width: 20px;
-    height: 20px;
-    border-radius: 6px;
-  }
-  .input-side-row .x-clear svg {
-    width: 12px;
-    height: 12px;
-  }
-  .side-tab-btn {
-    height: 42px;
-    padding: 0 12px;
+  .label-tab-btn {
+    height: 22px;
+    padding: 0 8px;
     border: 1px solid var(--accent);
-    border-radius: 10px;
+    border-radius: 999px;
     background: rgba(0, 145, 120, 0.08);
     color: var(--accent);
     font-family: var(--sans);
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 700;
+    line-height: normal;
     white-space: nowrap;
     flex-shrink: 0;
     cursor: pointer;
@@ -1905,26 +1874,27 @@
     align-items: center;
     justify-content: center;
   }
-  .side-tab-btn:active {
+  .label-tab-btn:active {
     background: rgba(0, 145, 120, 0.16);
   }
-  .side-ratio-group {
+  .label-ratio-group {
     display: inline-flex;
-    align-items: stretch;
+    align-items: center;
     gap: 3px;
     flex-shrink: 0;
   }
-  .side-ratio-btn {
-    height: 42px;
+  .label-ratio-btn {
+    height: 22px;
     padding: 0 6px;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 999px;
     background: var(--surface-sub);
     color: var(--text-muted);
     font-family: var(--sans);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+    line-height: normal;
     white-space: nowrap;
     cursor: pointer;
     display: inline-flex;
@@ -1932,12 +1902,12 @@
     justify-content: center;
     transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
   }
-  .side-ratio-btn.active {
+  .label-ratio-btn.active {
     border-color: var(--accent);
     background: rgba(0, 145, 120, 0.12);
     color: var(--accent);
   }
-  .side-ratio-btn:disabled {
+  .label-ratio-btn:disabled {
     opacity: 0.45;
     cursor: not-allowed;
   }
@@ -2153,42 +2123,40 @@
           </div>
         </div>
         <div class="field" style="margin-bottom:8px;">
-          <div class="field-label">
-            <span style="display:inline-flex; align-items:center; gap:5px; min-width:0;">
-              <span>주택가격</span>
-              <button type="button" id="housePriceTag" class="kb-sise-tag" style="display:none;" onclick="openKbSiseDetailModal()" title="시세 상세보기"></button>
+          <div class="field-label" style="gap:6px;">
+            <span style="display:inline-flex; align-items:center; gap:5px; min-width:0; flex:1;">
+              <span style="white-space:nowrap;">주택가격</span>
+              <button type="button" class="label-tab-btn" onclick="openKbSiseModal()" aria-haspopup="dialog" title="KB시세 엑셀 검색">검색</button>
+              <button type="button" id="housePriceTag" class="kb-sise-tag" style="display:none; min-width:0; flex:0 1 auto; max-width:130px;" onclick="openKbSiseDetailModal()" title="시세 상세보기"></button>
             </span>
             <span id="housePriceWon" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted); flex-shrink:0;">0원</span>
           </div>
-          <div class="input-side-row">
-            <div class="input-wrap has-unit short-unit">
-              <input id="housePriceInput" type="text" inputmode="numeric" placeholder="0" oninput="onHousePriceInput(this)">
-              <span class="unit" style="margin-right:8px;">원</span>
-              <button type="button" id="clearHousePriceBtn" class="x-clear" onclick="clearHousePrice()" disabled aria-label="주택가격 지우기" title="지우기">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
-              </button>
-            </div>
-            <button type="button" class="side-tab-btn" onclick="openKbSiseModal()" aria-haspopup="dialog" title="KB시세 엑셀 검색">검색</button>
+          <div class="input-wrap has-unit short-unit">
+            <input id="housePriceInput" type="text" inputmode="numeric" placeholder="0" oninput="onHousePriceInput(this)">
+            <span class="unit" style="margin-right:8px;">원</span>
+            <button type="button" id="clearHousePriceBtn" class="x-clear" onclick="clearHousePrice()" disabled aria-label="주택가격 지우기" title="지우기">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+            </button>
           </div>
         </div>
         <div class="field" style="margin-bottom:8px;">
-          <div class="field-label">
-            <span>희망 대출금액</span>
-            <span id="revWishWon" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted);">0원</span>
+          <div class="field-label" style="gap:6px;">
+            <span style="display:inline-flex; align-items:center; gap:5px; min-width:0;">
+              <span style="white-space:nowrap;">희망 대출금액</span>
+              <span class="label-ratio-group" role="group" aria-label="주택가격 대비 비율">
+                <button type="button" class="label-ratio-btn" data-ratio="0.8" onclick="applyHousePriceRatio(0.8)" disabled>80%</button>
+                <button type="button" class="label-ratio-btn" data-ratio="0.7" onclick="applyHousePriceRatio(0.7)" disabled>70%</button>
+                <button type="button" class="label-ratio-btn" data-ratio="0.6" onclick="applyHousePriceRatio(0.6)" disabled>60%</button>
+              </span>
+            </span>
+            <span id="revWishWon" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted); flex-shrink:0;">0원</span>
           </div>
-          <div class="input-side-row">
-            <div class="input-wrap has-unit short-unit">
-              <input id="revWishInput" type="text" inputmode="numeric" placeholder="0" oninput="onRevWishInput(this)">
-              <span class="unit" style="margin-right:8px;">원</span>
-              <button type="button" id="clearRevWishBtn" class="x-clear" onclick="clearRevWish()" disabled aria-label="희망 대출금액 지우기" title="지우기">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
-              </button>
-            </div>
-            <div class="side-ratio-group" role="group" aria-label="주택가격 대비 비율">
-              <button type="button" class="side-ratio-btn" data-ratio="0.8" onclick="applyHousePriceRatio(0.8)" disabled>80%</button>
-              <button type="button" class="side-ratio-btn" data-ratio="0.7" onclick="applyHousePriceRatio(0.7)" disabled>70%</button>
-              <button type="button" class="side-ratio-btn" data-ratio="0.6" onclick="applyHousePriceRatio(0.6)" disabled>60%</button>
-            </div>
+          <div class="input-wrap has-unit short-unit">
+            <input id="revWishInput" type="text" inputmode="numeric" placeholder="0" oninput="onRevWishInput(this)">
+            <span class="unit" style="margin-right:8px;">원</span>
+            <button type="button" id="clearRevWishBtn" class="x-clear" onclick="clearRevWish()" disabled aria-label="희망 대출금액 지우기" title="지우기">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+            </button>
           </div>
         </div>
         <div class="two-col" style="margin-bottom:8px;">
@@ -4956,7 +4924,7 @@ function onHousePriceInput(el) {
 function syncWishRatioButtons() {
   const hp = Number(state.rev.housePrice) || 0;
   const wish = Number(state.rev.wishAmount) || 0;
-  document.querySelectorAll('.side-ratio-btn').forEach(btn => {
+  document.querySelectorAll('.label-ratio-btn').forEach(btn => {
     const ratio = Number(btn.getAttribute('data-ratio'));
     btn.disabled = (hp <= 0);
     btn.classList.toggle('active', hp > 0 && wish > 0 && wish === Math.round(hp * ratio));
