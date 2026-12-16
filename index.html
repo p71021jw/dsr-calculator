@@ -6506,13 +6506,13 @@ function renderFutureModal() {
     </div>
   </div>
 </div>
-<div id="kbSiseDetailModalBackdrop" class="stress-modal-backdrop" onclick="closeKbSiseDetailModal(event)">
-  <div class="stress-modal" role="dialog" aria-modal="true" aria-labelledby="kbSiseDetailTitle" style="max-width:400px;">
-    <div class="stress-modal-header" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+<div id="kbSiseDetailModalBackdrop" class="stress-modal-backdrop" onclick="closeKbSiseDetailModal(event)" style="padding:12px 8px;">
+  <div class="stress-modal" role="dialog" aria-modal="true" aria-labelledby="kbSiseDetailTitle" style="max-width:440px;">
+    <div class="stress-modal-header" style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 12px 10px;">
       <div id="kbSiseDetailTitle" style="font-size:15px; font-weight:800;">KB시세 상세정보</div>
       <button type="button" class="btn-ghost" onclick="closeKbSiseDetailModal()" style="height:26px; padding:0 10px; font-size:12px;">닫기</button>
     </div>
-    <div id="kbSiseDetailBody" style="padding:14px;"></div>
+    <div id="kbSiseDetailBody" style="padding:12px 10px;"></div>
   </div>
 </div>
 <div id="wishRatioModalBackdrop" class="stress-modal-backdrop" onclick="closeWishRatioModal(event)">
@@ -6859,7 +6859,7 @@ function openKbSiseDetailModal() {
         <div style="font-size:13px; white-space:nowrap; font-weight:800; color:var(--text); margin-top:3px;">${escapeHtml(fmtManwon(d.high))}</div>
       </div>
     </div>
-    <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">현재 적용 금액: <strong style="color:var(--accent);">${escapeHtml(curTxt)}</strong> (${isLow ? '하한가' : '일반가'}) · 하한가/일반가를 눌러 선택</div>
+    <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">현재 적용 금액: <strong style="color:var(--accent);">${escapeHtml(curTxt)}</strong></div>
     <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
       <button type="button" class="btn-ghost" onclick="closeKbSiseDetailModal(); openKbSiseModal();" style="height:34px; padding:0 12px; font-size:12.5px;">다른 단지 검색</button>
     </div>`;
