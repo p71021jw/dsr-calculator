@@ -6475,12 +6475,21 @@ function openKbSiseModal() {
         opt.textContent = sd;
         sidoSel.appendChild(opt);
       });
+      const daeguIdx = db.sidos.findIndex(s => s.includes('대구'));
+      if (daeguIdx >= 0) {
+        sidoSel.value = String(daeguIdx);
+        populateKbSigungu();
+        const sgSel = document.getElementById('kbSiseSigungu');
+        if (sgSel) {
+          const dalseoIdx = db.sigungus.findIndex(s => s === '달서구');
+          if (dalseoIdx >= 0 && Array.from(sgSel.options).some(o => o.value === String(dalseoIdx))) {
+            sgSel.value = String(dalseoIdx);
+            populateKbDong();
+          }
+        }
+      }
     }
     renderKbSiseList();
-    setTimeout(() => {
-      const q = document.getElementById('kbSiseQuery');
-      if (q) q.focus();
-    }, 60);
   });
 }
 
