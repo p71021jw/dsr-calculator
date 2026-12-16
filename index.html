@@ -5017,7 +5017,7 @@ function syncWishRatioButtons() {
     if (hasHp && state.rev.bangDeduct) {
       const info = getBangDeductInfo();
       const deductTxt = formatWonExact(info.amount);
-      hintEl.textContent = `${formatWonExact(hp)} × ${pct}% − 방공제 ${deductTxt} (${info.label}) · 10만원 단위 절하`;
+      hintEl.textContent = `${formatWonExact(hp)} × ${pct}% − 방공제 ${deductTxt} (${info.label})`;
       hintEl.style.display = 'block';
     } else {
       hintEl.style.display = 'none';
