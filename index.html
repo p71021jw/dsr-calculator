@@ -2318,6 +2318,7 @@ const STORAGE_KEY_LIMIT = 'dsr_limit';
 const STORAGE_KEY_LOANS = 'dsr_loans_v1';
 const STORAGE_KEY_REV = 'dsr_rev_v1';
 const STORAGE_KEY_FUTURE = 'dsr_future_v1';
+const STORAGE_KEY_KB_SEARCH = 'dsr_kb_search_v1';
 
 const FUTURE_INCOME_TABLE = {
   '20_24': { label: '20~24세', rates: { 10: 23.3, 15: 34.3, 20: 43.3, 30: 54.3 } },
@@ -6674,6 +6675,26 @@ function renderFutureModal() {
 <script>
 let _kbSiseExpandedIdx = -1;
 let _kbPriceType = 'mid';
+let _kbSearchReady = false;
+
+function saveKbSearchState() {
+  if (!_kbSearchReady) return;
+  const db = window.KB_SISE_DB;
+  const sidoVal = document.getElementById('kbSiseSido')?.value || '';
+  const sgVal = document.getElementById('kbSiseSigungu')?.value || '';
+  const dongVal = document.getElementById('kbSiseDong')?.value || '';
+  const query = document.getElementById('kbSiseQuery')?.value || '';
+  const sidoName = (db && sidoVal !== '') ? (db.sidos[Number(sidoVal)] || '') : '';
+  const sigunguName = (db && sgVal !== '') ? (db.sigungus[Number(sgVal)] || '') : '';
+  const dongName = (db && dongVal !== '') ? (db.dongs[Number(dongVal)] || '') : '';
+  saveKey(STORAGE_KEY_KB_SEARCH, {
+    sidoName,
+    sigunguName,
+    dongName,
+    query,
+    priceType: _kbPriceType
+  });
+}
 
 function setKbPriceType(type) {
   _kbPriceType = (type === 'low') ? 'low' : 'mid';
@@ -6681,6 +6702,7 @@ function setKbPriceType(type) {
   const lowBtn = document.getElementById('kbPriceLowBtn');
   if (midBtn) midBtn.classList.toggle('active', _kbPriceType === 'mid');
   if (lowBtn) lowBtn.classList.toggle('active', _kbPriceType === 'low');
+  saveKbSearchState();
   renderKbSiseList();
 }
 
@@ -6781,19 +6803,35 @@ function openKbSiseModal() {
         opt.textContent = sd;
         sidoSel.appendChild(opt);
       });
-      const daeguIdx = db.sidos.findIndex(s => s.includes('대구'));
-      if (daeguIdx >= 0) {
-        sidoSel.value = String(daeguIdx);
-        populateKbSigungu();
-        const sgSel = document.getElementById('kbSiseSigungu');
-        if (sgSel) {
-          const dalseoIdx = db.sigungus.findIndex(s => s === '달서구');
-          if (dalseoIdx >= 0 && Array.from(sgSel.options).some(o => o.value === String(dalseoIdx))) {
-            sgSel.value = String(dalseoIdx);
-            populateKbDong();
+      const saved = loadKey(STORAGE_KEY_KB_SEARCH, null);
+      if (saved && typeof saved === 'object') {
+        if (saved.sidoName) {
+          const sdIdx = db.sidos.findIndex(s => s === saved.sidoName);
+          if (sdIdx >= 0) {
+            sidoSel.value = String(sdIdx);
+            populateKbSigungu();
+            const sgSel = document.getElementById('kbSiseSigungu');
+            if (sgSel && saved.sigunguName) {
+              const sgIdx = db.sigungus.findIndex(s => s === saved.sigunguName);
+              if (sgIdx >= 0 && Array.from(sgSel.options).some(o => o.value === String(sgIdx))) {
+                sgSel.value = String(sgIdx);
+                populateKbDong();
+                const dSel = document.getElementById('kbSiseDong');
+                if (dSel && saved.dongName) {
+                  const dIdx = db.dongs.findIndex(s => s === saved.dongName);
+                  if (dIdx >= 0 && Array.from(dSel.options).some(o => o.value === String(dIdx))) {
+                    dSel.value = String(dIdx);
+                  }
+                }
+              }
+            }
           }
         }
+        const qEl = document.getElementById('kbSiseQuery');
+        if (qEl && typeof saved.query === 'string') qEl.value = saved.query;
+        if (saved.priceType) setKbPriceType(saved.priceType);
       }
+      _kbSearchReady = true;
     }
     renderKbSiseList();
   });
@@ -6811,6 +6849,7 @@ function fmtManwon(man) {
 }
 
 function renderKbSiseList() {
+  saveKbSearchState();
   const db = window.KB_SISE_DB;
   const listEl = document.getElementById('kbSiseList');
   const cntEl = document.getElementById('kbSiseCount');
