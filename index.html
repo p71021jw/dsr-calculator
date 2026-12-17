@@ -6493,8 +6493,8 @@ function renderFutureModal() {
   }
 }
 </script>
-<div id="kbSiseModalBackdrop" class="stress-modal-backdrop" onclick="closeKbSiseModal(event)">
-  <div class="stress-modal" role="dialog" aria-modal="true" aria-labelledby="kbSiseTitle">
+<div id="kbSiseModalBackdrop" class="stress-modal-backdrop" style="padding:6px;" onclick="closeKbSiseModal(event)">
+  <div class="stress-modal" style="max-width:540px; padding:14px 10px 12px;" role="dialog" aria-modal="true" aria-labelledby="kbSiseTitle">
     <div class="stress-modal-header" style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
       <div style="min-width:0;">
         <div id="kbSiseTitle" style="font-size:15px; font-weight:800;">KB시세 엑셀 검색</div>
@@ -6502,7 +6502,7 @@ function renderFutureModal() {
       </div>
       <button type="button" class="btn-ghost" onclick="closeKbSiseModal()" style="height:26px; padding:0 10px; font-size:12px; flex-shrink:0;">닫기</button>
     </div>
-    <div style="padding:12px 14px 14px;">
+    <div style="padding:10px 0 0;">
       <div class="kb-sise-region-row">
         <select id="kbSiseSido" aria-label="시/도" onchange="onKbSidoChange()">
           <option value="">시 전체</option>
