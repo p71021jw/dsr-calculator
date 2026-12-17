@@ -4183,11 +4183,13 @@ function getSummaryData() {
     ? buildScheduleRows(targetLoanWon, revRawRate, revCappedYears, repayValue)
     : [];
 
-  const kb = state.rev.kbDetail;
+  const kb = state.rev.houseDetail;
   let loanTargetText = '주택담보대출';
   if (kb && kb.aptName) {
     const areaTxt = kb.areaExcl ? `${kb.areaExcl}㎡${kb.py ? ` (${kb.py}평)` : ''}` : '';
     loanTargetText = areaTxt ? `${kb.aptName} · ${areaTxt}` : kb.aptName;
+  } else if (state.rev.houseTag) {
+    loanTargetText = state.rev.houseTag;
   }
 
   return {
