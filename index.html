@@ -4183,9 +4183,17 @@ function getSummaryData() {
     ? buildScheduleRows(targetLoanWon, revRawRate, revCappedYears, repayValue)
     : [];
 
+  const kb = state.rev.kbDetail;
+  let loanTargetText = '주택담보대출';
+  if (kb && kb.aptName) {
+    const areaTxt = kb.areaExcl ? `${kb.areaExcl}㎡${kb.py ? ` (${kb.py}평)` : ''}` : '';
+    loanTargetText = areaTxt ? `${kb.aptName} · ${areaTxt}` : kb.aptName;
+  }
+
   return {
     limit: state.limit,
     effectiveLimit,
+    loanTargetText,
     isDsrOver,
     isOverLimit,
     totalInc,
@@ -4290,6 +4298,7 @@ function buildSummaryText() {
   const lines = [
     `[DSR 산출 안내서 · DSR ${d.effectiveLimit}% 기준]`,
     amtLine,
+    `• 신청할 대출 : ${d.loanTargetText}`,
     `• 연소득 : ${d.incomeText}`,
   ];
   if (d.debts.length === 0) {
@@ -4342,7 +4351,7 @@ function updateSummaryBox() {
     const incW = Math.min(100, (d.projDsr / 70) * 100).toFixed(2);
 
     const condRows = [
-      { k: '신청할 대출', v: '주택담보대출', cls: 'rose' },
+      { k: '신청할 대출', v: d.loanTargetText, cls: 'rose' },
       { k: '소득금액', v: `${d.futureApplied ? '장래예상소득 적용 ' : ''}${d.totalInc.toLocaleString('ko-KR')}원` },
       { k: '금리유형', v: d.hasRev ? esc(d.revTypeText) : '-' },
       { k: '대출금리', v: d.hasRev ? `${d.revRate.toFixed(2)}%` : '-' },
@@ -4649,7 +4658,7 @@ function renderSummaryCanvas(d) {
     : (d.targetLoanWon > 0 ? `${d.targetLoanWon.toLocaleString('ko-KR')}원` : '0원');
 
   const condRows = [
-    { k: '신청할 대출', v: '주택담보대출', cls: 'rose' },
+    { k: '신청할 대출', v: d.loanTargetText, cls: 'rose' },
     { k: '소득금액', v: `${d.futureApplied ? '장래예상소득 적용 ' : ''}${d.totalInc.toLocaleString('ko-KR')}원` },
     { k: '금리유형', v: d.hasRev ? d.revTypeText : '-' },
     { k: '대출금리', v: d.hasRev ? `${d.revRate.toFixed(2)}%` : '-' },
