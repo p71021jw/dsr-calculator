@@ -6803,7 +6803,11 @@ function openKbSiseModal() {
         opt.textContent = sd;
         sidoSel.appendChild(opt);
       });
-      const saved = loadKey(STORAGE_KEY_KB_SEARCH, null);
+      let saved = null;
+      try {
+        const rawSaved = localStorage.getItem(STORAGE_KEY_KB_SEARCH);
+        if (rawSaved) saved = JSON.parse(rawSaved);
+      } catch (e) {}
       if (saved && typeof saved === 'object') {
         if (saved.sidoName) {
           const sdIdx = db.sidos.findIndex(s => s === saved.sidoName);
