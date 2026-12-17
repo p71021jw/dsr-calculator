@@ -423,6 +423,18 @@
     color: var(--accent);
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
   }
+  #stressTabs.seg {
+    border-radius: 999px;
+  }
+  #stressTabs.seg button {
+    border-radius: 999px;
+  }
+  #stressTabs.seg button.active {
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: none;
+  }
 
   /* Form Fields */
   .field {
@@ -1882,6 +1894,13 @@
     border-radius: 999px;
     background: var(--surface-2);
     color: var(--text);
+    outline: none;
+  }
+  .kb-sise-region-row select:focus,
+  .kb-sise-region-row select:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+  }
   }
   .kb-sise-search-row input {
     height: 36px;
@@ -6637,7 +6656,7 @@ function renderFutureModal() {
         <select id="kbSiseSigungu" aria-label="구/군" onchange="onKbSigunguChange()" disabled>
           <option value="">구 전체</option>
         </select>
-        <select id="kbSiseDong" aria-label="동" onchange="renderKbSiseList()" disabled>
+        <select id="kbSiseDong" aria-label="동" onchange="if(this.blur)this.blur();renderKbSiseList()" disabled>
           <option value="">동 전체</option>
         </select>
       </div>
@@ -6773,12 +6792,14 @@ function populateKbDong() {
 }
 
 function onKbSidoChange() {
+  if (document.activeElement && document.activeElement.tagName === 'SELECT') document.activeElement.blur();
   _kbSiseExpandedIdx = -1;
   populateKbSigungu();
   renderKbSiseList();
 }
 
 function onKbSigunguChange() {
+  if (document.activeElement && document.activeElement.tagName === 'SELECT') document.activeElement.blur();
   _kbSiseExpandedIdx = -1;
   populateKbDong();
   renderKbSiseList();
