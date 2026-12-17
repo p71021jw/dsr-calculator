@@ -3487,6 +3487,8 @@ function recalculate() {
     ? (Number(calcWishAmountFromHousePrice(hpWon, state.rev.wishRatio || 0.7, !!state.rev.bangDeduct)) || 0)
     : Infinity;
   const isCollateralLimited = hasCollateralCap && collateralMaxWon < dsrMaxWon;
+  window._lastMaxSub100 = isMaxSub100;
+  window._lastCollateralLimited = isCollateralLimited;
   if (hasCollateralCap) {
     maxLoanWon = Math.min(dsrMaxWon, collateralMaxWon);
   }
@@ -4199,6 +4201,8 @@ function getSummaryData() {
     repayBadge,
     repayConds,
     sub100: !!window._lastSub100,
+    isMaxSub100: !!window._lastMaxSub100,
+    isCollateralLimited: !!window._lastCollateralLimited,
     schedule,
     maxLoanText: !hasRev ? '조건 미입력' : (targetLoanWon > 0 ? `약 ${formatWonShort(targetLoanWon)}` : '예상 가능금액 없음'),
     debts,
@@ -4261,9 +4265,10 @@ function summaryOverNoteParts(d) {
   if (!d || !d.isOverLimit) return null;
   const base = d.isDsrOver ? `※ DSR ${d.effectiveLimit}% 기준 초과` : '※ LTV 한도초과';
   if (d.maxLoanWon > 0) {
+    const maxLabel = (d.isMaxSub100 && !d.isCollateralLimited) ? 'DSR 70% 기준 최대 가능금액' : '최대 가능금액';
     return {
       prefix: `${base} · `,
-      maxText: `최대 가능금액 ${d.maxLoanWon.toLocaleString('ko-KR')}원`
+      maxText: `${maxLabel} ${d.maxLoanWon.toLocaleString('ko-KR')}원`
     };
   }
   return { prefix: `${base} · 추가 한도 없음`, maxText: '' };
