@@ -3077,17 +3077,16 @@ function renderLoans() {
         <div class="three-col" style="grid-template-columns:0.65fr 1.26fr 1.18fr; gap:6px; margin-bottom:8px;">${rateField('0px')}
           <div class="field" style="min-width:0; margin-bottom:0;">
             <div class="field-label"><span>잔여만기</span></div>
-            <div class="two-col" style="gap:4px;">
-              <div class="input-wrap has-unit short-unit" style="padding:0 5px 0 6px;">
-                <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="50" placeholder="0" value="${loan.years === '' || loan.years === undefined ? '' : loan.years}"
-                  oninput="updateLoan(${loan.id}, 'years', this.value === '' ? '' : Math.max(0, Math.floor(Number(this.value))), true)">
-                <span class="unit" style="margin-left:1px;">년</span>
-              </div>
-              <div class="input-wrap has-unit short-unit" style="padding:0 4px 0 5px;">
-                <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="11" placeholder="0" value="${loan.months === '' || loan.months === undefined ? '' : loan.months}"
-                  oninput="onLoanMonthsInput(${loan.id}, this)">
-                <span class="unit" style="margin-left:1px;">개월</span>
-              </div>
+            <div class="input-wrap has-unit short-unit" style="padding:0 6px; gap:0;">
+              <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="50" placeholder="0" value="${loan.years === '' || loan.years === undefined ? '' : loan.years}"
+                style="min-width:0; flex:1;"
+                oninput="updateLoan(${loan.id}, 'years', this.value === '' ? '' : Math.max(0, Math.floor(Number(this.value))), true)">
+              <span class="unit" style="margin-left:2px;">년</span>
+              <span style="width:1px; height:18px; background:var(--border); margin:0 6px; flex-shrink:0;" aria-hidden="true"></span>
+              <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="11" placeholder="0" value="${loan.months === '' || loan.months === undefined ? '' : loan.months}"
+                style="min-width:0; flex:1;"
+                oninput="onLoanMonthsInput(${loan.id}, this)">
+              <span class="unit" style="margin-left:2px;">개월</span>
             </div>
           </div>
           <div class="field" style="min-width:0; margin-bottom:0;">
@@ -3129,17 +3128,16 @@ function renderLoans() {
         <div style="display:grid; grid-template-columns:0.72fr 1.28fr; gap:8px; margin-bottom:8px;">${rateField('0px')}
           <div class="field" style="min-width:0; margin-bottom:0;">
             <div class="field-label"><span>잔여만기</span></div>
-            <div class="two-col" style="gap:6px;">
-              <div class="input-wrap has-unit short-unit">
-                <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="50" placeholder="0" value="${loan.years === '' || loan.years === undefined ? '' : loan.years}"
-                  oninput="updateLoan(${loan.id}, 'years', this.value === '' ? '' : Math.max(0, Math.floor(Number(this.value))), true)">
-                <span class="unit">년</span>
-              </div>
-              <div class="input-wrap has-unit short-unit">
-                <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="11" placeholder="0" value="${loan.months === '' || loan.months === undefined ? '' : loan.months}"
-                  oninput="onLoanMonthsInput(${loan.id}, this)">
-                <span class="unit">개월</span>
-              </div>
+            <div class="input-wrap has-unit short-unit" style="padding:0 8px; gap:0;">
+              <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="50" placeholder="0" value="${loan.years === '' || loan.years === undefined ? '' : loan.years}"
+                style="min-width:0; flex:1;"
+                oninput="updateLoan(${loan.id}, 'years', this.value === '' ? '' : Math.max(0, Math.floor(Number(this.value))), true)">
+              <span class="unit" style="margin-left:2px;">년</span>
+              <span style="width:1px; height:18px; background:var(--border); margin:0 8px; flex-shrink:0;" aria-hidden="true"></span>
+              <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="11" placeholder="0" value="${loan.months === '' || loan.months === undefined ? '' : loan.months}"
+                style="min-width:0; flex:1;"
+                oninput="onLoanMonthsInput(${loan.id}, this)">
+              <span class="unit" style="margin-left:2px;">개월</span>
             </div>
           </div>
         </div>` : rateField('8px')}
