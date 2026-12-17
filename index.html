@@ -2288,7 +2288,7 @@
           • 지방 주담대는 2026년 2단계 스트레스 DSR 연장 기준(기본 1.5% × 50% × 유형별 비율), 수도권·규제지역은 3단계(3.0% × 유형별 비율)를 적용합니다.<br>
           • 신용대출은 총 잔액 1억원 초과 시 스트레스 금리(1.5%)가 부과되며, 분할상환은 5~10년 약정만기·만기일시 및 마통(한도 전액 기준)은 5년으로 산정됩니다.<br>
           • 전세대출·예적금담보·보험계약대출은 원칙상 DSR 제외 대상이나, 주담대 등 타 대출 신규 취급 시 기존 부채로 이자가 산입되며 총대출액 1억 판정 원금에도 포함됩니다(원금 불포함·이자만 산입).<br>
-          • 총대출액(기존 포함 부채 원금 + 신규 주담대)이 1억원 이하이면 차주단위 DSR 제외 대상으로 DSR 70% 기준을 적용하고, 신규 한도는 총액 1억원까지로 계산합니다(연간상환액 직접입력 부채는 대출금액을 입력하면 원금에 포함되고, 비어 있으면 특례에서 제외).
+          • 총대출액(기존 포함 부채 원금 + 신규 주담대)이 1억원 이하이면 차주단위 DSR 제외 대상으로 DSR 70% 기준을 적용하고, 신규 한도는 총액 1억원까지로 계산합니다(연간상환액 직접입력 부채는 대출잔액을 입력하면 원금에 포함되고, 비어 있으면 특례에서 제외).
         </div>
       </section>
     </div>
@@ -2571,7 +2571,7 @@ function getStressRate(loan, totalCreditAmount, region) {
       useStage3Ratio = isMetro;
     }
 
-    const rawYears = Number(loan.years);
+    const rawYears = getLoanTermYears(loan);
     if (!rawYears || rawYears <= 0) {
       if (loan.rateType === 'fixed') return 0;
       if (loan.rateType === 'var') return round2(base * stepRatio);
@@ -2619,6 +2619,14 @@ function getStressRate(loan, totalCreditAmount, region) {
 
 function round2(n) {
   return Math.round(Math.round(n * 1e6) / 1e4) / 100;
+}
+
+function getLoanTermYears(loan) {
+  const y = Number(loan.years) || 0;
+  const m = Number(loan.months) || 0;
+  const usesMonths = loan.category === 'etc_1y' ||
+    ((loan.category === 'mortgage' || loan.category === 'officetel') && loan.repay !== 'bullet');
+  return usesMonths ? (y + m / 12) : y;
 }
 
 function calcAnnualPayment(principalWon, annualRatePct, years, repay, category, region) {
@@ -2706,7 +2714,10 @@ function calcAnnualPayment(principalWon, annualRatePct, years, repay, category, 
   }
 
   if (repay === 'ep_avg') {
-    // 원금균등 전체기간 연평균 (총원금/만기 + 총이자/만기) - 다수 시중은행 DSR 실무 방식
+    // 원금균등 전체기간 연평균 (총원금/만기 + 총이자/만기) - 잔여만기 1년 미만은 남은 개월 치 전액+이자
+    if (n < 12) {
+      return principalWon + principalWon * (annualRatePct / 100) * ((n + 1) / 24);
+    }
     const annualPrincipal = principalWon / cappedYears;
     const annualAvgInterest = principalWon * (annualRatePct / 100) * ((n + 1) / (2 * n));
     return annualPrincipal + annualAvgInterest;
@@ -2820,8 +2831,14 @@ function loanNoteHtml(loan, stress, effRate) {
   }
   if (loan.category === 'etc_1y') {
     // 잔여 만기 1년 이하(미입력 포함)는 전액 상환, 1년 초과는 잔여 만기로 나눠 상환
-    const rem = Number(loan.years);
-    const basis = rem > 1 ? `향후 1년 상환 · 잔여 ${Number(rem.toFixed(1))}년` : '향후 1년 상환 · 전액';
+    const rem = getLoanTermYears(loan);
+    let basis = '향후 1년 상환 · 전액';
+    if (rem > 1) {
+      const remTotalM = Math.round(rem * 12);
+      const remY = Math.floor(remTotalM / 12);
+      const remM = remTotalM % 12;
+      basis = `향후 1년 상환 · 잔여 ${remY}년${remM > 0 ? ' ' + remM + '개월' : ''}`;
+    }
     return `<span>${basis}</span>${rateSpan}`;
   }
   return `<span>스트레스 가산 <strong>+${stress.toFixed(2)}%</strong></span>${rateSpan}`;
@@ -2844,7 +2861,7 @@ function renderLoans() {
     const isExcluded = !!loan.excluded;
     const stress = getStressRate(loan, totalCredit, state.region);
     const effRate = round2((Number(loan.rate) || 0) + stress);
-    const annual = calcAnnualPayment(Number(loan.amount) || 0, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
+    const annual = calcAnnualPayment(Number(loan.amount) || 0, effRate, getLoanTermYears(loan), loan.repay, loan.category, state.region);
     const directAnnualWon = loan.directAnnualWon !== undefined ? loan.directAnnualWon : (loan.amount > 0 ? Math.round(Number(loan.amount)) : '');
     const directMonthlyWon = loan.directMonthlyWon !== undefined ? loan.directMonthlyWon : (directAnnualWon > 0 ? Math.round(Number(directAnnualWon) / 12) : '');
 
@@ -2998,14 +3015,14 @@ function renderLoans() {
         </div>` : ''}
         <div class="field" style="margin-bottom:8px;">
           <div class="field-label">
-            <span>대출금액</span>
+            <span>대출잔액</span>
             <span class="loan-principal-won" id="directPrincipalWonLabel_${loan.id}" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted);">${formatWonExact(Number(loan.directPrincipalWon) || 0)}</span>
           </div>
           <div class="input-wrap has-unit short-unit">
             <input ${dis} id="directPrincipal_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${loan.directPrincipalWon === 0 || loan.directPrincipalWon === '' || loan.directPrincipalWon === undefined ? '' : Number(loan.directPrincipalWon).toLocaleString('ko-KR')}"
               oninput="onDirectPrincipalInput(${loan.id}, this)">
             <span class="unit" style="margin-right:8px;">원</span>
-            <button type="button" id="clearDirectPrincipal_${loan.id}" class="x-clear" onclick="clearDirectPrincipal(${loan.id})" ${isExcluded || !(Number(loan.directPrincipalWon) > 0) ? 'disabled' : ''} aria-label="대출금액 지우기" title="지우기">
+            <button type="button" id="clearDirectPrincipal_${loan.id}" class="x-clear" onclick="clearDirectPrincipal(${loan.id})" ${isExcluded || !(Number(loan.directPrincipalWon) > 0) ? 'disabled' : ''} aria-label="대출잔액 지우기" title="지우기">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
             </button>
           </div>
@@ -3044,21 +3061,51 @@ function renderLoans() {
         </div>
         <div class="field" style="margin-bottom:8px;">
           <div class="field-label">
-            <span>${loan.category === 'credit' ? '대출/한도액' : '대출금액'}</span>
+            <span>${loan.category === 'credit' ? '대출/한도액' : '대출잔액'}</span>
             <span class="loan-amt-won" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted);">${formatWonExact(Number(loan.amount) || 0)}</span>
           </div>
           <div class="input-wrap has-unit short-unit">
             <input ${dis} id="loanAmount_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${loan.amount === 0 || loan.amount === '' ? '' : Number(loan.amount).toLocaleString('ko-KR')}"
               oninput="onLoanAmountInput(${loan.id}, this)">
             <span class="unit" style="margin-right:8px;">원</span>
-            <button type="button" id="clearLoanAmount_${loan.id}" class="x-clear" onclick="clearLoanAmount(${loan.id})" ${isExcluded || !(Number(loan.amount) > 0) ? 'disabled' : ''} aria-label="대출금액 지우기" title="지우기">
+            <button type="button" id="clearLoanAmount_${loan.id}" class="x-clear" onclick="clearLoanAmount(${loan.id})" ${isExcluded || !(Number(loan.amount) > 0) ? 'disabled' : ''} aria-label="대출잔액 지우기" title="지우기">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
             </button>
           </div>
         </div>
-        ${hasTermRow ? `<div class="three-col" style="margin-bottom:8px;">${rateField('0px')}
+        ${hasTermRow ? (((loan.category === 'mortgage' || loan.category === 'officetel') && loan.repay !== 'bullet') ? `
+        <div class="two-col" style="margin-bottom:8px;">${rateField('0px')}
           <div class="field" style="min-width:0; margin-bottom:0;">
-            <div class="field-label"><span>만기</span></div>
+            <div class="field-label"><span>상환 방식</span></div>
+            <div class="select-shell">
+              <span class="select-shell-text">${loan.repay === 'epi' ? '원리금균등' : loan.repay === 'ep_avg' ? '원금균등' : loan.repay === 'ep' ? formatParenHtml('원금균등 (1년차)') : formatParenHtml(bulletLabel)}</span>
+              <svg width="10" height="6" viewBox="0 0 10 6" style="flex-shrink:0; color:var(--text-sub);" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <select ${dis} onchange="updateLoan(${loan.id}, 'repay', this.value)">
+                <option value="epi" ${loan.repay === 'epi' ? 'selected' : ''}>원리금균등</option>
+                <option value="ep_avg" ${loan.repay === 'ep_avg' ? 'selected' : ''}>원금균등</option>
+                <option value="ep" ${loan.repay === 'ep' ? 'selected' : ''}>원금균등 (1년차)</option>
+                <option value="bullet" ${loan.repay === 'bullet' ? 'selected' : ''}>${bulletLabel}</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <div class="field-label"><span>잔여만기</span></div>
+          <div class="two-col">
+            <div class="input-wrap has-unit short-unit">
+              <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="50" placeholder="0" value="${loan.years === '' || loan.years === undefined ? '' : loan.years}"
+                oninput="updateLoan(${loan.id}, 'years', this.value === '' ? '' : Math.max(0, Math.floor(Number(this.value))), true)">
+              <span class="unit">년</span>
+            </div>
+            <div class="input-wrap has-unit short-unit">
+              <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="11" placeholder="0" value="${loan.months === '' || loan.months === undefined ? '' : loan.months}"
+                oninput="onLoanMonthsInput(${loan.id}, this)">
+              <span class="unit">개월</span>
+            </div>
+          </div>
+        </div>` : `<div class="three-col" style="margin-bottom:8px;">${rateField('0px')}
+          <div class="field" style="min-width:0; margin-bottom:0;">
+            <div class="field-label"><span>${((loan.category === 'credit' || loan.category === 'card_loan') && loan.repay !== 'bullet') ? '약정만기' : '만기'}</span></div>
             <div class="input-wrap has-unit short-unit">
               <input ${dis} type="number" inputmode="numeric" step="1" min="1" max="50" placeholder="0" value="${loan.years === '' || loan.years === undefined ? '' : loan.years}"
                 oninput="updateLoan(${loan.id}, 'years', this.value === '' ? '' : Number(this.value), true)">
@@ -3078,13 +3125,19 @@ function renderLoans() {
               </select>
             </div>
           </div>
-        </div>` : loan.category === 'etc_1y' ? `<div class="two-col" style="margin-bottom:8px;">${rateField('0px')}
-          <div class="field" style="min-width:0; margin-bottom:0;">
-            <div class="field-label"><span>잔여 만기</span></div>
+        </div>`) : loan.category === 'etc_1y' ? `${rateField('8px')}
+        <div class="field" style="margin-bottom:8px;">
+          <div class="field-label"><span>잔여만기</span></div>
+          <div class="two-col">
             <div class="input-wrap has-unit short-unit">
-              <input ${dis} type="number" inputmode="decimal" step="0.1" min="0.1" max="50" placeholder="0" value="${loan.years === '' || loan.years === undefined ? '' : loan.years}"
-                oninput="updateLoan(${loan.id}, 'years', this.value === '' ? '' : Number(this.value), true)">
+              <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="50" placeholder="0" value="${loan.years === '' || loan.years === undefined ? '' : loan.years}"
+                oninput="updateLoan(${loan.id}, 'years', this.value === '' ? '' : Math.max(0, Math.floor(Number(this.value))), true)">
               <span class="unit">년</span>
+            </div>
+            <div class="input-wrap has-unit short-unit">
+              <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="11" placeholder="0" value="${loan.months === '' || loan.months === undefined ? '' : loan.months}"
+                oninput="onLoanMonthsInput(${loan.id}, this)">
+              <span class="unit">개월</span>
             </div>
           </div>
         </div>` : rateField('8px')}
@@ -3289,7 +3342,7 @@ function recalculate() {
   state.loans.forEach((loan, idx) => {
     const stress = getStressRate(loan, totalCredit, state.region);
     const effRate = (Number(loan.rate) || 0) + stress;
-    const annual = calcAnnualPayment(Number(loan.amount) || 0, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
+    const annual = calcAnnualPayment(Number(loan.amount) || 0, effRate, getLoanTermYears(loan), loan.repay, loan.category, state.region);
     if (!loan.excluded) {
       annualSum += annual;
       const effCat = loan.category === 'direct' ? (loan.directCategory || 'mortgage') : loan.category;
@@ -4030,7 +4083,7 @@ function getSummaryData() {
   const debts = activeList.map(loan => {
     const stress = getStressRate(loan, totalCredit, state.region);
     const effRate = (Number(loan.rate) || 0) + stress;
-    const annual = calcAnnualPayment(Number(loan.amount) || 0, effRate, Number(loan.years) || 0, loan.repay, loan.category, state.region);
+    const annual = calcAnnualPayment(Number(loan.amount) || 0, effRate, getLoanTermYears(loan), loan.repay, loan.category, state.region);
     annualSum += annual;
     const isDirectLoan = loan.category === 'direct';
     const effCat = isDirectLoan ? (loan.directCategory || 'mortgage') : loan.category;
@@ -5250,6 +5303,19 @@ function onLoanAmountInput(id, el) {
   }
 }
 
+function onLoanMonthsInput(id, el) {
+  let raw = el.value;
+  if (raw === '') {
+    updateLoan(id, 'months', '', true);
+    return;
+  }
+  let v = Math.floor(Number(raw));
+  if (isNaN(v) || v < 0) v = 0;
+  if (v > 11) v = 11;
+  if (String(v) !== raw) el.value = String(v);
+  updateLoan(id, 'months', v, true);
+}
+
 function updateLoan(id, field, value, skipRender) {
   const loan = state.loans.find(l => l.id === id);
   if (!loan) return;
@@ -5268,6 +5334,7 @@ function updateLoan(id, field, value, skipRender) {
         directCategory: loan.directCategory,
         rate: loan.rate,
         years: loan.years,
+        months: loan.months,
         repay: loan.repay,
         stressStage: loan.stressStage,
         stressRegion: loan.stressRegion,
@@ -5286,6 +5353,7 @@ function updateLoan(id, field, value, skipRender) {
       loan.directCategory = cached.directCategory ?? '';
       loan.rate = cached.rate ?? '';
       loan.years = cached.years ?? '';
+      loan.months = cached.months ?? '';
       loan.repay = cached.repay ?? 'epi';
       loan.stressStage = cached.stressStage ?? (value === 'mortgage' || value === 'officetel' ? 'none' : 'current');
       loan.stressRegion = cached.stressRegion ?? (state.region || 'local');
@@ -5297,6 +5365,7 @@ function updateLoan(id, field, value, skipRender) {
       loan.directAnnualWon = '';
       loan.directMonthlyWon = '';
       loan.rate = '';
+      loan.months = '';
       if (value === 'credit') {
         loan.years = 5;
         loan.repay = 'bullet';
