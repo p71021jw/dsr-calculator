@@ -1830,23 +1830,25 @@
   .kb-sise-tag {
     display: inline-block;
     max-width: 150px;
+    height: 22px;
+    line-height: 20px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    vertical-align: bottom;
-    font-family: inherit;
+    vertical-align: middle;
+    font-family: var(--sans);
     font-size: 11px;
     font-weight: 700;
     color: var(--accent);
-    background: rgba(0, 145, 120, 0.10);
-    padding: 2px 7px;
+    background: var(--surface);
+    padding: 0 8px;
     border-radius: 999px;
-    border: none;
+    border: 1px solid var(--accent);
     cursor: pointer;
-    transition: background 0.14s ease;
+    transition: opacity 0.14s ease;
   }
-  .kb-sise-tag:hover {
-    background: rgba(0, 145, 120, 0.18);
+  .kb-sise-tag:active {
+    opacity: 0.7;
   }
   .kb-detail-card {
     background: var(--surface-sub);
