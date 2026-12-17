@@ -4256,13 +4256,21 @@ const SUMMARY_NOTE_LINES_OVER = [
 function summaryNoteLines(d) {
   return d && d.isOverLimit ? SUMMARY_NOTE_LINES_OVER : SUMMARY_NOTE_LINES;
 }
-// 금액 바로 아래 빨간 안내 줄(한도 초과일 때만)
-function summaryOverNoteText(d) {
-  if (!d || !d.isOverLimit) return '';
+// 금액 바로 아래 안내 줄(한도 초과일 때만: 초과 문구는 빨강, 최대 가능금액은 녹색)
+function summaryOverNoteParts(d) {
+  if (!d || !d.isOverLimit) return null;
   const base = d.isDsrOver ? `※ DSR ${d.effectiveLimit}% 기준 초과` : '※ LTV 한도초과';
-  return d.maxLoanWon > 0
-    ? `${base} · 최대 가능금액 ${d.maxLoanWon.toLocaleString('ko-KR')}원`
-    : `${base} · 추가 한도 없음`;
+  if (d.maxLoanWon > 0) {
+    return {
+      prefix: `${base} · `,
+      maxText: `최대 가능금액 ${d.maxLoanWon.toLocaleString('ko-KR')}원`
+    };
+  }
+  return { prefix: `${base} · 추가 한도 없음`, maxText: '' };
+}
+function summaryOverNoteText(d) {
+  const p = summaryOverNoteParts(d);
+  return p ? (p.prefix + p.maxText) : '';
 }
 
 function buildSummaryText() {
@@ -4362,7 +4370,7 @@ function updateSummaryBox() {
             <div class="dsr-top">
               <div class="dsr-amt-head"><span class="dsr-amt-label">${amtLabel}</span>${d.isOverLimit ? '<span class="dsr-over-badge">한도 초과</span>' : ''}</div>
               <div class="dsr-val">${esc(amtDisplay)}</div>
-              ${d.isOverLimit ? `<div class="dsr-over-note">${esc(summaryOverNoteText(d))}</div>` : ''}
+              ${d.isOverLimit ? (() => { const p = summaryOverNoteParts(d); return `<div class="dsr-over-note">${esc(p.prefix)}${p.maxText ? `<span style="color:#008B74;">${esc(p.maxText)}</span>` : ''}</div>`; })() : ''}
               <div class="dsr-div"></div>
               <div class="dsr-note">${summaryNoteLines(d).map(ln => `<span class="dsr-note-line">${esc(ln)}</span>`).join('')}</div>
             </div>
@@ -4622,7 +4630,9 @@ function renderSummaryCanvas(d) {
   const ROW_W = CARD_W;
 
   const NOTE_LINES = summaryNoteLines(d);
-  const OVER_NOTE = summaryOverNoteText(d);
+  const OVER_PARTS = summaryOverNoteParts(d);
+  const OVER_NOTE = OVER_PARTS ? (OVER_PARTS.prefix + OVER_PARTS.maxText) : '';
+  const GREEN = '#008B74';
   const BLUE = '※ 실제 대출 가능금액은 LTV 등의 규제 및 개별 상품의 한도에 따라 달라질 수 있습니다.';
 
   const amtLabel = d.isOverLimit ? '주택담보대출 희망금액' : 'DSR 기준 주택담보대출 가능금액';
@@ -4803,8 +4813,20 @@ function renderSummaryCanvas(d) {
     const valTop = ty + 13 + headRowH + 4;
     txt(amtDisplay, CARD_X + CARD_W / 2, valTop + valH / 2, font(valSize, 800), ROSE, 'center');
     let afterVal = valTop + valH;
-    if (OVER_NOTE) {
-      txt(OVER_NOTE, CARD_X + CARD_W / 2, afterVal + overGap + overH / 2, font(overSize, 700), ROSE, 'center');
+    if (OVER_NOTE && OVER_PARTS) {
+      const cy = afterVal + overGap + overH / 2;
+      if (OVER_PARTS.maxText) {
+        if (paint) {
+          ctx.font = font(overSize, 700);
+          const w1 = ctx.measureText(OVER_PARTS.prefix).width;
+          const w2 = ctx.measureText(OVER_PARTS.maxText).width;
+          const sx = CARD_X + CARD_W / 2 - (w1 + w2) / 2;
+          txt(OVER_PARTS.prefix, sx, cy, font(overSize, 700), ROSE, 'left');
+          txt(OVER_PARTS.maxText, sx + w1, cy, font(overSize, 700), GREEN, 'left');
+        }
+      } else {
+        txt(OVER_NOTE, CARD_X + CARD_W / 2, cy, font(overSize, 700), ROSE, 'center');
+      }
       afterVal += overGap + overH;
     }
     if (paint) fillRect(CARD_X + CARD_W / 2 - 20, afterVal + 8, 40, 1, '#B8C0CC');
