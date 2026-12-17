@@ -3080,21 +3080,19 @@ function renderLoans() {
             <div class="two-col" style="gap:4px;">
               <div class="input-wrap has-unit short-unit" style="padding:0 5px 0 6px;">
                 <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="50" placeholder="0" value="${loan.years === '' || loan.years === undefined ? '' : loan.years}"
-                  style="font-size:14px;"
                   oninput="updateLoan(${loan.id}, 'years', this.value === '' ? '' : Math.max(0, Math.floor(Number(this.value))), true)">
-                <span class="unit" style="font-size:11px; margin-left:1px;">년</span>
+                <span class="unit" style="margin-left:1px;">년</span>
               </div>
               <div class="input-wrap has-unit short-unit" style="padding:0 4px 0 5px;">
                 <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="11" placeholder="0" value="${loan.months === '' || loan.months === undefined ? '' : loan.months}"
-                  style="font-size:14px;"
                   oninput="onLoanMonthsInput(${loan.id}, this)">
-                <span class="unit" style="font-size:11px; margin-left:1px;">개월</span>
+                <span class="unit" style="margin-left:1px;">개월</span>
               </div>
             </div>
           </div>
           <div class="field" style="min-width:0; margin-bottom:0;">
             <div class="field-label"><span>상환 방식</span></div>
-            <div class="select-shell" style="padding:0 6px; font-size:12px; letter-spacing:-0.03em;">
+            <div class="select-shell" style="padding:0 6px;">
               <span class="select-shell-text">${loan.repay === 'epi' ? '원리금균등' : loan.repay === 'ep_avg' ? '원금균등' : loan.repay === 'ep' ? formatParenHtml('원금균등 (1년차)') : formatParenHtml(bulletLabel)}</span>
               <svg width="9" height="5" viewBox="0 0 10 6" style="flex-shrink:0; color:var(--text-sub);" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <select ${dis} onchange="updateLoan(${loan.id}, 'repay', this.value)">
