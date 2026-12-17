@@ -3082,7 +3082,7 @@ function renderLoans() {
                 style="min-width:0; flex:1;"
                 oninput="updateLoan(${loan.id}, 'years', this.value === '' ? '' : Math.max(0, Math.floor(Number(this.value))), true)">
               <span class="unit" style="margin-left:2px;">년</span>
-              <span style="width:1px; height:18px; background:var(--border); margin:0 6px; flex-shrink:0;" aria-hidden="true"></span>
+              <span style="width:1px; height:24px; background:var(--text-muted); opacity:0.4; margin:0 6px; flex-shrink:0;" aria-hidden="true"></span>
               <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="11" placeholder="0" value="${loan.months === '' || loan.months === undefined ? '' : loan.months}"
                 style="min-width:0; flex:1;"
                 oninput="onLoanMonthsInput(${loan.id}, this)">
@@ -3133,7 +3133,7 @@ function renderLoans() {
                 style="min-width:0; flex:1;"
                 oninput="updateLoan(${loan.id}, 'years', this.value === '' ? '' : Math.max(0, Math.floor(Number(this.value))), true)">
               <span class="unit" style="margin-left:2px;">년</span>
-              <span style="width:1px; height:18px; background:var(--border); margin:0 8px; flex-shrink:0;" aria-hidden="true"></span>
+              <span style="width:1px; height:24px; background:var(--text-muted); opacity:0.4; margin:0 8px; flex-shrink:0;" aria-hidden="true"></span>
               <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="11" placeholder="0" value="${loan.months === '' || loan.months === undefined ? '' : loan.months}"
                 style="min-width:0; flex:1;"
                 oninput="onLoanMonthsInput(${loan.id}, this)">
