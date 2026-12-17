@@ -2533,15 +2533,12 @@ function saveKey(key, val) {
 }
 
 function getStressRate(loan, totalCreditAmount, region) {
-  // 전세대출, 예적금담보대출, 보험계약대출, 중도금·이주비, 전세보증금담보, 유가증권담보, 기타담보, 기타대출(할부 등), 연간상환액 직접입력은 스트레스 가산 미적용
+  // 전세대출, 예적금담보대출, 보험계약대출, 중도금·이주비, 기타·할부·리스, 연간상환액 직접입력은 스트레스 가산 미적용
   if (
     loan.category === 'jeonse' ||
     loan.category === 'deposit_loan' ||
     loan.category === 'insurance_loan' ||
     loan.category === 'interim' ||
-    loan.category === 'jeonse_deposit' ||
-    loan.category === 'securities' ||
-    loan.category === 'etc_col' ||
     loan.category === 'etc_1y' ||
     loan.category === 'direct'
   ) {
@@ -2552,6 +2549,7 @@ function getStressRate(loan, totalCreditAmount, region) {
   if (stage === 'none') return 0;
 
   if (loan.category === 'mortgage' || loan.category === 'officetel') {
+    if (loan.category === 'officetel' && (stage === 'stage1' || stage === 'stage2')) return 0;
     if (!loan.rateType) return 0;
     const effectiveRegion = loan.stressRegion || region || 'local';
     const isMetro = effectiveRegion === 'metro';
@@ -2858,7 +2856,7 @@ function renderLoans() {
     const stressStage = loan.stressStage || (isMortgageLike && !loan.rateType ? 'none' : 'current');
     const effRateType = loan.rateType || (isMortgageLike ? 'cycle5' : 'credit_under3');
     const loanRegion = loan.stressRegion || state.region || 'local';
-    const showRegionSub = isMortgageLike && stressStage !== 'none' && stressStage !== 'stage1';
+    const showRegionSub = isMortgageLike && stressStage !== 'none' && stressStage !== 'stage1' && !(loan.category === 'officetel' && stressStage === 'stage2');
     const stressStageLabels = {
       none: '비대상 (~24.2.25)',
       stage1: '1단계 (24.2.26~24.8.31)',
@@ -3137,7 +3135,7 @@ function renderLoans() {
             </select>
           </div>
         </div>`) : ''}
-        ` : loan.category === 'nonhouse' ? `
+        ` : ['nonhouse', 'jeonse_deposit', 'securities', 'etc_col'].includes(loan.category) ? `
         <div class="field" style="${stressStage !== 'none' ? 'margin-bottom:8px;' : ''}">
           <div class="field-label"><span>스트레스 DSR 적용</span><button ${dis} type="button" class="ref-btn" onclick="openStressModal()">기준표</button></div>
           <div class="select-shell">
@@ -5295,7 +5293,7 @@ function updateLoan(id, field, value, skipRender) {
       loan.rate = cached.rate ?? '';
       loan.years = cached.years ?? '';
       loan.repay = cached.repay ?? 'epi';
-      loan.stressStage = cached.stressStage ?? (value === 'mortgage' ? 'none' : 'current');
+      loan.stressStage = cached.stressStage ?? (value === 'mortgage' || value === 'officetel' ? 'none' : 'current');
       loan.stressRegion = cached.stressRegion ?? (state.region || 'local');
       loan.rateType = cached.rateType ?? (value === 'mortgage' ? 'cycle5' : value === 'officetel' ? 'var' : 'credit_under3');
     } else {
@@ -5318,7 +5316,7 @@ function updateLoan(id, field, value, skipRender) {
       } else if (value === 'officetel') {
         loan.years = '';
         loan.repay = 'epi';
-        loan.stressStage = 'current';
+        loan.stressStage = 'none';
         loan.rateType = 'var';
       } else if (value === 'nonhouse') {
         loan.years = 8;
@@ -5340,15 +5338,18 @@ function updateLoan(id, field, value, skipRender) {
       } else if (value === 'jeonse_deposit') {
         loan.years = 4;
         loan.repay = 'bullet';
-        loan.rateType = 'fixed';
+        loan.stressStage = 'current';
+        loan.rateType = 'credit_under3';
       } else if (value === 'securities') {
         loan.years = 8;
         loan.repay = 'bullet';
-        loan.rateType = 'fixed';
+        loan.stressStage = 'current';
+        loan.rateType = 'credit_under3';
       } else if (value === 'etc_col') {
         loan.years = 10;
         loan.repay = 'bullet';
-        loan.rateType = 'fixed';
+        loan.stressStage = 'current';
+        loan.rateType = 'credit_under3';
       } else if (value === 'card_loan') {
         loan.years = '';
         loan.repay = 'epi';
@@ -5492,7 +5493,7 @@ function addLoan(category) {
     rate: '',
     years: category === 'credit' ? 5 : '',
     repay: category === 'credit' || category === 'direct' ? 'bullet' : 'epi',
-    stressStage: category === 'mortgage' ? 'none' : 'current',
+    stressStage: (category === 'mortgage' || category === 'officetel') ? 'none' : 'current',
     rateType: category === 'mortgage' ? 'cycle5' : category === 'officetel' ? 'var' : category === 'direct' ? 'fixed' : 'credit_under3'
   });
   saveKey(STORAGE_KEY_LOANS, state.loans);
