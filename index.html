@@ -7024,10 +7024,23 @@ function selectKbSiseUnit(aptIdx, unitIdx) {
   closeKbSiseModal();
 }
 
-function openKbSiseDetailModal() {
-  const bd = document.getElementById('kbSiseDetailModalBackdrop');
+function findKbDetailAptIdx(d) {
+  const db = window.KB_SISE_DB;
+  if (!db || !d || !d.aptName) return -1;
+  for (let i = 0; i < db.apts.length; i++) {
+    const a = db.apts[i];
+    if (a[3] !== d.aptName) continue;
+    if (d.sido && db.sidos[a[0]] !== d.sido) continue;
+    if (d.sigungu && db.sigungus[a[1]] !== d.sigungu) continue;
+    if (d.dong && db.dongs[a[2]] !== d.dong) continue;
+    return i;
+  }
+  return db.apts.findIndex(a => a[3] === d.aptName);
+}
+
+function renderKbDetailModalContent() {
   const body = document.getElementById('kbSiseDetailBody');
-  if (!bd || !body) return;
+  if (!body) return;
   const d = state.rev.houseDetail;
   if (!d) {
     const tagTxt = state.rev.houseTag || '선택된 단지 정보';
@@ -7040,13 +7053,34 @@ function openKbSiseDetailModal() {
       <div style="display:flex; justify-content:flex-end; gap:8px;">
         <button type="button" class="btn-ghost" onclick="closeKbSiseDetailModal(); openKbSiseModal();" style="height:34px; padding:0 12px; font-size:12.5px; border-radius:999px;">다른 단지 검색</button>
       </div>`;
-    bd.classList.add('open');
     return;
   }
   const pyTxt = d.py ? ` · ${d.py}평` : '';
   const areaTxt = `전용 ${d.areaExcl}㎡${pyTxt} (공급 ${d.areaSupply}㎡)`;
   const isLow = d.priceType === 'low';
   const curTxt = formatWonExact(Number(state.rev.housePrice) || 0);
+
+  let unitsBarHtml = '';
+  const db = window.KB_SISE_DB;
+  if (db) {
+    const aptIdx = findKbDetailAptIdx(d);
+    if (aptIdx >= 0 && db.apts[aptIdx] && db.apts[aptIdx][4].length > 1) {
+      const units = db.apts[aptIdx][4];
+      unitsBarHtml = `
+        <div style="margin-bottom:10px;">
+          <div style="font-size:11.5px; font-weight:700; color:var(--text-muted); margin-bottom:6px;">평형 · 타입 선택</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            ${units.map((u, ui) => {
+              const isCur = String(u[1]) === String(d.areaExcl) && String(u[0]) === String(d.areaSupply);
+              const uPy = u[2] ? ` · ${Math.round(Number(u[2]))}평` : '';
+              const lbl = `${u[1]}㎡${uPy}`;
+              return `<button type="button" onclick="switchKbDetailUnit(${aptIdx}, ${ui})" style="height:30px; padding:0 11px; border-radius:999px; font-family:var(--sans); font-size:12px; font-weight:${isCur ? '700' : '600'}; cursor:pointer; border:1px solid ${isCur ? 'var(--accent)' : 'var(--border)'}; background:${isCur ? 'var(--accent)' : 'var(--surface-2)'}; color:${isCur ? '#ffffff' : 'var(--text)'};">${escapeHtml(lbl)}</button>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+  }
+
   body.innerHTML = `
     <div class="kb-detail-card">
       <div style="font-size:16px; font-weight:800; color:var(--text); line-height:1.35;">${escapeHtml(d.aptName)}</div>
@@ -7054,6 +7088,7 @@ function openKbSiseDetailModal() {
       <div style="font-size:12.5px; font-weight:700; color:var(--text); margin-top:8px;">${escapeHtml(areaTxt)}</div>
       ${d.period ? `<div style="font-size:11px; color:var(--text-muted); margin-top:4px;">KB시세 기준일 ${escapeHtml(d.period)}</div>` : ''}
     </div>
+    ${unitsBarHtml}
     <div class="kb-detail-prices">
       <button type="button" class="kb-detail-price-box ${isLow ? 'active' : ''}" onclick="switchKbDetailPrice('low')" style="cursor:pointer; font-family:var(--sans);">
         <div style="font-size:11px; color:var(--text-muted); font-weight:700;">하한가</div>
@@ -7072,7 +7107,46 @@ function openKbSiseDetailModal() {
     <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
       <button type="button" class="btn-ghost" onclick="closeKbSiseDetailModal(); openKbSiseModal();" style="height:34px; padding:0 12px; font-size:12.5px; border-radius:999px;">다른 단지 검색</button>
     </div>`;
+}
+
+function switchKbDetailUnit(aptIdx, unitIdx) {
+  const db = window.KB_SISE_DB;
+  if (!db || !db.apts[aptIdx]) return;
+  const u = db.apts[aptIdx][4][unitIdx];
+  const d = state.rev.houseDetail;
+  if (!u || !d) return;
+  const isLow = d.priceType === 'low';
+  const low = Number(u[3]) || 0;
+  const mid = Number(u[4]) || 0;
+  const high = Number(u[5]) || 0;
+  const pickedMan = isLow ? (low || mid) : (mid || low);
+  if (!pickedMan || pickedMan <= 0) return;
+  d.areaSupply = u[0];
+  d.areaExcl = u[1];
+  d.py = u[2] ? Math.round(Number(u[2])) : '';
+  d.low = low;
+  d.mid = mid;
+  d.high = high;
+  state.rev.housePrice = pickedMan * 10000;
+  const pyTxt = d.py ? `(${d.py}평)` : '';
+  state.rev.houseTag = `${d.aptName} · ${d.areaExcl}㎡${pyTxt} · ${isLow ? '하한' : '일반'}`;
+  recomputeWishFromHousePrice();
+  saveKey(STORAGE_KEY_REV, state.rev);
+  syncControlsUI();
+  recalculate();
+  renderKbDetailModalContent();
+}
+
+function openKbSiseDetailModal() {
+  const bd = document.getElementById('kbSiseDetailModalBackdrop');
+  if (!bd) return;
+  renderKbDetailModalContent();
   bd.classList.add('open');
+  if (state.rev.houseDetail && !window.KB_SISE_DB) {
+    ensureKbSiseLoaded(() => {
+      if (bd.classList.contains('open')) renderKbDetailModalContent();
+    });
+  }
 }
 
 function closeKbSiseDetailModal(e) {
