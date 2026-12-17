@@ -2549,7 +2549,6 @@ function getStressRate(loan, totalCreditAmount, region) {
   if (stage === 'none') return 0;
 
   if (loan.category === 'mortgage' || loan.category === 'officetel') {
-    if (loan.category === 'officetel' && (stage === 'stage1' || stage === 'stage2')) return 0;
     if (!loan.rateType) return 0;
     const effectiveRegion = loan.stressRegion || region || 'local';
     const isMetro = effectiveRegion === 'metro';
@@ -2856,7 +2855,7 @@ function renderLoans() {
     const stressStage = loan.stressStage || (isMortgageLike && !loan.rateType ? 'none' : 'current');
     const effRateType = loan.rateType || (isMortgageLike ? 'cycle5' : 'credit_under3');
     const loanRegion = loan.stressRegion || state.region || 'local';
-    const showRegionSub = isMortgageLike && stressStage !== 'none' && stressStage !== 'stage1' && !(loan.category === 'officetel' && stressStage === 'stage2');
+    const showRegionSub = isMortgageLike && stressStage !== 'none' && stressStage !== 'stage1';
     const stressStageLabels = {
       none: '비대상 (~24.2.25)',
       stage1: '1단계 (24.2.26~24.8.31)',
