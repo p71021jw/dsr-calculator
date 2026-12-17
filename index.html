@@ -3074,34 +3074,34 @@ function renderLoans() {
           </div>
         </div>
         ${hasTermRow ? (((loan.category === 'mortgage' || loan.category === 'officetel') && loan.repay !== 'bullet') ? `
-        <div class="two-col" style="margin-bottom:8px;">${rateField('0px')}
+        <div style="display:grid; grid-template-columns:0.72fr 1.28fr; gap:8px; margin-bottom:8px;">${rateField('0px')}
           <div class="field" style="min-width:0; margin-bottom:0;">
-            <div class="field-label"><span>상환 방식</span></div>
-            <div class="select-shell">
-              <span class="select-shell-text">${loan.repay === 'epi' ? '원리금균등' : loan.repay === 'ep_avg' ? '원금균등' : loan.repay === 'ep' ? formatParenHtml('원금균등 (1년차)') : formatParenHtml(bulletLabel)}</span>
-              <svg width="10" height="6" viewBox="0 0 10 6" style="flex-shrink:0; color:var(--text-sub);" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <select ${dis} onchange="updateLoan(${loan.id}, 'repay', this.value)">
-                <option value="epi" ${loan.repay === 'epi' ? 'selected' : ''}>원리금균등</option>
-                <option value="ep_avg" ${loan.repay === 'ep_avg' ? 'selected' : ''}>원금균등</option>
-                <option value="ep" ${loan.repay === 'ep' ? 'selected' : ''}>원금균등 (1년차)</option>
-                <option value="bullet" ${loan.repay === 'bullet' ? 'selected' : ''}>${bulletLabel}</option>
-              </select>
+            <div class="field-label"><span>잔여만기</span></div>
+            <div class="two-col" style="gap:6px;">
+              <div class="input-wrap has-unit short-unit">
+                <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="50" placeholder="0" value="${loan.years === '' || loan.years === undefined ? '' : loan.years}"
+                  oninput="updateLoan(${loan.id}, 'years', this.value === '' ? '' : Math.max(0, Math.floor(Number(this.value))), true)">
+                <span class="unit">년</span>
+              </div>
+              <div class="input-wrap has-unit short-unit">
+                <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="11" placeholder="0" value="${loan.months === '' || loan.months === undefined ? '' : loan.months}"
+                  oninput="onLoanMonthsInput(${loan.id}, this)">
+                <span class="unit">개월</span>
+              </div>
             </div>
           </div>
         </div>
         <div class="field" style="margin-bottom:8px;">
-          <div class="field-label"><span>잔여만기</span></div>
-          <div class="two-col">
-            <div class="input-wrap has-unit short-unit">
-              <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="50" placeholder="0" value="${loan.years === '' || loan.years === undefined ? '' : loan.years}"
-                oninput="updateLoan(${loan.id}, 'years', this.value === '' ? '' : Math.max(0, Math.floor(Number(this.value))), true)">
-              <span class="unit">년</span>
-            </div>
-            <div class="input-wrap has-unit short-unit">
-              <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="11" placeholder="0" value="${loan.months === '' || loan.months === undefined ? '' : loan.months}"
-                oninput="onLoanMonthsInput(${loan.id}, this)">
-              <span class="unit">개월</span>
-            </div>
+          <div class="field-label"><span>상환 방식</span></div>
+          <div class="select-shell">
+            <span class="select-shell-text">${loan.repay === 'epi' ? '원리금균등' : loan.repay === 'ep_avg' ? '원금균등' : loan.repay === 'ep' ? formatParenHtml('원금균등 (1년차)') : formatParenHtml(bulletLabel)}</span>
+            <svg width="10" height="6" viewBox="0 0 10 6" style="flex-shrink:0; color:var(--text-sub);" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <select ${dis} onchange="updateLoan(${loan.id}, 'repay', this.value)">
+              <option value="epi" ${loan.repay === 'epi' ? 'selected' : ''}>원리금균등</option>
+              <option value="ep_avg" ${loan.repay === 'ep_avg' ? 'selected' : ''}>원금균등</option>
+              <option value="ep" ${loan.repay === 'ep' ? 'selected' : ''}>원금균등 (1년차)</option>
+              <option value="bullet" ${loan.repay === 'bullet' ? 'selected' : ''}>${bulletLabel}</option>
+            </select>
           </div>
         </div>` : `<div class="three-col" style="margin-bottom:8px;">${rateField('0px')}
           <div class="field" style="min-width:0; margin-bottom:0;">
@@ -3125,19 +3125,21 @@ function renderLoans() {
               </select>
             </div>
           </div>
-        </div>`) : loan.category === 'etc_1y' ? `${rateField('8px')}
-        <div class="field" style="margin-bottom:8px;">
-          <div class="field-label"><span>잔여만기</span></div>
-          <div class="two-col">
-            <div class="input-wrap has-unit short-unit">
-              <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="50" placeholder="0" value="${loan.years === '' || loan.years === undefined ? '' : loan.years}"
-                oninput="updateLoan(${loan.id}, 'years', this.value === '' ? '' : Math.max(0, Math.floor(Number(this.value))), true)">
-              <span class="unit">년</span>
-            </div>
-            <div class="input-wrap has-unit short-unit">
-              <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="11" placeholder="0" value="${loan.months === '' || loan.months === undefined ? '' : loan.months}"
-                oninput="onLoanMonthsInput(${loan.id}, this)">
-              <span class="unit">개월</span>
+        </div>`) : loan.category === 'etc_1y' ? `
+        <div style="display:grid; grid-template-columns:0.72fr 1.28fr; gap:8px; margin-bottom:8px;">${rateField('0px')}
+          <div class="field" style="min-width:0; margin-bottom:0;">
+            <div class="field-label"><span>잔여만기</span></div>
+            <div class="two-col" style="gap:6px;">
+              <div class="input-wrap has-unit short-unit">
+                <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="50" placeholder="0" value="${loan.years === '' || loan.years === undefined ? '' : loan.years}"
+                  oninput="updateLoan(${loan.id}, 'years', this.value === '' ? '' : Math.max(0, Math.floor(Number(this.value))), true)">
+                <span class="unit">년</span>
+              </div>
+              <div class="input-wrap has-unit short-unit">
+                <input ${dis} type="number" inputmode="numeric" step="1" min="0" max="11" placeholder="0" value="${loan.months === '' || loan.months === undefined ? '' : loan.months}"
+                  oninput="onLoanMonthsInput(${loan.id}, this)">
+                <span class="unit">개월</span>
+              </div>
             </div>
           </div>
         </div>` : rateField('8px')}
