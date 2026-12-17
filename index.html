@@ -3580,20 +3580,11 @@ function recalculate() {
     document.getElementById('monthlyTotal').textContent = fmtApprox(projAnnual);
     document.getElementById('annualRoom').textContent = fmtApprox(annualSum + projAnnual);
     dsrEl.textContent = `${projDsr.toFixed(2)}%`;
-    if (isWishMode) {
-      const over = projDsr > effectiveLimit;
-      const projCls = over ? 'danger' : (projDsr >= effectiveLimit * 0.85 ? 'warn' : 'ok');
-      dsrEl.className = `dsr-value ${projCls}`;
-      badgeEl.className = `status-badge status-${projCls}`;
-      badgeEl.textContent = over ? '한도 초과' : '가능';
-    } else if (isSub100MApplied) {
-      // 1억 이하 특례(70%)가 적용되면 상단 배지도 70% 기준으로 판정
-      const over = projDsr > effectiveLimit;
-      const projCls = over ? 'danger' : (projDsr >= effectiveLimit - 5 ? 'warn' : 'ok');
-      dsrEl.className = `dsr-value ${projCls}`;
-      badgeEl.className = `status-badge status-${projCls}`;
-      badgeEl.textContent = over ? `${effectiveLimit}% 초과` : (projDsr >= effectiveLimit - 5 ? '한도 임박' : '여유');
-    }
+    const over = projDsr > effectiveLimit;
+    const projCls = over ? 'danger' : (projDsr >= effectiveLimit * 0.85 ? 'warn' : 'ok');
+    dsrEl.className = `dsr-value ${projCls}`;
+    badgeEl.className = `status-badge status-${projCls}`;
+    badgeEl.textContent = over ? '한도 초과' : '가능';
     const projWidth = Math.min(100, (projDsr / gaugeMax) * 100);
     projEl.style.width = `${projWidth}%`;
     legendProjWrap.style.display = '';
