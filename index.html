@@ -4269,11 +4269,11 @@ function summaryOverNoteParts(d) {
     const maxLabel = (d.isMaxSub100 && !d.isCollateralLimited) ? 'DSR 70% 기준 최대 가능금액' : '최대 가능금액';
     return {
       line1,
-      line2: `${maxLabel} ${d.maxLoanWon.toLocaleString('ko-KR')}원`,
+      line2: `※ ${maxLabel} ${d.maxLoanWon.toLocaleString('ko-KR')}원`,
       line2Green: true
     };
   }
-  return { line1, line2: '추가 한도 없음', line2Green: false };
+  return { line1, line2: '※ 추가 한도 없음', line2Green: false };
 }
 function summaryOverNoteText(d) {
   const p = summaryOverNoteParts(d);
