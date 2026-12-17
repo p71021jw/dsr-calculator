@@ -4187,11 +4187,11 @@ function getSummaryData() {
   let loanTargetLabel = '신청할 대출';
   let loanTargetText = '주택담보대출';
   if (kb && kb.aptName) {
-    loanTargetLabel = '담보 물건지';
+    loanTargetLabel = '담보물건지';
     const areaTxt = kb.areaExcl ? `${kb.areaExcl}㎡${kb.py ? ` (${kb.py}평)` : ''}` : '';
     loanTargetText = areaTxt ? `${kb.aptName} · ${areaTxt}` : kb.aptName;
   } else if (state.rev.houseTag) {
-    loanTargetLabel = '담보 물건지';
+    loanTargetLabel = '담보물건지';
     loanTargetText = state.rev.houseTag;
   }
 
