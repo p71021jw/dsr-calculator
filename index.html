@@ -2198,7 +2198,6 @@
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
             </button>
           </div>
-          <div id="selfRuleNote" style="display:none; margin-top:5px; font-size:11px; color:var(--accent); line-height:1.35;"></div>
           <div id="incomeQuickRow" class="quick-row">
             <button type="button" class="chip-btn" onclick="addIncome(10000000)">+1,000만</button>
             <button type="button" class="chip-btn" onclick="addIncome(50000000)">+5,000만</button>
@@ -3808,7 +3807,20 @@ function syncIncomeWonLabel() {
   const el = document.getElementById('incomeWon');
   if (el) {
     const txt = formatWonExact(getTotalIncomeWon());
-    el.textContent = isCombined ? `합산소득 ${txt}` : txt;
+    const isCardCapped = isCombined && (src === "card" || spSrc === "card") && (selfInc + spInc > 50000000);
+    if (isCombined) {
+      el.textContent = isCardCapped ? "부부합산 최대 5,000만원" : `합산소득 ${txt}`;
+      el.style.color = isCardCapped ? "var(--accent)" : "var(--text-muted)";
+    } else if (selfInc > 50000000 && isRec) {
+      el.textContent = "인정소득 최대 5,000만원";
+      el.style.color = "var(--accent)";
+    } else if (selfInc > 50000000 && src === "card") {
+      el.textContent = "신고소득 최대 5,000만원";
+      el.style.color = "var(--accent)";
+    } else {
+      el.textContent = txt;
+      el.style.color = "var(--text-muted)";
+    }
   }
   const spEl = document.getElementById('spouseWon');
   if (spEl) {
@@ -7613,23 +7625,6 @@ function syncSpouseToggleBtn() {
 }
 
 function syncSpouseRuleNote() {
-  const selfEl = document.getElementById("selfRuleNote");
-  const selfInc = Number(state.income) || 0;
-  const spInc = Number(state.spouseIncome) || 0;
-  const src = (typeof estState !== "undefined") ? estState.selfSource : "manual";
-  const hasSpouseCombined = state.spouseOpen && spInc > 0 && src !== "health" && src !== "pension";
-  if (selfEl) {
-    if (selfInc > 50000000 && (src === "health" || src === "pension")) {
-      selfEl.style.display = "";
-      selfEl.textContent = "※ 인정소득 최대 5,000만원 적용";
-    } else if (selfInc > 50000000 && src === "card" && !hasSpouseCombined) {
-      selfEl.style.display = "";
-      selfEl.textContent = "※ 신고소득 최대 5,000만원 적용";
-    } else {
-      selfEl.style.display = "none";
-      selfEl.textContent = "";
-    }
-  }
   const el = document.getElementById("spouseRuleNote");
   if (!el) return;
   if (!state.spouseOpen || spInc <= 0) {
@@ -7645,10 +7640,6 @@ function syncSpouseRuleNote() {
     el.style.display = "";
     el.style.color = "var(--danger, #dc2626)";
     el.innerHTML = formatParenHtml("※ 차주 인정소득(건보료·연금) 적용 시 배우자 합산 불가");
-  } else if ((estState.selfSource === "card" || estState.spouseSource === "card") && (selfInc + spInc > 50000000)) {
-    el.style.display = "";
-    el.style.color = "var(--accent)";
-    el.innerHTML = formatParenHtml("※ 신고소득 포함 부부 합산 최대 5,000만원 적용");
   } else {
     el.style.display = "none";
     el.textContent = "";
