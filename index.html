@@ -3834,6 +3834,9 @@ function syncIncomeWonLabel() {
       spTag.style.display = "none";
     }
   }
+  document.querySelectorAll("#incomeQuickRow .chip-btn").forEach(b => {
+    b.disabled = isRec;
+  });
 }
 
 function syncControlsUI() {
@@ -4117,6 +4120,7 @@ function onSpouseIncomeChange() {
 }
 
 function addIncome(delta) {
+  if (typeof estState !== "undefined" && (estState.selfSource === "health" || estState.selfSource === "pension")) return;
   if (typeof estState !== "undefined") estState.selfSource = "manual";
   pushIncomeHistory();
   state.income = Math.max(0, (Number(state.income) || 0) + delta);
