@@ -2098,6 +2098,16 @@
   .est-actions .est-apply-btn { flex: 1; height: 40px; border: none; border-radius: 999px; background: var(--accent); color: #fff; font-family: var(--sans); font-size: 13.5px; font-weight: 800; cursor: pointer; }
   .est-actions .est-apply-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
+  #housePrice90Btn:disabled { opacity: 0.35 !important; cursor: not-allowed !important; }
+  #housePrice90Btn.active {
+    border-color: var(--teal, #008485) !important;
+    background: rgba(0, 132, 133, 0.16) !important;
+    color: var(--teal, #008485) !important;
+    opacity: 1 !important;
+  }
+  [data-theme="dark"] #housePrice90Btn.active {
+    color: var(--teal-light, #2dd4bf) !important;
+  }
 </style>
 </head>
 <body>
@@ -2270,6 +2280,8 @@
             <span id="housePriceWon" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted); flex-shrink:0;">0원</span>
           </div>
           <div class="input-wrap has-unit short-unit">
+            <button type="button" id="housePrice90Btn" onclick="toggleHousePrice90()" disabled aria-pressed="false" title="입력된 주택가격의 90% 적용 / 원래대로"
+              style="margin-right:7px; height:26px; padding:0 8px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border-strong, #9ca3af); background:var(--surface-sub); color:var(--text); border-radius:7px; font-family:var(--sans); font-size:11.5px; font-weight:700; letter-spacing:-0.02em; cursor:pointer; flex-shrink:0; opacity:0.9; transition:all 0.15s;">90%</button>
             <input id="housePriceInput" type="text" inputmode="numeric" placeholder="0" oninput="onHousePriceInput(this)">
             <span class="unit" style="margin-right:8px;">원</span>
             <button type="button" id="clearHousePriceBtn" class="x-clear" onclick="clearHousePrice()" disabled aria-label="주택가격 지우기" title="지우기">
@@ -7822,5 +7834,96 @@ syncSpouseToggleBtn();
 syncSpouseRuleNote();
 </script>
 
+
+<script>
+const STORAGE_KEY_HOUSE90 = "dsr_calc_house90_v1";
+let housePrice90Active = false;
+let housePriceOrig = "";
+function saveHousePrice90State() {
+  try {
+    if (typeof saveKey === "function") saveKey(STORAGE_KEY_HOUSE90, { active: housePrice90Active, orig: housePriceOrig }); else localStorage.setItem(STORAGE_KEY_HOUSE90, JSON.stringify({ active: housePrice90Active, orig: housePriceOrig }));
+  } catch (e) {}
+}
+function loadHousePrice90State() {
+  try {
+    const raw = (typeof loadKey === "function") ? loadKey(STORAGE_KEY_HOUSE90, null) : JSON.parse(localStorage.getItem(STORAGE_KEY_HOUSE90) || "null");
+    if (!raw || typeof raw !== "object") return;
+    housePrice90Active = !!raw.active;
+    housePriceOrig = raw.orig ? String(raw.orig) : "";
+    if (housePrice90Active && (!state.rev || !state.rev.housePrice || Number(state.rev.housePrice) <= 0)) {
+      housePrice90Active = false;
+      housePriceOrig = "";
+    }
+  } catch (e) {}
+}
+function clearHousePrice90State() {
+  housePrice90Active = false;
+  housePriceOrig = "";
+  saveHousePrice90State();
+}
+function syncHousePrice90Btn() {
+  const btn = document.getElementById("housePrice90Btn");
+  if (!btn) return;
+  const hasVal = (state.rev && state.rev.housePrice !== "" && Number(state.rev.housePrice) > 0);
+  btn.disabled = !hasVal && !housePrice90Active;
+  btn.classList.toggle("active", housePrice90Active);
+  btn.setAttribute("aria-pressed", housePrice90Active ? "true" : "false");
+}
+function toggleHousePrice90() {
+  if (!state.rev) return;
+  if (!housePrice90Active) {
+    const cur = Number(state.rev.housePrice);
+    if (!cur || cur <= 0) return;
+    housePriceOrig = String(cur);
+    state.rev.housePrice = String(Math.floor(cur * 0.9));
+    housePrice90Active = true;
+  } else {
+    if (housePriceOrig !== "") {
+      state.rev.housePrice = housePriceOrig;
+    }
+    housePrice90Active = false;
+    housePriceOrig = "";
+  }
+  saveHousePrice90State();
+  if (typeof saveKey === "function" && typeof STORAGE_KEY_REV !== "undefined") saveKey(STORAGE_KEY_REV, state.rev);
+  syncControlsUI();
+  recalculate();
+  syncHousePrice90Btn();
+}
+const _origOnHousePriceInput = onHousePriceInput;
+onHousePriceInput = function(el) {
+  clearHousePrice90State();
+  _origOnHousePriceInput(el);
+  syncHousePrice90Btn();
+};
+const _origClearHousePrice = clearHousePrice;
+clearHousePrice = function() {
+  clearHousePrice90State();
+  _origClearHousePrice();
+  syncHousePrice90Btn();
+};
+if (typeof resetAll === "function") {
+  const _origResetAll90 = resetAll;
+  resetAll = function() {
+    clearHousePrice90State();
+    _origResetAll90();
+    syncHousePrice90Btn();
+  };
+}
+if (typeof applyKbSisePrice === "function") {
+  const _origApplyKb90 = applyKbSisePrice;
+  applyKbSisePrice = function() {
+    clearHousePrice90State();
+    return _origApplyKb90.apply(this, arguments);
+  };
+}
+const _origSyncControlsUI90 = syncControlsUI;
+syncControlsUI = function() {
+  _origSyncControlsUI90();
+  syncHousePrice90Btn();
+};
+loadHousePrice90State();
+syncHousePrice90Btn();
+</script>
 </body>
 </html>
