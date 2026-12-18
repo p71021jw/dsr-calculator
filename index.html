@@ -4608,7 +4608,7 @@ function updateSummaryBox() {
     const condHtml = condRows.map(r => {
       const size = fitCondValueSize(r.k, r.v, COND_ROW_AVAIL_W);
       const vStyle = size < 17.5 ? ` style="font-size:${size}px;"` : '';
-      return `<div class="dsr-cond-row"><span class="k">${r.k}</span><span class="v${r.cls ? ' ' + r.cls : ''}"${vStyle}>${esc(r.v)}</span></div>`;
+      return `<div class="dsr-cond-row"><span class="k">${formatParenHtml(r.k)}</span><span class="v${r.cls ? ' ' + r.cls : ''}"${vStyle}>${formatParenHtml(r.v)}</span></div>`;
     }).join('');
 
     const schedHtml = d.schedule && d.schedule.length ? `
@@ -5148,7 +5148,21 @@ function renderSummaryCanvas(d) {
     condRows.forEach(row => {
       const mid = cy + condRowH / 2;
       const vSize = fitCondValueSize(row.k, row.v, COND_ROW_AVAIL_W);
-      txt(row.k, CARD_X, mid, font(17.5, 600), '#222222');
+      if (/[()]/.test(row.k) && paint) {
+        ctx.font = font(17.5, 600);
+        ctx.fillStyle = '#222222';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        let px = CARD_X;
+        for (const part of String(row.k).split(/([()])/)) {
+          if (!part) continue;
+          const py = (part === '(' || part === ')') ? mid - 1.5 : mid;
+          ctx.fillText(part, px, py);
+          px += ctx.measureText(part).width;
+        }
+      } else {
+        txt(row.k, CARD_X, mid, font(17.5, 600), '#222222');
+      }
       txt(row.v, CARD_X + ROW_W, mid, font(vSize, 700), row.cls === 'rose' ? ROSE : INK, 'right');
       cy += condRowH;
       hline(CARD_X, CARD_X + ROW_W, cy, LINE);
