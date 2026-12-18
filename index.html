@@ -4441,6 +4441,7 @@ function getSummaryData() {
     isOverLimit,
     totalInc,
     incomeText,
+    estLabel: estTags.length ? `추정소득 : ${estTags.join(", ")}` : "",
     futureApplied,
     currentDsr: window._lastCurrentDsr || 0,
     projDsr,
@@ -4595,7 +4596,7 @@ function updateSummaryBox() {
 
     const condRows = [
       { k: d.loanTargetLabel, v: d.loanTargetText, cls: 'rose' },
-      { k: '소득금액', v: `${d.futureApplied ? '장래예상소득 적용 ' : ''}${d.totalInc.toLocaleString('ko-KR')}원` },
+      { k: d.estLabel ? `소득금액 (${d.estLabel})` : '소득금액', v: `${d.futureApplied ? '장래예상소득 적용 ' : ''}${d.totalInc.toLocaleString('ko-KR')}원` },
       { k: '금리유형', v: d.hasRev ? esc(d.revTypeText) : '-' },
       { k: '대출금리', v: d.hasRev ? `${d.revRate.toFixed(2)}%` : '-' },
       { k: '대출기간', v: d.hasRev ? `${d.revYears}년` : '-' }
@@ -4902,7 +4903,7 @@ function renderSummaryCanvas(d) {
 
   const condRows = [
     { k: d.loanTargetLabel, v: d.loanTargetText, cls: 'rose' },
-    { k: '소득금액', v: `${d.futureApplied ? '장래예상소득 적용 ' : ''}${d.totalInc.toLocaleString('ko-KR')}원` },
+    { k: d.estLabel ? `소득금액 (${d.estLabel})` : '소득금액', v: `${d.futureApplied ? '장래예상소득 적용 ' : ''}${d.totalInc.toLocaleString('ko-KR')}원` },
     { k: '금리유형', v: d.hasRev ? d.revTypeText : '-' },
     { k: '대출금리', v: d.hasRev ? `${d.revRate.toFixed(2)}%` : '-' },
     { k: '대출기간', v: d.hasRev ? `${d.revYears}년` : '-' }
