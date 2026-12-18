@@ -2099,13 +2099,13 @@
   .est-actions .est-apply-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
   #housePrice90Btn:disabled { opacity: 0.35 !important; cursor: not-allowed !important; }
-  #housePrice90Btn.active {
+  #housePrice90Btn.active, #housePrice90Btn.sale-mode {
     border-color: var(--teal, #008485) !important;
     background: rgba(0, 132, 133, 0.16) !important;
     color: var(--teal, #008485) !important;
     opacity: 1 !important;
   }
-  [data-theme="dark"] #housePrice90Btn.active, [data-theme="dark"] #housePriceSaleBtn {
+  [data-theme="dark"] #housePrice90Btn.active, [data-theme="dark"] #housePrice90Btn.sale-mode {
     color: var(--teal-light, #2dd4bf) !important;
   }
 </style>
@@ -2282,8 +2282,6 @@
           <div class="input-wrap has-unit short-unit">
             <button type="button" id="housePrice90Btn" onclick="toggleHousePrice90()" disabled aria-pressed="false" title="입력된 주택가격의 90% 적용 / 원래대로"
               style="margin-right:7px; height:26px; padding:0 8px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border-strong, #9ca3af); background:var(--surface-sub); color:var(--text); border-radius:7px; font-family:var(--sans); font-size:11.5px; font-weight:700; letter-spacing:-0.02em; cursor:pointer; flex-shrink:0; opacity:0.9; transition:all 0.15s;">90%</button>
-            <button type="button" id="housePriceSaleBtn" onclick="restoreKbSiseFromSale()" title="매매가 적용 중 (누르면 원래 KB시세로 복원)"
-              style="display:none; margin-right:7px; height:26px; padding:0 8px; align-items:center; justify-content:center; border:1px solid var(--teal, #008485); background:rgba(0,132,133,0.16); color:var(--teal, #008485); border-radius:7px; font-family:var(--sans); font-size:11.5px; font-weight:700; letter-spacing:-0.02em; cursor:pointer; flex-shrink:0; transition:all 0.15s;">매매가</button>
             <input id="housePriceInput" type="text" inputmode="numeric" placeholder="0" oninput="onHousePriceInput(this)">
             <span class="unit" style="margin-right:8px;">원</span>
             <button type="button" id="clearHousePriceBtn" class="x-clear" onclick="clearHousePrice()" disabled aria-label="주택가격 지우기" title="지우기">
@@ -5420,8 +5418,6 @@ function onHousePriceInput(el) {
     try { el.setSelectionRange(Math.max(0, prevPos + diff), Math.max(0, prevPos + diff)); } catch (e) {}
     state.rev.housePrice = num;
   }
-  state.rev.houseTag = '';
-  state.rev.houseDetail = null;
   if ((Number(state.rev.housePrice) || 0) > 0) {
     recomputeWishFromHousePrice();
   }
@@ -5532,8 +5528,6 @@ function applyHousePriceRatio(ratio) {
 function clearHousePrice() {
   if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
   state.rev.housePrice = '';
-  state.rev.houseTag = '';
-  state.rev.houseDetail = null;
   saveKey(STORAGE_KEY_REV, state.rev);
   syncControlsUI();
   const hpBtn = document.getElementById('clearHousePriceBtn');
@@ -5572,6 +5566,7 @@ function onRevWishInput(el) {
 }
 
 function clearRevInputs() {
+  if (typeof clearHousePrice90State === "function") clearHousePrice90State();
   state.rev.housePrice = '';
   state.rev.houseTag = '';
   state.rev.houseDetail = null;
@@ -7878,36 +7873,40 @@ function clearHousePrice90State() {
   housePriceKbOrig = "";
   saveHousePrice90State();
 }
+function isHouseSaleMode() {
+  const curNum = Number(state.rev && state.rev.housePrice) || 0;
+  const kbNum = Number(housePriceKbOrig) || 0;
+  const hasKbDetail = !!(state.rev && state.rev.houseDetail && kbNum > 0);
+  return hasKbDetail && curNum > 0 && curNum !== kbNum && !housePrice90Active;
+}
 function syncHousePrice90Btn() {
   const btn = document.getElementById("housePrice90Btn");
+  if (!btn) return;
   const curNum = Number(state.rev && state.rev.housePrice) || 0;
   const hasVal = (state.rev && state.rev.housePrice !== "" && curNum > 0);
-  if (btn) {
-    btn.disabled = !hasVal && !housePrice90Active;
-    btn.classList.toggle("active", housePrice90Active);
-    btn.setAttribute("aria-pressed", housePrice90Active ? "true" : "false");
-  }
-  const saleBtn = document.getElementById("housePriceSaleBtn");
-  if (saleBtn) {
-    const kbNum = Number(housePriceKbOrig) || 0;
-    const isModifiedFromKb = kbNum > 0 && hasVal && curNum !== kbNum && !housePrice90Active;
-    saleBtn.style.display = isModifiedFromKb ? "inline-flex" : "none";
-  }
-}
-function restoreKbSiseFromSale() {
-  const kbNum = Number(housePriceKbOrig) || 0;
-  if (!kbNum || !state.rev) return;
-  housePrice90Active = false;
-  housePriceOrig = "";
-  state.rev.housePrice = String(kbNum);
-  saveHousePrice90State();
-  if (typeof saveKey === "function" && typeof STORAGE_KEY_REV !== "undefined") saveKey(STORAGE_KEY_REV, state.rev);
-  syncControlsUI();
-  recalculate();
-  syncHousePrice90Btn();
+  const saleMode = isHouseSaleMode();
+  btn.textContent = saleMode ? "매매가" : "90%";
+  btn.disabled = !hasVal && !housePrice90Active && !saleMode;
+  btn.classList.toggle("sale-mode", saleMode);
+  btn.classList.toggle("active", !saleMode && housePrice90Active);
+  btn.setAttribute("aria-pressed", (!saleMode && housePrice90Active) ? "true" : "false");
+  btn.title = saleMode ? "매매가 적용 중 (누르면 원래 KB시세로 복원)" : "입력된 주택가격의 90% 적용 / 원래대로";
 }
 function toggleHousePrice90() {
   if (!state.rev) return;
+  if (isHouseSaleMode()) {
+    const kbNum = Number(housePriceKbOrig) || 0;
+    if (!kbNum) return;
+    housePrice90Active = false;
+    housePriceOrig = "";
+    state.rev.housePrice = String(kbNum);
+    saveHousePrice90State();
+    if (typeof saveKey === "function" && typeof STORAGE_KEY_REV !== "undefined") saveKey(STORAGE_KEY_REV, state.rev);
+    syncControlsUI();
+    recalculate();
+    syncHousePrice90Btn();
+    return;
+  }
   if (!housePrice90Active) {
     const cur = Number(state.rev.housePrice);
     if (!cur || cur <= 0) return;
