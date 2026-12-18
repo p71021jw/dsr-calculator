@@ -7884,6 +7884,7 @@ function toggleHousePrice90() {
     housePrice90Active = false;
     housePriceOrig = "";
   }
+  if (typeof recomputeWishFromHousePrice === "function") recomputeWishFromHousePrice();
   saveHousePrice90State();
   if (typeof saveKey === "function" && typeof STORAGE_KEY_REV !== "undefined") saveKey(STORAGE_KEY_REV, state.rev);
   syncControlsUI();
