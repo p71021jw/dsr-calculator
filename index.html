@@ -2407,13 +2407,18 @@ const STORAGE_KEY_INCOME_UNIT = 'dsr_income_unit_v1';
 function getTotalIncomeWon() {
   const selfInc = Number(state.income) || 0;
   if (selfInc <= 0) return 0;
+  const src = (typeof estState !== "undefined") ? estState.selfSource : "manual";
+  const spSrc = (typeof estState !== "undefined") ? estState.spouseSource : "manual";
+  const isEstSelf = (src === "health" || src === "pension" || src === "card");
+  if (src === "health" || src === "pension") {
+    return Math.min(selfInc, 50000000);
+  }
   const spInc = state.spouseOpen ? (Number(state.spouseIncome) || 0) : 0;
-  if (!state.spouseOpen || spInc <= 0) return selfInc;
-  if (typeof estState !== "undefined" && (estState.selfSource === "health" || estState.selfSource === "pension")) {
-    return selfInc;
+  if (!state.spouseOpen || spInc <= 0) {
+    return isEstSelf ? Math.min(selfInc, 50000000) : selfInc;
   }
   const sum = selfInc + spInc;
-  if (typeof estState !== "undefined" && (estState.selfSource === "card" || estState.spouseSource === "card")) {
+  if (src === "card" || spSrc === "card") {
     return Math.min(sum, 50000000);
   }
   return sum;
