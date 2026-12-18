@@ -2475,13 +2475,23 @@ function getFutureIncomeDetail() {
     spouseInfo = resolveFuturePct(f.age, 'general', f.term, '', state.rev && state.rev.years);
     spouseEff = Math.round(baseSpouse * (1 + spouseInfo.pct / 100));
   }
+  let effTotal = selfEff + spouseEff;
+  if (baseSelf <= 0) {
+    effTotal = 0;
+  } else if (state.spouseOpen && baseSpouse > 0) {
+    if (typeof estState !== "undefined" && (estState.selfSource === "health" || estState.selfSource === "pension")) {
+      effTotal = selfEff;
+    } else if (typeof estState !== "undefined" && (estState.selfSource === "card" || estState.spouseSource === "card")) {
+      effTotal = Math.min(selfEff + spouseEff, 50000000);
+    }
+  }
   return {
     enabled: true,
     selfPct: selfInfo.pct,
     spousePct: spouseInfo.pct,
     selfEff,
     spouseEff,
-    totalEff: selfEff + spouseEff,
+    totalEff: effTotal,
     selfInfo,
     spouseInfo
   };
@@ -4142,8 +4152,13 @@ function getSummaryData() {
   if (totalInc <= 0) return null;
 
   const hasSpouse = state.spouseOpen && (Number(state.spouseIncome) || 0) > 0;
+  const selfRawInc = Number(state.income) || 0;
+  const spRawInc = Number(state.spouseIncome) || 0;
+  const isCardCapped = hasSpouse && (typeof estState !== "undefined") && (estState.selfSource === "card" || estState.spouseSource === "card") && (selfRawInc + spRawInc > 50000000);
   let incomeText = hasSpouse
-    ? `${formatWonExact(totalInc)} (본인 ${formatWonExact(Number(state.income) || 0)} + 배우자 ${formatWonExact(Number(state.spouseIncome) || 0)})`
+    ? (isCardCapped
+        ? `${formatWonExact(totalInc)} (부부 합산 상한 5,000만원)`
+        : `${formatWonExact(totalInc)} (본인 ${formatWonExact(selfRawInc)} + 배우자 ${formatWonExact(spRawInc)})`)
     : formatWonExact(totalInc);
   const futureApplied = !!(fut.enabled && (fut.selfPct > 0 || fut.spousePct > 0));
   if (futureApplied) {
