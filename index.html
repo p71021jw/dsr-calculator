@@ -2182,7 +2182,7 @@
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
             </button>
           </div>
-          <div class="quick-row">
+          <div id="incomeQuickRow" class="quick-row">
             <button type="button" class="chip-btn" onclick="addIncome(10000000)">+1,000만</button>
             <button type="button" class="chip-btn" onclick="addIncome(50000000)">+5,000만</button>
             <button type="button" class="chip-btn" onclick="addIncome(100000000)">+1억</button>
@@ -3775,14 +3775,36 @@ function recalculate() {
 }
 
 function syncIncomeWonLabel() {
-  const el = document.getElementById('incomeWon');
-  if (!el) return;
   const selfInc = Number(state.income) || 0;
   const spInc = Number(state.spouseIncome) || 0;
-  const isRec = (typeof estState !== "undefined") && (estState.selfSource === "health" || estState.selfSource === "pension");
+  const src = (typeof estState !== "undefined") ? estState.selfSource : "manual";
+  const spSrc = (typeof estState !== "undefined") ? estState.spouseSource : "manual";
+  const isRec = (src === "health" || src === "pension");
   const isCombined = state.spouseOpen && selfInc > 0 && spInc > 0 && !isRec;
-  const txt = formatWonExact(getTotalIncomeWon());
-  el.textContent = isCombined ? `합산소득 ${txt}` : txt;
+
+  const el = document.getElementById('incomeWon');
+  if (el) {
+    const txt = formatWonExact(getTotalIncomeWon());
+    if (isCombined) {
+      el.textContent = `합산소득 ${txt}`;
+    } else if (selfInc > 0 && src === "health") {
+      el.textContent = `건보료 ${txt}`;
+    } else if (selfInc > 0 && src === "pension") {
+      el.textContent = `국민연금 ${txt}`;
+    } else if (selfInc > 0 && src === "card") {
+      el.textContent = `카드 ${txt}`;
+    } else {
+      el.textContent = txt;
+    }
+  }
+  const spEl = document.getElementById('spouseWon');
+  if (spEl) {
+    const spTxt = formatWonExact(spInc);
+    spEl.textContent = (spInc > 0 && spSrc === "card") ? `카드 ${spTxt}` : spTxt;
+  }
+  document.querySelectorAll("#incomeQuickRow .chip-btn").forEach(b => {
+    b.disabled = isRec;
+  });
 }
 
 function syncControlsUI() {
@@ -3927,6 +3949,7 @@ function updateUndoIncomeBtn() {
 }
 
 function clearIncome() {
+  if (typeof estState !== "undefined") estState.selfSource = "manual";
   if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
   if (state.income === '' || state.income === null || state.income === undefined) return;
   pushIncomeHistory();
@@ -3937,6 +3960,7 @@ function clearIncome() {
 }
 
 function clearSpouseIncome() {
+  if (typeof estState !== "undefined") estState.spouseSource = "manual";
   if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
   if (state.spouseIncome === '' || state.spouseIncome === null || state.spouseIncome === undefined) return;
   pushSpouseIncomeHistory();
@@ -4064,6 +4088,8 @@ function onSpouseIncomeChange() {
 }
 
 function addIncome(delta) {
+  if (typeof estState !== "undefined" && (estState.selfSource === "health" || estState.selfSource === "pension")) return;
+  if (typeof estState !== "undefined") estState.selfSource = "manual";
   pushIncomeHistory();
   state.income = Math.max(0, (Number(state.income) || 0) + delta);
   saveKey(STORAGE_KEY_INCOME, String(state.income));
@@ -4080,6 +4106,7 @@ function setIncome(val) {
 }
 
 function addSpouseIncome(delta) {
+  if (typeof estState !== "undefined") estState.spouseSource = "manual";
   pushSpouseIncomeHistory();
   state.spouseIncome = Math.max(0, (Number(state.spouseIncome) || 0) + delta);
   saveKey(STORAGE_KEY_SPOUSE_INCOME, String(state.spouseIncome));
