@@ -5418,9 +5418,7 @@ function onHousePriceInput(el) {
     try { el.setSelectionRange(Math.max(0, prevPos + diff), Math.max(0, prevPos + diff)); } catch (e) {}
     state.rev.housePrice = num;
   }
-  if ((Number(state.rev.housePrice) || 0) > 0) {
-    recomputeWishFromHousePrice();
-  }
+  recomputeWishFromHousePrice();
   saveKey(STORAGE_KEY_REV, state.rev);
   syncControlsUI();
   const hpBtn = document.getElementById('clearHousePriceBtn');
@@ -5528,6 +5526,7 @@ function applyHousePriceRatio(ratio) {
 function clearHousePrice() {
   if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
   state.rev.housePrice = '';
+  recomputeWishFromHousePrice();
   saveKey(STORAGE_KEY_REV, state.rev);
   syncControlsUI();
   const hpBtn = document.getElementById('clearHousePriceBtn');
@@ -7900,6 +7899,7 @@ function toggleHousePrice90() {
     housePrice90Active = false;
     housePriceOrig = "";
     state.rev.housePrice = String(kbNum);
+    if (typeof recomputeWishFromHousePrice === "function") recomputeWishFromHousePrice();
     saveHousePrice90State();
     if (typeof saveKey === "function" && typeof STORAGE_KEY_REV !== "undefined") saveKey(STORAGE_KEY_REV, state.rev);
     syncControlsUI();
