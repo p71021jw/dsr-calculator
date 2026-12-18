@@ -7387,25 +7387,33 @@ function renderEstIncomeModal() {
   let noteTxt = "";
 
   if (!isCard) {
-    const sum = estState.months[0] + estState.months[1] + estState.months[2];
-    const avg = sum > 0 ? Math.round(sum / 3) : 0;
-    document.getElementById("estAvgBar").textContent = `평균 ${avg.toLocaleString("ko-KR")}원`;
+    const filled = estState.months.filter(v => v > 0);
+    const cnt = filled.length;
+    const sum = filled.reduce((a, b) => a + b, 0);
+    const avgExact = cnt > 0 ? sum / cnt : 0;
+    const avg = cnt > 0 ? Math.round(avgExact) : 0;
+    document.getElementById("estAvgBar").textContent = cnt === 1
+      ? `${avg.toLocaleString("ko-KR")}원`
+      : `평균 ${avg.toLocaleString("ko-KR")}원`;
+    const baseTxt = cnt === 1
+      ? `1개월 ${avg.toLocaleString("ko-KR")}원`
+      : (cnt === 2 ? `2개월 평균 ${avg.toLocaleString("ko-KR")}원` : `평균 ${avg.toLocaleString("ko-KR")}원`);
     if (estState.type === "health") {
       document.getElementById("est3MonthTitle").innerHTML = formatParenHtml("최근 3개월 납부보험료 (장기요양 제외)");
       resLblEl.innerHTML = formatParenHtml("산정 연소득 (인정소득 · 최대 5,000만 원)");
       const r = EST_RATES_2027.health;
-      calc = sum > 0 ? Math.round(((sum / 3) / r) * 12 * 0.95) : 0;
-      formulaTxt = sum > 0
-        ? `평균 ${avg.toLocaleString("ko-KR")}원 ÷ ${(r * 100).toFixed(3)}% × 12 × 95% = ${calc.toLocaleString("ko-KR")}원`
+      calc = cnt > 0 ? Math.round((avgExact / r) * 12 * 0.95) : 0;
+      formulaTxt = cnt > 0
+        ? `${baseTxt} ÷ ${(r * 100).toFixed(3)}% × 12 × 95% = ${calc.toLocaleString("ko-KR")}원`
         : `산식: 3개월 평균보험료 ÷ ${(r * 100).toFixed(3)}% × 12 × 95%`;
       noteTxt = "※ 2027년 건강보험료율 3.595% 적용 (장기요양 제외, 지역가입자는 세대주만 인정, 다른 소득·배우자 합산 불가)";
     } else {
       document.getElementById("est3MonthTitle").textContent = "최근 3개월 납부보험료";
       resLblEl.innerHTML = formatParenHtml("산정 연소득 (인정소득 · 최대 5,000만 원)");
       const r = EST_RATES_2027.pension;
-      calc = sum > 0 ? Math.round(((sum / 3) / r) * 12 * 0.95) : 0;
-      formulaTxt = sum > 0
-        ? `평균 ${avg.toLocaleString("ko-KR")}원 ÷ ${(r * 100).toFixed(1)}% × 12 × 95% = ${calc.toLocaleString("ko-KR")}원`
+      calc = cnt > 0 ? Math.round((avgExact / r) * 12 * 0.95) : 0;
+      formulaTxt = cnt > 0
+        ? `${baseTxt} ÷ ${(r * 100).toFixed(1)}% × 12 × 95% = ${calc.toLocaleString("ko-KR")}원`
         : `산식: 3개월 평균보험료 ÷ ${(r * 100).toFixed(1)}% × 12 × 95%`;
       noteTxt = "※ 2027년 국민연금 지역가입자 보험료율 10.0% 적용 (다른 소득·배우자 합산 불가)";
     }
