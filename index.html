@@ -3760,6 +3760,8 @@ function recalculate() {
   layoutGaugeMarkers();
   fitDsrTotal();
   updateSummaryBox();
+  if (typeof syncSpouseToggleBtn === 'function') syncSpouseToggleBtn();
+  if (typeof syncSpouseRuleNote === 'function') syncSpouseRuleNote();
 }
 
 function syncControlsUI() {
@@ -7586,6 +7588,8 @@ function applyEstIncome() {
     estState._applyingEst = false;
   }
 }
+syncSpouseToggleBtn();
+syncSpouseRuleNote();
 </script>
 
 </body>
