@@ -2061,6 +2061,7 @@
   .kb-sise-unit-btn:hover { border-color: var(--accent); background: rgba(0, 145, 120, 0.05); }
 
 
+  .x-clear:disabled { opacity: 0.35; cursor: default; pointer-events: none; }
   .est-modal-sec { margin-bottom: 12px; }
   .est-modal-lbl { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .est-year-badge { font-size: 11px; font-weight: 700; color: var(--accent); background: rgba(0, 139, 116, 0.10); padding: 2px 8px; border-radius: 999px; }
@@ -2461,7 +2462,7 @@ function getFutureIncomeDetail() {
       spousePct: 0,
       selfEff: baseSelf,
       spouseEff: baseSpouse,
-      totalEff: baseSelf + baseSpouse,
+      totalEff: getTotalIncomeWon(),
       selfInfo: { pct: 0, rawPct: 0, cap: null, usedTerm: null, under10: false, notEligible: false },
       spouseInfo: { pct: 0, rawPct: 0, cap: null, usedTerm: null, under10: false, notEligible: false }
     };
@@ -3862,10 +3863,6 @@ function setLimit(l) {
 
 function toggleSpouseIncome() {
   state.spouseOpen = !state.spouseOpen;
-  if (!state.spouseOpen) {
-    state.spouseIncome = '';
-    saveKey(STORAGE_KEY_SPOUSE_INCOME, '');
-  }
   saveKey(STORAGE_KEY_SPOUSE_OPEN, String(state.spouseOpen));
   syncControlsUI();
   recalculate();
@@ -7439,7 +7436,8 @@ function renderEstIncomeModal() {
     document.getElementById(clrIds[i]).disabled = v <= 0;
   });
   document.getElementById("clearEstCard").disabled = (isSpouse ? estState.spouseCardRaw : estState.cardRaw) <= 0;
-  document.getElementById("estCardWon").textContent = estState.cardRaw > 0 ? formatWonExact(estState.cardRaw) : "0원";
+  const _cardValNow = isSpouse ? estState.spouseCardRaw : estState.cardRaw;
+  document.getElementById("estCardWon").textContent = _cardValNow > 0 ? formatWonExact(_cardValNow) : "0원";
 
   const resLblEl = document.getElementById("estResultLabel");
   const amtEl = document.getElementById("estResultAmt");
