@@ -3999,7 +3999,7 @@ function clearIncome() {
   if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
   if (state.income === '' || state.income === null || state.income === undefined) return;
   pushIncomeHistory();
-  if (typeof estState !== "undefined") estState.selfSource = "manual";
+  if (typeof estState !== "undefined") estState.selfSource = "manual"; if (typeof saveEstState === "function") saveEstState();
   state.income = '';
   saveKey(STORAGE_KEY_INCOME, '');
   syncControlsUI();
@@ -4010,7 +4010,7 @@ function clearSpouseIncome() {
   if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
   if (state.spouseIncome === '' || state.spouseIncome === null || state.spouseIncome === undefined) return;
   pushSpouseIncomeHistory();
-  if (typeof estState !== "undefined") estState.spouseSource = "manual";
+  if (typeof estState !== "undefined") estState.spouseSource = "manual"; if (typeof saveEstState === "function") saveEstState();
   state.spouseIncome = '';
   saveKey(STORAGE_KEY_SPOUSE_INCOME, '');
   syncControlsUI();
@@ -4118,7 +4118,7 @@ function onSpouseIncomeBlur() {
 }
 
 function onIncomeChange() {
-  if (typeof estState !== "undefined" && !estState._applyingEst) estState.selfSource = "manual";
+  if (typeof estState !== "undefined" && !estState._applyingEst) estState.selfSource = "manual"; if (typeof saveEstState === "function") saveEstState();
   const el = document.getElementById('incomeInput');
   const digits = (el.value || '').replace(/[^0-9]/g, '');
   const nextVal = digits === '' ? '' : Math.max(0, Math.round(Number(digits)));
@@ -4159,7 +4159,7 @@ function onIncomeChange() {
 }
 
 function onSpouseIncomeChange() {
-  if (typeof estState !== "undefined" && !estState._applyingEst) estState.spouseSource = "manual";
+  if (typeof estState !== "undefined" && !estState._applyingEst) estState.spouseSource = "manual"; if (typeof saveEstState === "function") saveEstState();
   const el = document.getElementById('spouseIncomeInput');
   const digits = (el.value || '').replace(/[^0-9]/g, '');
   const nextVal = digits === '' ? '' : Math.max(0, Math.round(Number(digits)));
@@ -5891,8 +5891,8 @@ function resetIncomeHistoryAndEst() {
   _spouseFreshSession = false;
   _spouseFocusPushed = false;
   if (typeof estState !== "undefined") {
-    estState.selfSource = "manual";
-    estState.spouseSource = "manual";
+    estState.selfSource = "manual"; if (typeof saveEstState === "function") saveEstState();
+    estState.spouseSource = "manual"; if (typeof saveEstState === "function") saveEstState();
     estState.months = [0, 0, 0];
     estState.cardRaw = 0;
     estState.spouseCardRaw = 0;
@@ -5902,6 +5902,7 @@ function resetIncomeHistoryAndEst() {
     const el = document.getElementById(id);
     if (el) el.value = "";
   });
+  if (typeof saveEstState === "function") saveEstState();
 }
 
 function clearBorrowerInputs() {
@@ -7542,6 +7543,32 @@ const estState = {
   finalWon: 0
 };
 
+const STORAGE_KEY_EST = "dsr_calc_est_v1";
+function saveEstState() {
+  try {
+    saveKey(STORAGE_KEY_EST, {
+      selfType: estState.selfType,
+      selfSource: estState.selfSource,
+      spouseSource: estState.spouseSource,
+      months: estState.months,
+      cardRaw: estState.cardRaw,
+      spouseCardRaw: estState.spouseCardRaw
+    });
+  } catch (e) {}
+}
+function loadEstState() {
+  try {
+    const raw = (typeof loadKey === "function") ? loadKey(STORAGE_KEY_EST, null) : JSON.parse(localStorage.getItem(STORAGE_KEY_EST) || "null");
+    if (!raw || typeof raw !== "object") return;
+    if (raw.selfType) estState.selfType = raw.selfType;
+    if (raw.selfSource) estState.selfSource = raw.selfSource;
+    if (raw.spouseSource) estState.spouseSource = raw.spouseSource;
+    if (Array.isArray(raw.months) && raw.months.length === 3) estState.months = raw.months.map(v => Number(v) || 0);
+    if (raw.cardRaw != null) estState.cardRaw = Number(raw.cardRaw) || 0;
+    if (raw.spouseCardRaw != null) estState.spouseCardRaw = Number(raw.spouseCardRaw) || 0;
+  } catch (e) {}
+}
+
 function openEstIncomeModal(target) {
   const bd = document.getElementById("estIncomeModalBackdrop");
   if (!bd) return;
@@ -7763,6 +7790,10 @@ function syncSpouseRuleNote() {
     el.textContent = "";
   }
 }
+
+loadEstState();
+if (typeof syncControlsUI === "function") syncControlsUI();
+if (typeof recalculate === "function") recalculate();
 
 function applyEstIncome() {
   if (estState.finalWon <= 0) return;
