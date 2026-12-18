@@ -7439,10 +7439,15 @@ function switchKbDetailPrice(type) {
   state.rev.housePrice = pickedMan * 10000;
   const pyTxt = d.py ? `(${d.py}평)` : '';
   state.rev.houseTag = `${d.aptName} · ${d.areaExcl}㎡${pyTxt} · ${type === 'low' ? '하한' : '일반'}`;
+  housePrice90Active = false;
+  housePriceOrig = "";
+  housePriceKbOrig = String(state.rev.housePrice || "");
+  saveHousePrice90State();
   recomputeWishFromHousePrice();
   saveKey(STORAGE_KEY_REV, state.rev);
   syncControlsUI();
   recalculate();
+  syncHousePrice90Btn();
   closeKbSiseDetailModal();
 }
 </script>
