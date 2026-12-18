@@ -3957,6 +3957,7 @@ const spouseIncomeUndoStack = [];
 
 function pushIncomeHistory() {
   const snap = state.income;
+  if (snap === '' || snap === null || snap === undefined || Number(snap) <= 0) return;
   const last = incomeUndoStack[incomeUndoStack.length - 1];
   if (last === snap) return;
   incomeUndoStack.push(snap);
@@ -3966,6 +3967,7 @@ function pushIncomeHistory() {
 
 function pushSpouseIncomeHistory() {
   const snap = state.spouseIncome;
+  if (snap === '' || snap === null || snap === undefined || Number(snap) <= 0) return;
   const last = spouseIncomeUndoStack[spouseIncomeUndoStack.length - 1];
   if (last === snap) return;
   spouseIncomeUndoStack.push(snap);
