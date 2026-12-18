@@ -3774,6 +3774,17 @@ function recalculate() {
   if (typeof syncSpouseRuleNote === 'function') syncSpouseRuleNote();
 }
 
+function syncIncomeWonLabel() {
+  const el = document.getElementById('incomeWon');
+  if (!el) return;
+  const selfInc = Number(state.income) || 0;
+  const spInc = Number(state.spouseIncome) || 0;
+  const isRec = (typeof estState !== "undefined") && (estState.selfSource === "health" || estState.selfSource === "pension");
+  const isCombined = state.spouseOpen && selfInc > 0 && spInc > 0 && !isRec;
+  const txt = formatWonExact(getTotalIncomeWon());
+  el.textContent = isCombined ? `합산소득 ${txt}` : txt;
+}
+
 function syncControlsUI() {
   document.getElementById('incomeInput').value = (state.income === '' || state.income === null || state.income === undefined) ? '' : Number(state.income).toLocaleString('ko-KR');
   document.getElementById('spouseIncomeInput').value = (state.spouseIncome === '' || state.spouseIncome === null || state.spouseIncome === undefined) ? '' : Number(state.spouseIncome).toLocaleString('ko-KR');
@@ -3782,7 +3793,7 @@ function syncControlsUI() {
   if (spBtn) spBtn.textContent = state.spouseOpen ? '- 배우자 접기' : '+ 배우자 합산';
   updateUndoIncomeBtn();
   document.getElementById('spouseWon').textContent = formatWonExact(Number(state.spouseIncome) || 0);
-  document.getElementById('incomeWon').textContent = formatWonExact(getTotalIncomeWon());
+  syncIncomeWonLabel();
   if (typeof syncSpouseToggleBtn === 'function') syncSpouseToggleBtn();
   if (typeof syncSpouseRuleNote === 'function') syncSpouseRuleNote();
   if (typeof syncFutureIncomeUI === 'function') syncFutureIncomeUI();
@@ -4013,7 +4024,7 @@ function onIncomeChange() {
   if (digits === '') {
     el.value = '';
     state.income = '';
-    document.getElementById('incomeWon').textContent = formatWonExact(getTotalIncomeWon());
+    syncIncomeWonLabel();
     saveKey(STORAGE_KEY_INCOME, '');
     recalculate();
     return;
@@ -4021,7 +4032,8 @@ function onIncomeChange() {
   const val = Number(digits);
   state.income = isNaN(val) ? '' : Math.max(0, Math.round(val));
   el.value = state.income === '' ? '' : state.income.toLocaleString('ko-KR');
-  document.getElementById('incomeWon').textContent = formatWonExact(getTotalIncomeWon());
+  syncIncomeWonLabel();
+  updateUndoIncomeBtn();
   saveKey(STORAGE_KEY_INCOME, String(state.income));
   recalculate();
 }
@@ -4036,7 +4048,7 @@ function onSpouseIncomeChange() {
     el.value = '';
     state.spouseIncome = '';
     document.getElementById('spouseWon').textContent = '0원';
-    document.getElementById('incomeWon').textContent = formatWonExact(getTotalIncomeWon());
+    syncIncomeWonLabel();
     saveKey(STORAGE_KEY_SPOUSE_INCOME, '');
     recalculate();
     return;
@@ -4045,7 +4057,8 @@ function onSpouseIncomeChange() {
   state.spouseIncome = isNaN(val) ? '' : Math.max(0, Math.round(val));
   el.value = state.spouseIncome === '' ? '' : state.spouseIncome.toLocaleString('ko-KR');
   document.getElementById('spouseWon').textContent = formatWonExact(Number(state.spouseIncome) || 0);
-  document.getElementById('incomeWon').textContent = formatWonExact(getTotalIncomeWon());
+  syncIncomeWonLabel();
+  updateUndoIncomeBtn();
   saveKey(STORAGE_KEY_SPOUSE_INCOME, String(state.spouseIncome));
   recalculate();
 }
@@ -7316,7 +7329,7 @@ if ('serviceWorker' in navigator) {
 
     <div class="est-result-box">
       <div class="est-modal-lbl" style="margin-bottom:4px;">
-        <span id="estResultLabel">산정 연소득 <span class="paren">(</span>인정소득 · 최대 5,000만 원<span class="paren">)</span></span>
+        <span id="estResultLabel">산정 연소득 <span class="paren">(</span>인정소득 · 최대 5,000만원<span class="paren">)</span></span>
       </div>
       <div class="est-result-amt" id="estResultAmt">0원</div>
       <div class="est-result-formula" id="estResultFormula">금액을 입력하면 자동 산정됩니다.</div>
@@ -7478,7 +7491,7 @@ function renderEstIncomeModal() {
       : `${cnt}개월 평균 ${avg.toLocaleString("ko-KR")}원`;
     if (estState.type === "health") {
       document.getElementById("est3MonthTitle").innerHTML = formatParenHtml("최근 3개월 납부보험료 (장기요양 제외)");
-      resLblEl.innerHTML = formatParenHtml("산정 연소득 (인정소득 · 최대 5,000만 원)");
+      resLblEl.innerHTML = formatParenHtml("산정 연소득 (인정소득 · 최대 5,000만원)");
       const r = EST_RATES_2027.health;
       calc = cnt > 0 ? Math.round((avgExact / r) * 12 * 0.95) : 0;
       formulaTxt = cnt > 0
@@ -7487,7 +7500,7 @@ function renderEstIncomeModal() {
       noteTxt = "※ 2027년 건강보험료율 3.595% 적용 (장기요양 제외, 지역가입자는 세대주만 인정, 다른 소득·배우자 합산 불가)";
     } else {
       document.getElementById("est3MonthTitle").textContent = "최근 3개월 납부보험료";
-      resLblEl.innerHTML = formatParenHtml("산정 연소득 (인정소득 · 최대 5,000만 원)");
+      resLblEl.innerHTML = formatParenHtml("산정 연소득 (인정소득 · 최대 5,000만원)");
       const r = EST_RATES_2027.pension;
       calc = cnt > 0 ? Math.round((avgExact / r) * 12 * 0.95) : 0;
       formulaTxt = cnt > 0
@@ -7496,29 +7509,24 @@ function renderEstIncomeModal() {
       noteTxt = "※ 2027년 국민연금 지역가입자 보험료율 10.0% 적용 (다른 소득·배우자 합산 불가)";
     }
   } else {
-    resLblEl.innerHTML = formatParenHtml("산정 연소득 (신고소득 · 최대 5,000만 원)");
+    resLblEl.innerHTML = formatParenHtml("산정 연소득 (신고소득 · 최대 5,000만원)");
     const r = EST_RATES_2027.card;
     const raw = isSpouse ? estState.spouseCardRaw : estState.cardRaw;
     calc = raw > 0 ? Math.round((raw / r) * 0.90) : 0;
     formulaTxt = raw > 0
       ? `${raw.toLocaleString("ko-KR")}원 ÷ ${(r * 100).toFixed(1)}% × 90% = ${calc.toLocaleString("ko-KR")}원`
       : `산식: 연간 카드사용액 ÷ ${(r * 100).toFixed(1)}% × 90%`;
-    noteTxt = "※ 2027년 신용카드 사용률 42.4% 적용 (신고소득 포함 부부 합산 시 최대 5,000만 원)";
+    noteTxt = "※ 2027년 신용카드 사용률 42.4% 적용 (신고소득 포함 부부 합산 시 최대 5,000만원)";
   }
 
   const selfIncNow = Number(state.income) || 0;
   const isSelfRecognized = (estState.selfSource === "health" || estState.selfSource === "pension");
   const spouseBlocked = isSpouse && (selfIncNow <= 0 || isSelfRecognized);
-  const maxAllowed = isSpouse ? Math.max(0, 50000000 - selfIncNow) : 50000000;
-  const capped = spouseBlocked ? 0 : Math.min(calc, maxAllowed);
+  const capped = spouseBlocked ? 0 : Math.min(calc, 50000000);
   if (isSpouse && selfIncNow <= 0) {
     noteTxt = "※ 차주가 무소득(0원)일 때는 배우자 소득을 합산할 수 없습니다.";
   } else if (isSpouse && isSelfRecognized) {
     noteTxt = "※ 차주가 인정소득(건보료·국민연금) 적용 중일 때는 배우자 소득을 합산할 수 없습니다.";
-  } else if (isCard && isSpouse && selfIncNow > 0 && calc > maxAllowed) {
-    noteTxt = maxAllowed <= 0
-      ? `※ 본인 연소득이 이미 5,000만 원 이상이라 카드소득 합산 한도가 없습니다 (합산 최대 5,000만 원)`
-      : `※ 부부 합산 최대 5,000만 원 적용 (본인 ${selfIncNow.toLocaleString("ko-KR")}원 제외 최대 ${maxAllowed.toLocaleString("ko-KR")}원 반영)`;
   }
   estState.finalWon = capped;
   amtEl.textContent = capped > 0 ? `${capped.toLocaleString("ko-KR")}원` : "0원";
@@ -7545,7 +7553,7 @@ function syncSpouseToggleBtn() {
     if (row) row.style.display = "none";
     btn.textContent = "+ 배우자 합산";
     saveKey(STORAGE_KEY_SPOUSE_OPEN, "0");
-    document.getElementById("incomeWon").textContent = formatWonExact(getTotalIncomeWon());
+    syncIncomeWonLabel();
   }
 }
 
@@ -7570,7 +7578,7 @@ function syncSpouseRuleNote() {
   } else if ((estState.selfSource === "card" || estState.spouseSource === "card") && (selfInc + spInc > 50000000)) {
     el.style.display = "";
     el.style.color = "var(--accent)";
-    el.innerHTML = formatParenHtml("※ 신고소득 포함 부부 합산 최대 5,000만 원 적용");
+    el.innerHTML = formatParenHtml("※ 신고소득 포함 부부 합산 최대 5,000만원 적용");
   } else {
     el.style.display = "none";
     el.textContent = "";
