@@ -2205,6 +2205,7 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
               </button>
             </div>
+            <div id="spouseRuleNote" style="display:none; margin-top:5px; font-size:11px; color:var(--danger, #dc2626); line-height:1.35;"></div>
             <div class="quick-row" style="margin-top:6px;">
               <button type="button" class="chip-btn" onclick="addSpouseIncome(10000000)">+1,000만</button>
               <button type="button" class="chip-btn" onclick="addSpouseIncome(50000000)">+5,000만</button>
@@ -2400,9 +2401,14 @@ const STORAGE_KEY_INCOME_UNIT = 'dsr_income_unit_v1';
 
 function getTotalIncomeWon() {
   const selfInc = Number(state.income) || 0;
+  if (selfInc <= 0) return 0;
   const spInc = state.spouseOpen ? (Number(state.spouseIncome) || 0) : 0;
+  if (!state.spouseOpen || spInc <= 0) return selfInc;
+  if (typeof estState !== "undefined" && (estState.selfSource === "health" || estState.selfSource === "pension")) {
+    return selfInc;
+  }
   const sum = selfInc + spInc;
-  if (typeof estState !== "undefined" && state.spouseOpen && spInc > 0 && (estState.selfSource === "card" || estState.spouseSource === "card")) {
+  if (typeof estState !== "undefined" && (estState.selfSource === "card" || estState.spouseSource === "card")) {
     return Math.min(sum, 50000000);
   }
   return sum;
@@ -3760,6 +3766,7 @@ function syncControlsUI() {
   updateUndoIncomeBtn();
   document.getElementById('spouseWon').textContent = formatWonExact(Number(state.spouseIncome) || 0);
   document.getElementById('incomeWon').textContent = formatWonExact(getTotalIncomeWon());
+  if (typeof syncSpouseRuleNote === 'function') syncSpouseRuleNote();
   if (typeof syncFutureIncomeUI === 'function') syncFutureIncomeUI();
 
   document.getElementById('regLocal').classList.toggle('active', state.region === 'local');
@@ -7479,9 +7486,15 @@ function renderEstIncomeModal() {
   }
 
   const selfIncNow = Number(state.income) || 0;
+  const isSelfRecognized = (estState.selfSource === "health" || estState.selfSource === "pension");
+  const spouseBlocked = isSpouse && (selfIncNow <= 0 || isSelfRecognized);
   const maxAllowed = isSpouse ? Math.max(0, 50000000 - selfIncNow) : 50000000;
-  const capped = Math.min(calc, maxAllowed);
-  if (isCard && isSpouse && selfIncNow > 0 && calc > maxAllowed) {
+  const capped = spouseBlocked ? 0 : Math.min(calc, maxAllowed);
+  if (isSpouse && selfIncNow <= 0) {
+    noteTxt = "※ 차주가 무소득(0원)일 때는 배우자 소득을 합산할 수 없습니다.";
+  } else if (isSpouse && isSelfRecognized) {
+    noteTxt = "※ 차주가 인정소득(건보료·국민연금) 적용 중일 때는 배우자 소득을 합산할 수 없습니다.";
+  } else if (isCard && isSpouse && selfIncNow > 0 && calc > maxAllowed) {
     noteTxt = maxAllowed <= 0
       ? `※ 본인 연소득이 이미 5,000만 원 이상이라 카드소득 합산 한도가 없습니다 (합산 최대 5,000만 원)`
       : `※ 부부 합산 최대 5,000만 원 적용 (본인 ${selfIncNow.toLocaleString("ko-KR")}원 제외 최대 ${maxAllowed.toLocaleString("ko-KR")}원 반영)`;
@@ -7492,8 +7505,37 @@ function renderEstIncomeModal() {
   noteEl.innerHTML = formatParenHtml(noteTxt);
 
   capEl.style.display = "none";
-  applyBtn.disabled = capped <= 0;
+  applyBtn.disabled = capped <= 0 || spouseBlocked;
   applyBtn.textContent = isSpouse ? "배우자 연소득에 적용" : "연소득에 적용";
+}
+
+
+function syncSpouseRuleNote() {
+  const el = document.getElementById("spouseRuleNote");
+  if (!el) return;
+  const selfInc = Number(state.income) || 0;
+  const spInc = Number(state.spouseIncome) || 0;
+  if (!state.spouseOpen || spInc <= 0) {
+    el.style.display = "none";
+    el.textContent = "";
+    return;
+  }
+  if (selfInc <= 0) {
+    el.style.display = "";
+    el.style.color = "var(--danger, #dc2626)";
+    el.innerHTML = formatParenHtml("※ 차주 무소득(0원) 시 배우자 소득 합산 불가");
+  } else if (estState.selfSource === "health" || estState.selfSource === "pension") {
+    el.style.display = "";
+    el.style.color = "var(--danger, #dc2626)";
+    el.innerHTML = formatParenHtml("※ 차주 인정소득(건보료·연금) 적용 시 배우자 합산 불가");
+  } else if ((estState.selfSource === "card" || estState.spouseSource === "card") && (selfInc + spInc > 50000000)) {
+    el.style.display = "";
+    el.style.color = "var(--accent)";
+    el.innerHTML = formatParenHtml("※ 신고소득 포함 부부 합산 최대 5,000만 원 적용");
+  } else {
+    el.style.display = "none";
+    el.textContent = "";
+  }
 }
 
 function applyEstIncome() {
