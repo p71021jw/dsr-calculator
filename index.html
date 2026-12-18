@@ -2399,7 +2399,13 @@ let state = {
 const STORAGE_KEY_INCOME_UNIT = 'dsr_income_unit_v1';
 
 function getTotalIncomeWon() {
-  return (Number(state.income) || 0) + (state.spouseOpen ? (Number(state.spouseIncome) || 0) : 0);
+  const selfInc = Number(state.income) || 0;
+  const spInc = state.spouseOpen ? (Number(state.spouseIncome) || 0) : 0;
+  const sum = selfInc + spInc;
+  if (typeof estState !== "undefined" && state.spouseOpen && spInc > 0 && (estState.selfSource === "card" || estState.spouseSource === "card")) {
+    return Math.min(sum, 50000000);
+  }
+  return sum;
 }
 
 function getFutureTermBucket(termMode, revYears) {
@@ -3977,6 +3983,7 @@ function undoSpouseIncome() {
 }
 
 function onIncomeChange() {
+  if (typeof estState !== "undefined" && !estState._applyingEst) estState.selfSource = "manual";
   const el = document.getElementById('incomeInput');
   const digits = (el.value || '').replace(/[^0-9]/g, '');
   const nextVal = digits === '' ? '' : Math.max(0, Math.round(Number(digits)));
@@ -3998,6 +4005,7 @@ function onIncomeChange() {
 }
 
 function onSpouseIncomeChange() {
+  if (typeof estState !== "undefined" && !estState._applyingEst) estState.spouseSource = "manual";
   const el = document.getElementById('spouseIncomeInput');
   const digits = (el.value || '').replace(/[^0-9]/g, '');
   const nextVal = digits === '' ? '' : Math.max(0, Math.round(Number(digits)));
@@ -7302,6 +7310,9 @@ const estState = {
   target: "self",
   type: "health",
   selfType: "health",
+  selfSource: "manual",
+  spouseSource: "manual",
+  _applyingEst: false,
   months: [0, 0, 0],
   cardRaw: 0,
   spouseCardRaw: 0,
@@ -7464,10 +7475,17 @@ function renderEstIncomeModal() {
     formulaTxt = raw > 0
       ? `${raw.toLocaleString("ko-KR")}원 ÷ ${(r * 100).toFixed(1)}% × 90% = ${calc.toLocaleString("ko-KR")}원`
       : `산식: 연간 카드사용액 ÷ ${(r * 100).toFixed(1)}% × 90%`;
-    noteTxt = "※ 2027년 신용카드 사용률 42.4% 적용 (배우자 합산 가능)";
+    noteTxt = "※ 2027년 신용카드 사용률 42.4% 적용 (신고소득 포함 부부 합산 시 최대 5,000만 원)";
   }
 
-  const capped = Math.min(calc, 50000000);
+  const selfIncNow = Number(state.income) || 0;
+  const maxAllowed = isSpouse ? Math.max(0, 50000000 - selfIncNow) : 50000000;
+  const capped = Math.min(calc, maxAllowed);
+  if (isCard && isSpouse && selfIncNow > 0 && calc > maxAllowed) {
+    noteTxt = maxAllowed <= 0
+      ? `※ 본인 연소득이 이미 5,000만 원 이상이라 카드소득 합산 한도가 없습니다 (합산 최대 5,000만 원)`
+      : `※ 부부 합산 최대 5,000만 원 적용 (본인 ${selfIncNow.toLocaleString("ko-KR")}원 제외 최대 ${maxAllowed.toLocaleString("ko-KR")}원 반영)`;
+  }
   estState.finalWon = capped;
   amtEl.textContent = capped > 0 ? `${capped.toLocaleString("ko-KR")}원` : "0원";
   formulaEl.innerHTML = formatParenHtml(formulaTxt);
@@ -7480,19 +7498,26 @@ function renderEstIncomeModal() {
 
 function applyEstIncome() {
   if (estState.finalWon <= 0) return;
-  if (estState.target === "spouse") {
-    const spEl = document.getElementById("spouseIncomeInput");
-    if (!spEl) return;
-    spEl.value = estState.finalWon.toLocaleString("ko-KR");
-    onSpouseIncomeChange();
+  estState._applyingEst = true;
+  try {
+    if (estState.target === "spouse") {
+      const spEl = document.getElementById("spouseIncomeInput");
+      if (!spEl) return;
+      estState.spouseSource = "card";
+      spEl.value = estState.finalWon.toLocaleString("ko-KR");
+      onSpouseIncomeChange();
+      closeEstIncomeModal();
+      return;
+    }
+    const el = document.getElementById("incomeInput");
+    if (!el) return;
+    estState.selfSource = estState.type;
+    el.value = estState.finalWon.toLocaleString("ko-KR");
+    onIncomeChange();
     closeEstIncomeModal();
-    return;
+  } finally {
+    estState._applyingEst = false;
   }
-  const el = document.getElementById("incomeInput");
-  if (!el) return;
-  el.value = estState.finalWon.toLocaleString("ko-KR");
-  onIncomeChange();
-  closeEstIncomeModal();
 }
 </script>
 
