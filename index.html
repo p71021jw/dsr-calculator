@@ -2069,7 +2069,7 @@
   .est-month-row .input-wrap input { font-size: 15px; }
   .est-result-box { background: var(--surface-sub); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; }
   .est-result-amt { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 21px; font-weight: 800; color: var(--accent); line-height: 1.25; }
-  .est-result-formula { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+  .est-result-formula { font-size: 10.8px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
   .est-cap-pill { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(0, 139, 116, 0.12); color: var(--accent); font-size: 11px; font-weight: 700; }
   .est-note { font-size: 11px; color: var(--text-muted); margin-top: 8px; line-height: 1.45; }
   .est-actions { display: flex; gap: 8px; margin-top: 14px; }
@@ -7397,7 +7397,7 @@ function renderEstIncomeModal() {
       : `평균 ${avg.toLocaleString("ko-KR")}원`;
     const baseTxt = cnt === 1
       ? `1개월 ${avg.toLocaleString("ko-KR")}원`
-      : (cnt === 2 ? `2개월 평균 ${avg.toLocaleString("ko-KR")}원` : `평균 ${avg.toLocaleString("ko-KR")}원`);
+      : `${cnt}개월 평균 ${avg.toLocaleString("ko-KR")}원`;
     if (estState.type === "health") {
       document.getElementById("est3MonthTitle").innerHTML = formatParenHtml("최근 3개월 납부보험료 (장기요양 제외)");
       resLblEl.innerHTML = formatParenHtml("산정 연소득 (인정소득 · 최대 5,000만 원)");
@@ -7432,6 +7432,12 @@ function renderEstIncomeModal() {
   estState.finalWon = capped;
   amtEl.textContent = capped > 0 ? `${capped.toLocaleString("ko-KR")}원` : "0원";
   formulaEl.innerHTML = formatParenHtml(formulaTxt);
+  formulaEl.style.fontSize = "";
+  let fs = 10.8;
+  while (formulaEl.scrollWidth > formulaEl.clientWidth + 1 && fs > 8.5) {
+    fs -= 0.3;
+    formulaEl.style.fontSize = fs.toFixed(1) + "px";
+  }
   noteEl.innerHTML = formatParenHtml(noteTxt);
 
   capEl.style.display = "none";
