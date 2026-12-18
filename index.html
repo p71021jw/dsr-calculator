@@ -921,6 +921,7 @@
     font-size: 17.5px; padding: 6.5px 0; border-bottom: 1px solid #E5E8EB; line-height: 1.25;
   }
   .dsr-cond-row .k { color: #222222; font-weight: 600; }
+  .dsr-sheet .paren { top: -0.02em; }
   .dsr-cond-row .v { color: #111111; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
   .dsr-cond-row .v.rose { color: #C23B5A; }
   .dsr-sched {
@@ -5156,7 +5157,7 @@ function renderSummaryCanvas(d) {
         let px = CARD_X;
         for (const part of String(row.k).split(/([()])/)) {
           if (!part) continue;
-          const py = (part === '(' || part === ')') ? mid - 1.5 : mid;
+          const py = (part === '(' || part === ')') ? mid - 0.35 : mid;
           ctx.fillText(part, px, py);
           px += ctx.measureText(part).width;
         }
