@@ -2055,6 +2055,28 @@
   }
   .kb-sise-unit-btn:hover { border-color: var(--accent); background: rgba(0, 145, 120, 0.05); }
 
+
+  .est-modal-sec { margin-bottom: 12px; }
+  .est-modal-lbl { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .est-year-badge { font-size: 11px; font-weight: 700; color: var(--accent); background: rgba(0, 139, 116, 0.10); padding: 2px 8px; border-radius: 999px; }
+  .est-seg { display: flex; gap: 4px; background: var(--surface-sub); border: 1px solid var(--border); border-radius: 999px; padding: 3px; }
+  .est-seg button { flex: 1; min-width: 0; height: 32px; border: none; background: transparent; color: var(--text-muted); font-family: var(--sans); font-size: 12px; font-weight: 700; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  .est-seg button.active { background: var(--accent); color: #fff; }
+  .est-month-list { display: flex; flex-direction: column; gap: 6px; }
+  .est-month-row { display: flex; align-items: center; gap: 8px; }
+  .est-month-tag { flex: 0 0 60px; font-size: 12px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+  .est-month-row .input-wrap { flex: 1; min-width: 0; height: 40px; }
+  .est-month-row .input-wrap input { font-size: 15px; }
+  .est-result-box { background: var(--surface-sub); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; }
+  .est-result-amt { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 21px; font-weight: 800; color: var(--accent); line-height: 1.25; }
+  .est-result-formula { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+  .est-cap-pill { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(0, 139, 116, 0.12); color: var(--accent); font-size: 11px; font-weight: 700; }
+  .est-note { font-size: 11px; color: var(--text-muted); margin-top: 8px; line-height: 1.45; }
+  .est-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .est-actions .btn-ghost { flex: 0 0 auto; height: 40px; padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  .est-actions .est-apply-btn { flex: 1; height: 40px; border: none; border-radius: 999px; background: var(--accent); color: #fff; font-family: var(--sans); font-size: 13.5px; font-weight: 800; cursor: pointer; }
+  .est-actions .est-apply-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
 </style>
 </head>
 <body>
@@ -2136,9 +2158,12 @@
         </div>
 
         <div class="field">
-          <div class="field-label">
-            <span>연소득 <span class="paren">(</span>세전 · 합산<span class="paren">)</span></span>
-            <span id="incomeWon" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted);">0원</span>
+          <div class="field-label" style="gap:6px;">
+            <span style="display:inline-flex; align-items:center; gap:5px; min-width:0;">
+              <span style="white-space:nowrap;">연소득 <span class="paren">(</span>세전 · 합산<span class="paren">)</span></span>
+              <button type="button" class="label-tab-btn" onclick="openEstIncomeModal()" aria-haspopup="dialog" title="건강보험료·국민연금·신용·체크카드로 추정소득 산정">추정소득</button>
+            </span>
+            <span id="incomeWon" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted); flex-shrink:0;">0원</span>
           </div>
           <div class="input-wrap has-unit short-unit">
             <button type="button" id="undoIncomeBtn" onclick="undoIncome()" disabled aria-label="소득 입력 되돌리기" title="되돌리기"
@@ -7180,5 +7205,240 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+
+<div id="estIncomeModalBackdrop" class="stress-modal-backdrop" onclick="closeEstIncomeModal(event)">
+  <div class="stress-modal" role="dialog" aria-modal="true" aria-label="추정소득 산정">
+    <div class="stress-modal-head">
+      <div class="stress-modal-title">추정소득 산정</div>
+      <button type="button" class="stress-modal-close" onclick="closeEstIncomeModal()">닫기</button>
+    </div>
+
+    <div class="est-modal-sec">
+      <div class="est-modal-lbl">
+        <span>산정 방식</span>
+        <span class="est-year-badge">2027년 기준</span>
+      </div>
+      <div class="est-seg" id="estTypeSeg">
+        <button type="button" class="active" data-type="health" onclick="setEstType('health')">건강보험료</button>
+        <button type="button" data-type="pension" onclick="setEstType('pension')">국민연금</button>
+        <button type="button" data-type="card" onclick="setEstType('card')">신용·체크카드</button>
+      </div>
+    </div>
+
+    <div class="est-modal-sec" id="est3MonthSec">
+      <div class="est-modal-lbl">
+        <span id="est3MonthTitle">최근 3개월 납부보험료 <span class="paren">(</span>장기요양 제외<span class="paren">)</span></span>
+        <span id="estAvgBar" style="font-variant-numeric:tabular-nums;">평균 0원</span>
+      </div>
+      <div class="est-month-list">
+        <div class="est-month-row">
+          <span class="est-month-tag">최근 1개월</span>
+          <div class="input-wrap has-unit short-unit">
+            <input id="estM1" type="text" inputmode="numeric" placeholder="0" oninput="onEstMonthInput(0)" style="flex:0 1 auto;">
+            <span class="unit" style="margin-right:8px;">원</span>
+            <button type="button" id="clearEstM1" class="x-clear" onclick="clearEstMonth(0)" disabled aria-label="최근 1개월 지우기" title="지우기">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="est-month-row">
+          <span class="est-month-tag">2개월 전</span>
+          <div class="input-wrap has-unit short-unit">
+            <input id="estM2" type="text" inputmode="numeric" placeholder="0" oninput="onEstMonthInput(1)" style="flex:0 1 auto;">
+            <span class="unit" style="margin-right:8px;">원</span>
+            <button type="button" id="clearEstM2" class="x-clear" onclick="clearEstMonth(1)" disabled aria-label="2개월 전 지우기" title="지우기">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="est-month-row">
+          <span class="est-month-tag">3개월 전</span>
+          <div class="input-wrap has-unit short-unit">
+            <input id="estM3" type="text" inputmode="numeric" placeholder="0" oninput="onEstMonthInput(2)" style="flex:0 1 auto;">
+            <span class="unit" style="margin-right:8px;">원</span>
+            <button type="button" id="clearEstM3" class="x-clear" onclick="clearEstMonth(2)" disabled aria-label="3개월 전 지우기" title="지우기">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="est-modal-sec" id="estCardSec" style="display:none;">
+      <div class="est-modal-lbl">
+        <span>최근 1년간 신용·체크카드 소득공제액</span>
+        <span id="estCardWon" style="font-variant-numeric:tabular-nums;">0원</span>
+      </div>
+      <div class="input-wrap has-unit short-unit">
+        <input id="estCardInput" type="text" inputmode="numeric" placeholder="0" oninput="onEstCardInput()" style="flex:0 1 auto;">
+        <span class="unit" style="margin-right:8px;">원</span>
+        <button type="button" id="clearEstCard" class="x-clear" onclick="clearEstCard()" disabled aria-label="카드사용액 지우기" title="지우기">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="est-result-box">
+      <div class="est-modal-lbl" style="margin-bottom:4px;">
+        <span id="estResultLabel">산정 연소득 <span class="paren">(</span>인정소득 · 최대 5,000만 원<span class="paren">)</span></span>
+      </div>
+      <div class="est-result-amt" id="estResultAmt">0원</div>
+      <div class="est-result-formula" id="estResultFormula">금액을 입력하면 자동 산정됩니다.</div>
+      <div class="est-cap-pill" id="estCapPill" style="display:none;"></div>
+      <div class="est-note" id="estNoteText"></div>
+    </div>
+
+    <div class="est-actions">
+      <button type="button" class="btn-ghost" onclick="clearEstAll()">초기화</button>
+      <button type="button" id="estApplyBtn" class="est-apply-btn" onclick="applyEstIncome()" disabled>연소득에 적용</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const EST_RATES_2027 = { health: 0.03595, pension: 0.100, card: 0.424 };
+const estState = { type: "health", months: [0, 0, 0], cardRaw: 0, finalWon: 0 };
+
+function openEstIncomeModal() {
+  const bd = document.getElementById("estIncomeModalBackdrop");
+  if (!bd) return;
+  renderEstIncomeModal();
+  bd.classList.add("open");
+}
+
+function closeEstIncomeModal(e) {
+  if (e && e.target !== e.currentTarget) return;
+  const bd = document.getElementById("estIncomeModalBackdrop");
+  if (bd) bd.classList.remove("open");
+}
+
+function setEstType(t) {
+  estState.type = t;
+  document.querySelectorAll("#estTypeSeg button").forEach(b => {
+    b.classList.toggle("active", b.dataset.type === t);
+  });
+  renderEstIncomeModal();
+}
+
+function onEstMonthInput(idx) {
+  const ids = ["estM1", "estM2", "estM3"];
+  const el = document.getElementById(ids[idx]);
+  const digits = (el.value || "").replace(/[^0-9]/g, "");
+  const val = digits === "" ? 0 : Math.max(0, Math.round(Number(digits)));
+  estState.months[idx] = val;
+  el.value = val > 0 ? val.toLocaleString("ko-KR") : "";
+  renderEstIncomeModal();
+}
+
+function clearEstMonth(idx) {
+  const ids = ["estM1", "estM2", "estM3"];
+  estState.months[idx] = 0;
+  const el = document.getElementById(ids[idx]);
+  if (el) el.value = "";
+  renderEstIncomeModal();
+}
+
+function onEstCardInput() {
+  const el = document.getElementById("estCardInput");
+  const digits = (el.value || "").replace(/[^0-9]/g, "");
+  estState.cardRaw = digits === "" ? 0 : Math.max(0, Math.round(Number(digits)));
+  el.value = estState.cardRaw > 0 ? estState.cardRaw.toLocaleString("ko-KR") : "";
+  renderEstIncomeModal();
+}
+
+function clearEstCard() {
+  estState.cardRaw = 0;
+  const el = document.getElementById("estCardInput");
+  if (el) el.value = "";
+  renderEstIncomeModal();
+}
+
+function clearEstAll() {
+  estState.months = [0, 0, 0];
+  estState.cardRaw = 0;
+  ["estM1", "estM2", "estM3", "estCardInput"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  renderEstIncomeModal();
+}
+
+function renderEstIncomeModal() {
+  const isCard = estState.type === "card";
+  document.getElementById("est3MonthSec").style.display = isCard ? "none" : "";
+  document.getElementById("estCardSec").style.display = isCard ? "" : "none";
+
+  const clrIds = ["clearEstM1", "clearEstM2", "clearEstM3"];
+  estState.months.forEach((v, i) => {
+    document.getElementById(clrIds[i]).disabled = v <= 0;
+  });
+  document.getElementById("clearEstCard").disabled = estState.cardRaw <= 0;
+  document.getElementById("estCardWon").textContent = estState.cardRaw > 0 ? formatWonExact(estState.cardRaw) : "0원";
+
+  const resLblEl = document.getElementById("estResultLabel");
+  const amtEl = document.getElementById("estResultAmt");
+  const formulaEl = document.getElementById("estResultFormula");
+  const capEl = document.getElementById("estCapPill");
+  const noteEl = document.getElementById("estNoteText");
+  const applyBtn = document.getElementById("estApplyBtn");
+
+  let calc = 0;
+  let formulaTxt = "";
+  let noteTxt = "";
+
+  if (!isCard) {
+    const sum = estState.months[0] + estState.months[1] + estState.months[2];
+    const avg = sum > 0 ? Math.round(sum / 3) : 0;
+    document.getElementById("estAvgBar").textContent = `평균 ${avg.toLocaleString("ko-KR")}원`;
+    if (estState.type === "health") {
+      document.getElementById("est3MonthTitle").innerHTML = formatParenHtml("최근 3개월 납부보험료 (장기요양 제외)");
+      resLblEl.innerHTML = formatParenHtml("산정 연소득 (인정소득 · 최대 5,000만 원)");
+      const r = EST_RATES_2027.health;
+      calc = sum > 0 ? Math.round(((sum / 3) / r) * 12 * 0.95) : 0;
+      formulaTxt = sum > 0
+        ? `평균 ${avg.toLocaleString("ko-KR")}원 ÷ ${(r * 100).toFixed(3)}% × 12 × 95% = ${calc.toLocaleString("ko-KR")}원`
+        : `산식: 3개월 평균보험료 ÷ ${(r * 100).toFixed(3)}% × 12 × 95%`;
+      noteTxt = "※ 2027년 건강보험료율 3.595% 적용 (장기요양 제외, 지역가입자는 세대주만 인정, 다른 소득·배우자 합산 불가)";
+    } else {
+      document.getElementById("est3MonthTitle").textContent = "최근 3개월 납부보험료";
+      resLblEl.innerHTML = formatParenHtml("산정 연소득 (인정소득 · 최대 5,000만 원)");
+      const r = EST_RATES_2027.pension;
+      calc = sum > 0 ? Math.round(((sum / 3) / r) * 12 * 0.95) : 0;
+      formulaTxt = sum > 0
+        ? `평균 ${avg.toLocaleString("ko-KR")}원 ÷ ${(r * 100).toFixed(1)}% × 12 × 95% = ${calc.toLocaleString("ko-KR")}원`
+        : `산식: 3개월 평균보험료 ÷ ${(r * 100).toFixed(1)}% × 12 × 95%`;
+      noteTxt = "※ 2027년 국민연금 지역가입자 보험료율 10.0% 적용 (다른 소득·배우자 합산 불가)";
+    }
+  } else {
+    resLblEl.innerHTML = formatParenHtml("산정 연소득 (신고소득 · 최대 5,000만 원)");
+    const r = EST_RATES_2027.card;
+    const raw = estState.cardRaw;
+    calc = raw > 0 ? Math.round((raw / r) * 0.90) : 0;
+    formulaTxt = raw > 0
+      ? `${raw.toLocaleString("ko-KR")}원 ÷ ${(r * 100).toFixed(1)}% × 90% = ${calc.toLocaleString("ko-KR")}원`
+      : `산식: 연간 카드사용액 ÷ ${(r * 100).toFixed(1)}% × 90%`;
+    noteTxt = "※ 2027년 신용카드 사용률 42.4% 적용 (배우자 합산 가능)";
+  }
+
+  const capped = Math.min(calc, 50000000);
+  estState.finalWon = capped;
+  amtEl.textContent = capped > 0 ? `${capped.toLocaleString("ko-KR")}원` : "0원";
+  formulaEl.innerHTML = formatParenHtml(formulaTxt);
+  noteEl.innerHTML = formatParenHtml(noteTxt);
+
+  capEl.style.display = "none";
+  applyBtn.disabled = capped <= 0;
+}
+
+function applyEstIncome() {
+  if (estState.finalWon <= 0) return;
+  const el = document.getElementById("incomeInput");
+  if (!el) return;
+  el.value = estState.finalWon.toLocaleString("ko-KR");
+  onIncomeChange();
+  closeEstIncomeModal();
+}
+</script>
+
 </body>
 </html>
