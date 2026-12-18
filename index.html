@@ -7294,7 +7294,12 @@ function selectKbSiseUnit(aptIdx, unitIdx) {
   if (hpBtn) hpBtn.disabled = false;
   const revBtn = document.getElementById('clearRevWishBtn');
   if (revBtn) revBtn.disabled = !(Number(state.rev.wishAmount) > 0);
+  housePrice90Active = false;
+  housePriceOrig = "";
+  housePriceKbOrig = String(state.rev.housePrice || "");
+  saveHousePrice90State();
   recalculate();
+  syncHousePrice90Btn();
   closeKbSiseModal();
 }
 
@@ -7859,6 +7864,11 @@ function loadHousePrice90State() {
     if (housePrice90Active && (!state.rev || !state.rev.housePrice || Number(state.rev.housePrice) <= 0)) {
       housePrice90Active = false;
       housePriceOrig = "";
+    }
+    if (!housePriceKbOrig && state.rev && state.rev.houseDetail) {
+      const d = state.rev.houseDetail;
+      const man = (d.priceType === "low") ? (Number(d.low) || Number(d.mid) || 0) : (Number(d.mid) || Number(d.low) || 0);
+      if (man > 0) housePriceKbOrig = String(man * 10000);
     }
   } catch (e) {}
 }
