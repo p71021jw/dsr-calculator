@@ -5408,9 +5408,7 @@ function onHousePriceInput(el) {
   }
   state.rev.houseTag = '';
   state.rev.houseDetail = null;
-  if ((Number(state.rev.housePrice) || 0) > 0) {
-    recomputeWishFromHousePrice();
-  }
+  recomputeWishFromHousePrice();
   saveKey(STORAGE_KEY_REV, state.rev);
   syncControlsUI();
   const hpBtn = document.getElementById('clearHousePriceBtn');
@@ -5520,6 +5518,7 @@ function clearHousePrice() {
   state.rev.housePrice = '';
   state.rev.houseTag = '';
   state.rev.houseDetail = null;
+  recomputeWishFromHousePrice();
   saveKey(STORAGE_KEY_REV, state.rev);
   syncControlsUI();
   const hpBtn = document.getElementById('clearHousePriceBtn');
