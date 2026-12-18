@@ -2069,7 +2069,7 @@
   .est-month-row .input-wrap input { font-size: 15px; }
   .est-result-box { background: var(--surface-sub); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; }
   .est-result-amt { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 21px; font-weight: 800; color: var(--accent); line-height: 1.25; }
-  .est-result-formula { font-size: 10.8px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+  .est-result-formula { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .est-cap-pill { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(0, 139, 116, 0.12); color: var(--accent); font-size: 11px; font-weight: 700; }
   .est-note { font-size: 11px; color: var(--text-muted); margin-top: 8px; line-height: 1.45; }
   .est-actions { display: flex; gap: 8px; margin-top: 14px; }
@@ -7404,7 +7404,7 @@ function renderEstIncomeModal() {
       const r = EST_RATES_2027.health;
       calc = cnt > 0 ? Math.round((avgExact / r) * 12 * 0.95) : 0;
       formulaTxt = cnt > 0
-        ? `${baseTxt} ÷ ${(r * 100).toFixed(3)}% × 12 × 95% = ${calc.toLocaleString("ko-KR")}원`
+        ? `${baseTxt}÷${(r * 100).toFixed(3)}%×12×95%=${calc.toLocaleString("ko-KR")}원`
         : `산식: 3개월 평균보험료 ÷ ${(r * 100).toFixed(3)}% × 12 × 95%`;
       noteTxt = "※ 2027년 건강보험료율 3.595% 적용 (장기요양 제외, 지역가입자는 세대주만 인정, 다른 소득·배우자 합산 불가)";
     } else {
@@ -7413,7 +7413,7 @@ function renderEstIncomeModal() {
       const r = EST_RATES_2027.pension;
       calc = cnt > 0 ? Math.round((avgExact / r) * 12 * 0.95) : 0;
       formulaTxt = cnt > 0
-        ? `${baseTxt} ÷ ${(r * 100).toFixed(1)}% × 12 × 95% = ${calc.toLocaleString("ko-KR")}원`
+        ? `${baseTxt}÷${(r * 100).toFixed(1)}%×12×95%=${calc.toLocaleString("ko-KR")}원`
         : `산식: 3개월 평균보험료 ÷ ${(r * 100).toFixed(1)}% × 12 × 95%`;
       noteTxt = "※ 2027년 국민연금 지역가입자 보험료율 10.0% 적용 (다른 소득·배우자 합산 불가)";
     }
@@ -7432,12 +7432,6 @@ function renderEstIncomeModal() {
   estState.finalWon = capped;
   amtEl.textContent = capped > 0 ? `${capped.toLocaleString("ko-KR")}원` : "0원";
   formulaEl.innerHTML = formatParenHtml(formulaTxt);
-  formulaEl.style.fontSize = "";
-  let fs = 10.8;
-  while (formulaEl.scrollWidth > formulaEl.clientWidth + 1 && fs > 8.5) {
-    fs -= 0.3;
-    formulaEl.style.fontSize = fs.toFixed(1) + "px";
-  }
   noteEl.innerHTML = formatParenHtml(noteTxt);
 
   capEl.style.display = "none";
