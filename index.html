@@ -1944,6 +1944,21 @@
     background: var(--accent);
     color: #fff;
   }
+  .income-src-tag {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--accent);
+    background: rgba(0, 132, 133, 0.09);
+    border: 1px solid rgba(0, 132, 133, 0.25);
+    border-radius: 5px;
+    padding: 2px 6px;
+    margin-right: 6px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
   .label-tab-btn {
     height: 22px;
     padding: 0 8px;
@@ -2175,7 +2190,8 @@
               style="margin-right:7px; width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border-strong, #9ca3af); background:var(--surface-sub); color:var(--text); border-radius:7px; cursor:pointer; flex-shrink:0; opacity:0.9;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
             </button>
-            <input id="incomeInput" type="text" inputmode="numeric" placeholder="0" oninput="onIncomeChange()" style="flex:0 1 auto;">
+            <span id="incomeSrcTag" class="income-src-tag" style="display:none;"></span>
+            <input id="incomeInput" type="text" inputmode="numeric" placeholder="0" oninput="onIncomeChange()" style="flex:1 1 auto; min-width:0;">
             <span class="unit" style="margin-right:8px;">원</span>
             <button type="button" id="clearIncomeBtn" onclick="clearIncome()" disabled aria-label="본인 연소득 지우기" title="지우기"
               style="margin-left:auto; width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border-strong, #9ca3af); background:var(--surface-sub); color:var(--text); border-radius:7px; cursor:pointer; flex-shrink:0; opacity:0.9;">
@@ -2203,7 +2219,8 @@
                 style="margin-right:7px; width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border-strong, #9ca3af); background:var(--surface-sub); color:var(--text); border-radius:7px; cursor:pointer; flex-shrink:0; opacity:0.9;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
               </button>
-              <input id="spouseIncomeInput" type="text" inputmode="numeric" placeholder="0" oninput="onSpouseIncomeChange()" style="flex:0 1 auto;">
+              <span id="spouseSrcTag" class="income-src-tag" style="display:none;"></span>
+              <input id="spouseIncomeInput" type="text" inputmode="numeric" placeholder="0" oninput="onSpouseIncomeChange()" style="flex:1 1 auto; min-width:0;">
               <span class="unit" style="margin-right:8px;">원</span>
               <button type="button" id="clearSpouseIncomeBtn" onclick="clearSpouseIncome()" disabled aria-label="배우자 연소득 지우기" title="지우기"
                 style="margin-left:auto; width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border-strong, #9ca3af); background:var(--surface-sub); color:var(--text); border-radius:7px; cursor:pointer; flex-shrink:0; opacity:0.9;">
@@ -3790,26 +3807,33 @@ function syncIncomeWonLabel() {
   const el = document.getElementById('incomeWon');
   if (el) {
     const txt = formatWonExact(getTotalIncomeWon());
-    if (isCombined) {
-      el.textContent = `합산소득 ${txt}`;
-    } else if (selfInc > 0 && src === "health") {
-      el.textContent = `건보료 ${txt}`;
-    } else if (selfInc > 0 && src === "pension") {
-      el.textContent = `국민연금 ${txt}`;
-    } else if (selfInc > 0 && src === "card") {
-      el.textContent = `카드 ${txt}`;
-    } else {
-      el.textContent = txt;
-    }
+    el.textContent = isCombined ? `합산소득 ${txt}` : txt;
   }
   const spEl = document.getElementById('spouseWon');
   if (spEl) {
-    const spTxt = formatWonExact(spInc);
-    spEl.textContent = (spInc > 0 && spSrc === "card") ? `카드 ${spTxt}` : spTxt;
+    spEl.textContent = formatWonExact(spInc);
   }
-  document.querySelectorAll("#incomeQuickRow .chip-btn").forEach(b => {
-    b.disabled = isRec;
-  });
+  const srcTag = document.getElementById('incomeSrcTag');
+  if (srcTag) {
+    const tagMap = { health: "건보료", pension: "국민연금", card: "카드" };
+    if (selfInc > 0 && tagMap[src]) {
+      srcTag.textContent = tagMap[src];
+      srcTag.style.display = "inline-flex";
+    } else {
+      srcTag.textContent = "";
+      srcTag.style.display = "none";
+    }
+  }
+  const spTag = document.getElementById('spouseSrcTag');
+  if (spTag) {
+    if (spInc > 0 && spSrc === "card") {
+      spTag.textContent = "카드";
+      spTag.style.display = "inline-flex";
+    } else {
+      spTag.textContent = "";
+      spTag.style.display = "none";
+    }
+  }
 }
 
 function syncControlsUI() {
@@ -4093,8 +4117,6 @@ function onSpouseIncomeChange() {
 }
 
 function addIncome(delta) {
-  if (typeof estState !== "undefined" && (estState.selfSource === "health" || estState.selfSource === "pension")) return;
-  if (typeof estState !== "undefined") estState.selfSource = "manual";
   pushIncomeHistory();
   state.income = Math.max(0, (Number(state.income) || 0) + delta);
   saveKey(STORAGE_KEY_INCOME, String(state.income));
