@@ -3958,9 +3958,10 @@ const spouseIncomeUndoStack = [];
 function pushIncomeHistory() {
   const snap = state.income;
   if (snap === '' || snap === null || snap === undefined || Number(snap) <= 0) return;
+  const src = (typeof estState !== "undefined") ? estState.selfSource : "manual";
   const last = incomeUndoStack[incomeUndoStack.length - 1];
-  if (last === snap) return;
-  incomeUndoStack.push(snap);
+  if (last && last.val === snap && last.src === src) return;
+  incomeUndoStack.push({ val: snap, src });
   if (incomeUndoStack.length > 30) incomeUndoStack.shift();
   updateUndoIncomeBtn();
 }
@@ -3968,9 +3969,10 @@ function pushIncomeHistory() {
 function pushSpouseIncomeHistory() {
   const snap = state.spouseIncome;
   if (snap === '' || snap === null || snap === undefined || Number(snap) <= 0) return;
+  const src = (typeof estState !== "undefined") ? estState.spouseSource : "manual";
   const last = spouseIncomeUndoStack[spouseIncomeUndoStack.length - 1];
-  if (last === snap) return;
-  spouseIncomeUndoStack.push(snap);
+  if (last && last.val === snap && last.src === src) return;
+  spouseIncomeUndoStack.push({ val: snap, src });
   if (spouseIncomeUndoStack.length > 30) spouseIncomeUndoStack.shift();
   updateUndoIncomeBtn();
 }
@@ -3993,10 +3995,10 @@ function updateUndoIncomeBtn() {
 }
 
 function clearIncome() {
-  if (typeof estState !== "undefined") estState.selfSource = "manual";
   if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
   if (state.income === '' || state.income === null || state.income === undefined) return;
   pushIncomeHistory();
+  if (typeof estState !== "undefined") estState.selfSource = "manual";
   state.income = '';
   saveKey(STORAGE_KEY_INCOME, '');
   syncControlsUI();
@@ -4004,10 +4006,10 @@ function clearIncome() {
 }
 
 function clearSpouseIncome() {
-  if (typeof estState !== "undefined") estState.spouseSource = "manual";
   if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
   if (state.spouseIncome === '' || state.spouseIncome === null || state.spouseIncome === undefined) return;
   pushSpouseIncomeHistory();
+  if (typeof estState !== "undefined") estState.spouseSource = "manual";
   state.spouseIncome = '';
   saveKey(STORAGE_KEY_SPOUSE_INCOME, '');
   syncControlsUI();
@@ -4068,7 +4070,9 @@ function clearRevWish() {
 function undoIncome() {
   if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
   if (incomeUndoStack.length === 0) return;
-  state.income = incomeUndoStack.pop();
+  const item = incomeUndoStack.pop();
+  state.income = (item && typeof item === "object") ? item.val : item;
+  if (typeof estState !== "undefined" && item && typeof item === "object") estState.selfSource = item.src || "manual";
   saveKey(STORAGE_KEY_INCOME, state.income === '' ? '' : String(state.income));
   syncControlsUI();
   recalculate();
@@ -4077,7 +4081,9 @@ function undoIncome() {
 function undoSpouseIncome() {
   if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
   if (spouseIncomeUndoStack.length === 0) return;
-  state.spouseIncome = spouseIncomeUndoStack.pop();
+  const item = spouseIncomeUndoStack.pop();
+  state.spouseIncome = (item && typeof item === "object") ? item.val : item;
+  if (typeof estState !== "undefined" && item && typeof item === "object") estState.spouseSource = item.src || "manual";
   saveKey(STORAGE_KEY_SPOUSE_INCOME, state.spouseIncome === '' ? '' : String(state.spouseIncome));
   syncControlsUI();
   recalculate();
