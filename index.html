@@ -2191,7 +2191,7 @@
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
             </button>
             <span id="incomeSrcTag" class="income-src-tag" style="display:none;"></span>
-            <input id="incomeInput" type="text" inputmode="numeric" placeholder="0" oninput="onIncomeChange()" style="flex:1 1 auto; min-width:0;">
+            <input id="incomeInput" type="text" inputmode="numeric" placeholder="0" onfocus="onIncomeFocus()" onblur="onIncomeBlur()" oninput="onIncomeChange()" style="flex:1 1 auto; min-width:0;">
             <span class="unit" style="margin-right:8px;">원</span>
             <button type="button" id="clearIncomeBtn" onclick="clearIncome()" disabled aria-label="본인 연소득 지우기" title="지우기"
               style="margin-left:auto; width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border-strong, #9ca3af); background:var(--surface-sub); color:var(--text); border-radius:7px; cursor:pointer; flex-shrink:0; opacity:0.9;">
@@ -2220,7 +2220,7 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
               </button>
               <span id="spouseSrcTag" class="income-src-tag" style="display:none;"></span>
-              <input id="spouseIncomeInput" type="text" inputmode="numeric" placeholder="0" oninput="onSpouseIncomeChange()" style="flex:1 1 auto; min-width:0;">
+              <input id="spouseIncomeInput" type="text" inputmode="numeric" placeholder="0" onfocus="onSpouseIncomeFocus()" onblur="onSpouseIncomeBlur()" oninput="onSpouseIncomeChange()" style="flex:1 1 auto; min-width:0;">
               <span class="unit" style="margin-right:8px;">원</span>
               <button type="button" id="clearSpouseIncomeBtn" onclick="clearSpouseIncome()" disabled aria-label="배우자 연소득 지우기" title="지우기"
                 style="margin-left:auto; width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border-strong, #9ca3af); background:var(--surface-sub); color:var(--text); border-radius:7px; cursor:pointer; flex-shrink:0; opacity:0.9;">
@@ -4083,12 +4083,57 @@ function undoSpouseIncome() {
   recalculate();
 }
 
+let _incomeFocusSnap = null;
+let _incomeFreshSession = false;
+let _incomeFocusPushed = false;
+let _spouseFocusSnap = null;
+let _spouseFreshSession = false;
+let _spouseFocusPushed = false;
+function onIncomeFocus() {
+  _incomeFreshSession = (Number(state.income) || 0) <= 0;
+  _incomeFocusPushed = false;
+  _incomeFocusSnap = !_incomeFreshSession ? state.income : null;
+}
+function onIncomeBlur() {
+  _incomeFreshSession = false;
+  _incomeFocusPushed = false;
+  _incomeFocusSnap = null;
+}
+function onSpouseIncomeFocus() {
+  _spouseFreshSession = (Number(state.spouseIncome) || 0) <= 0;
+  _spouseFocusPushed = false;
+  _spouseFocusSnap = !_spouseFreshSession ? state.spouseIncome : null;
+}
+function onSpouseIncomeBlur() {
+  _spouseFreshSession = false;
+  _spouseFocusPushed = false;
+  _spouseFocusSnap = null;
+}
+
 function onIncomeChange() {
   if (typeof estState !== "undefined" && !estState._applyingEst) estState.selfSource = "manual";
   const el = document.getElementById('incomeInput');
   const digits = (el.value || '').replace(/[^0-9]/g, '');
   const nextVal = digits === '' ? '' : Math.max(0, Math.round(Number(digits)));
-  if (nextVal !== state.income) pushIncomeHistory();
+  const curNum = Number(state.income) || 0;
+  if (curNum <= 0 && nextVal !== '' && Number(nextVal) > 0) {
+    incomeUndoStack.length = 0;
+    _incomeFreshSession = true;
+    _incomeFocusSnap = null;
+    updateUndoIncomeBtn();
+  } else if (typeof estState !== "undefined" && estState._applyingEst) {
+    _incomeFreshSession = false;
+    if (nextVal !== state.income) pushIncomeHistory();
+  } else if (!_incomeFreshSession && !_incomeFocusPushed) {
+    if (_incomeFocusSnap === null && curNum > 0) _incomeFocusSnap = state.income;
+    if (_incomeFocusSnap !== null && nextVal !== _incomeFocusSnap) {
+      const prev = state.income;
+      state.income = _incomeFocusSnap;
+      pushIncomeHistory();
+      state.income = prev;
+      _incomeFocusPushed = true;
+    }
+  }
   if (digits === '') {
     el.value = '';
     state.income = '';
@@ -4111,7 +4156,25 @@ function onSpouseIncomeChange() {
   const el = document.getElementById('spouseIncomeInput');
   const digits = (el.value || '').replace(/[^0-9]/g, '');
   const nextVal = digits === '' ? '' : Math.max(0, Math.round(Number(digits)));
-  if (nextVal !== state.spouseIncome) pushSpouseIncomeHistory();
+  const curNum = Number(state.spouseIncome) || 0;
+  if (curNum <= 0 && nextVal !== '' && Number(nextVal) > 0) {
+    spouseIncomeUndoStack.length = 0;
+    _spouseFreshSession = true;
+    _spouseFocusSnap = null;
+    updateUndoIncomeBtn();
+  } else if (typeof estState !== "undefined" && estState._applyingEst) {
+    _spouseFreshSession = false;
+    if (nextVal !== state.spouseIncome) pushSpouseIncomeHistory();
+  } else if (!_spouseFreshSession && !_spouseFocusPushed) {
+    if (_spouseFocusSnap === null && curNum > 0) _spouseFocusSnap = state.spouseIncome;
+    if (_spouseFocusSnap !== null && nextVal !== _spouseFocusSnap) {
+      const prev = state.spouseIncome;
+      state.spouseIncome = _spouseFocusSnap;
+      pushSpouseIncomeHistory();
+      state.spouseIncome = prev;
+      _spouseFocusPushed = true;
+    }
+  }
   if (digits === '') {
     el.value = '';
     state.spouseIncome = '';
