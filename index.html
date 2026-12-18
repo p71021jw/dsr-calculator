@@ -604,6 +604,11 @@
     background: var(--accent-soft);
     color: var(--accent);
   }
+  .chip-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
 
   .two-col {
     display: grid;
@@ -3766,6 +3771,7 @@ function syncControlsUI() {
   updateUndoIncomeBtn();
   document.getElementById('spouseWon').textContent = formatWonExact(Number(state.spouseIncome) || 0);
   document.getElementById('incomeWon').textContent = formatWonExact(getTotalIncomeWon());
+  if (typeof syncSpouseToggleBtn === 'function') syncSpouseToggleBtn();
   if (typeof syncSpouseRuleNote === 'function') syncSpouseRuleNote();
   if (typeof syncFutureIncomeUI === 'function') syncFutureIncomeUI();
 
@@ -3817,6 +3823,7 @@ function syncControlsUI() {
   document.getElementById('revRepay').value = state.rev.repay;
   syncRevRepayDisplay();
   syncWishRatioButtons();
+  if (typeof syncSpouseToggleBtn === 'function') syncSpouseToggleBtn();
 }
 
 function formatParenHtml(s) {
@@ -7509,6 +7516,24 @@ function renderEstIncomeModal() {
   applyBtn.textContent = isSpouse ? "배우자 연소득에 적용" : "연소득에 적용";
 }
 
+
+
+function syncSpouseToggleBtn() {
+  const btn = document.getElementById("spouseToggleBtn");
+  const row = document.getElementById("spouseRow");
+  if (!btn) return;
+  const selfInc = Number(state.income) || 0;
+  const isRecognized = (typeof estState !== "undefined") && (estState.selfSource === "health" || estState.selfSource === "pension");
+  const disabled = selfInc <= 0 || isRecognized;
+  btn.disabled = disabled;
+  if (disabled && state.spouseOpen) {
+    state.spouseOpen = false;
+    if (row) row.style.display = "none";
+    btn.textContent = "+ 배우자 합산";
+    saveKey(STORAGE_KEY_SPOUSE_OPEN, "0");
+    document.getElementById("incomeWon").textContent = formatWonExact(getTotalIncomeWon());
+  }
+}
 
 function syncSpouseRuleNote() {
   const el = document.getElementById("spouseRuleNote");
