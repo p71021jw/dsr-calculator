@@ -4304,15 +4304,20 @@ function getSummaryData() {
   const hasSpouse = state.spouseOpen && (Number(state.spouseIncome) || 0) > 0;
   const selfRawInc = Number(state.income) || 0;
   const spRawInc = Number(state.spouseIncome) || 0;
+  const EST_SRC_LABEL = { health: "건보료", pension: "국민연금", card: "카드" };
+  const selfEstTag = (typeof estState !== "undefined" && EST_SRC_LABEL[estState.selfSource]) || "";
+  const spEstTag = (hasSpouse && typeof estState !== "undefined" && EST_SRC_LABEL[estState.spouseSource]) || "";
+  const estTags = Array.from(new Set([selfEstTag, spEstTag].filter(Boolean)));
+  const estSuffix = estTags.length ? ` · 추정소득 : ${estTags.join(", ")}` : "";
   const isCardCapped = hasSpouse && (typeof estState !== "undefined") && (estState.selfSource === "card" || estState.spouseSource === "card") && (selfRawInc + spRawInc > 50000000);
   let incomeText = hasSpouse
     ? (isCardCapped
-        ? `${formatWonExact(totalInc)} (부부 합산 상한 5,000만원)`
-        : `${formatWonExact(totalInc)} (본인 ${formatWonExact(selfRawInc)} + 배우자 ${formatWonExact(spRawInc)})`)
-    : formatWonExact(totalInc);
+        ? `${formatWonExact(totalInc)} (부부 합산 상한 5,000만원${estSuffix})`
+        : `${formatWonExact(totalInc)} (본인 ${formatWonExact(selfRawInc)} + 배우자 ${formatWonExact(spRawInc)}${estSuffix})`)
+    : (selfEstTag ? `${formatWonExact(totalInc)} (추정소득 : ${selfEstTag})` : formatWonExact(totalInc));
   const futureApplied = !!(fut.enabled && (fut.selfPct > 0 || fut.spousePct > 0));
   if (futureApplied) {
-    incomeText = `장래예상소득 적용 ${formatWonExact(totalInc)}`;
+    incomeText = `장래예상소득 적용 ${formatWonExact(totalInc)}${estTags.length ? ` (추정소득 : ${estTags.join(", ")})` : ""}`;
   }
 
   const activeList = state.loans.filter(l => !l.excluded);
