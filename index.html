@@ -5860,7 +5860,31 @@ function resetLoans() {
   recalculate();
 }
 
+function resetIncomeHistoryAndEst() {
+  if (typeof incomeUndoStack !== "undefined") incomeUndoStack.length = 0;
+  if (typeof spouseIncomeUndoStack !== "undefined") spouseIncomeUndoStack.length = 0;
+  _incomeFocusSnap = null;
+  _incomeFreshSession = false;
+  _incomeFocusPushed = false;
+  _spouseFocusSnap = null;
+  _spouseFreshSession = false;
+  _spouseFocusPushed = false;
+  if (typeof estState !== "undefined") {
+    estState.selfSource = "manual";
+    estState.spouseSource = "manual";
+    estState.months = [0, 0, 0];
+    estState.cardRaw = 0;
+    estState.spouseCardRaw = 0;
+    estState.finalWon = 0;
+  }
+  ["estM1", "estM2", "estM3", "estCardInput"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+}
+
 function clearBorrowerInputs() {
+  resetIncomeHistoryAndEst();
   state.income = '';
   state.spouseIncome = '';
   state.spouseOpen = false;
@@ -5878,6 +5902,7 @@ function clearBorrowerInputs() {
 }
 
 function resetAll() {
+  resetIncomeHistoryAndEst();
   state = {
     income: '',
     spouseIncome: '',
