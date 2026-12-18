@@ -3809,7 +3809,7 @@ function syncIncomeWonLabel() {
     const txt = formatWonExact(getTotalIncomeWon());
     const isCardCapped = isCombined && (src === "card" || spSrc === "card") && (selfInc + spInc > 50000000);
     if (isCombined) {
-      el.textContent = isCardCapped ? "부부합산 최대 5,000만원" : `합산소득 ${txt}`;
+      el.textContent = isCardCapped ? "신고소득 부부합산 최대 5,000만원" : `합산소득 ${txt}`;
       el.style.color = isCardCapped ? "var(--accent)" : "var(--text-muted)";
     } else if (selfInc > 50000000 && isRec) {
       el.textContent = "인정소득 최대 5,000만원";
@@ -4146,7 +4146,6 @@ function setIncome(val) {
 }
 
 function addSpouseIncome(delta) {
-  if (typeof estState !== "undefined") estState.spouseSource = "manual";
   pushSpouseIncomeHistory();
   state.spouseIncome = Math.max(0, (Number(state.spouseIncome) || 0) + delta);
   saveKey(STORAGE_KEY_SPOUSE_INCOME, String(state.spouseIncome));
