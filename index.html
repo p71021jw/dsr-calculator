@@ -7627,6 +7627,8 @@ function syncSpouseToggleBtn() {
 function syncSpouseRuleNote() {
   const el = document.getElementById("spouseRuleNote");
   if (!el) return;
+  const selfInc = Number(state.income) || 0;
+  const spInc = Number(state.spouseIncome) || 0;
   if (!state.spouseOpen || spInc <= 0) {
     el.style.display = "none";
     el.textContent = "";
