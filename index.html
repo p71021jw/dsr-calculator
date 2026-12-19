@@ -3975,8 +3975,8 @@ function syncControlsUI() {
     if (kbNum > 0 && saleNum > 0) {
       const amtTxt = formatWonExact(effInfo.price);
       applyHintEl.textContent = effInfo.source === 'kb'
-        ? `KB시세 ${amtTxt} 적용 (≥ KB시세×90%)`
-        : `매매가 ${amtTxt} 적용 (< KB시세×90%)`;
+        ? `매매가 ≥ KB시세×90% = KB시세 ${amtTxt}`
+        : `매매가 < KB시세×90% = 매매가 ${amtTxt}`;
       applyHintEl.style.color = 'var(--accent)';
     } else if (kbNum > 0) {
       applyHintEl.textContent = 'KB시세 적용 · 매매가 < KB시세 × 90% 시 매매가 적용';
