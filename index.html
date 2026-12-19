@@ -2323,7 +2323,7 @@
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
             </button>
           </div>
-          <div id="housePriceApplyHint" style="margin:4px 0; padding-left:2px; font-size:11px; color:var(--text-muted); line-height:1.35;">매매가 ≥ 시세 90% = KB시세 · 미만 = 매매가 적용</div>
+          <div id="housePriceApplyHint" style="margin:4px 0; padding-left:2px; font-size:11px; color:var(--text-muted); line-height:1.35;">매매가 ≥ KB시세 × 90% = KB시세 · 미만 = 매매가 적용</div>
           <div class="input-wrap has-unit short-unit">
             <span id="salePriceBadge" class="house-inline-badge" aria-hidden="true">매매가</span>
             <input id="salePriceInput" type="text" inputmode="numeric" placeholder="0" oninput="onSalePriceInput(this)" style="flex:1 1 auto; min-width:0;">
@@ -3965,17 +3965,17 @@ function syncControlsUI() {
   const applyHintEl = document.getElementById('housePriceApplyHint');
   if (applyHintEl) {
     if (kbNum > 0 && saleNum > 0) {
-      const tag = effInfo.source === 'kb' ? 'KB시세 적용 (매매가 ≥ 시세 90%)' : '매매가 적용 (매매가 < 시세 90%)';
+      const tag = effInfo.source === 'kb' ? 'KB시세 적용 (매매가 ≥ KB시세 × 90%)' : '매매가 적용 (매매가 < KB시세 × 90%)';
       applyHintEl.textContent = `${tag} · 기준 ${formatWonExact(effInfo.price)}`;
       applyHintEl.style.color = 'var(--accent)';
     } else if (kbNum > 0) {
-      applyHintEl.textContent = 'KB시세 적용 · 매매가 < 시세 90% 시 매매가 적용';
+      applyHintEl.textContent = 'KB시세 적용 · 매매가 < KB시세 × 90% 시 매매가 적용';
       applyHintEl.style.color = 'var(--text-muted)';
     } else if (saleNum > 0) {
       applyHintEl.textContent = '매매가 단독 적용 · 시세 입력 시 90% 기준 비교';
       applyHintEl.style.color = 'var(--text-muted)';
     } else {
-      applyHintEl.textContent = '매매가 ≥ 시세 90% = KB시세 · 미만 = 매매가 적용';
+      applyHintEl.textContent = '매매가 ≥ KB시세 × 90% = KB시세 · 미만 = 매매가 적용';
       applyHintEl.style.color = 'var(--text-muted)';
     }
   }
