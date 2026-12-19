@@ -3942,12 +3942,13 @@ function syncControlsUI() {
   }
   const saleNum = Number(state.rev.salePrice) || 0;
   const effInfo = getEffectiveHousePriceInfo();
+  const bothEntered = kbNum > 0 && saleNum > 0;
 
   const kb90Btn = document.getElementById('kbPrice90Btn');
   if (kb90Btn) {
     kb90Btn.disabled = kbNum <= 0;
     kb90Btn.textContent = is90 ? '90%' : 'KB시세';
-    kb90Btn.classList.toggle('active', effInfo.source === 'kb');
+    kb90Btn.classList.toggle('active', bothEntered && effInfo.source === 'kb');
     kb90Btn.setAttribute('aria-pressed', is90 ? 'true' : 'false');
   }
   const clearHpBtn = document.getElementById('clearHousePriceBtn');
@@ -3959,8 +3960,9 @@ function syncControlsUI() {
   }
   const saleBadge = document.getElementById('salePriceBadge');
   if (saleBadge) {
-    saleBadge.classList.toggle('entered', saleNum > 0 && effInfo.source !== 'sale');
-    saleBadge.classList.toggle('active', effInfo.source === 'sale');
+    const saleActive = bothEntered && effInfo.source === 'sale';
+    saleBadge.classList.toggle('entered', saleNum > 0 && !saleActive);
+    saleBadge.classList.toggle('active', saleActive);
   }
   const clearSpBtn = document.getElementById('clearSalePriceBtn');
   if (clearSpBtn) clearSpBtn.disabled = saleNum <= 0;
