@@ -5331,13 +5331,15 @@ function getBangDeductInfo() {
   const d = state.rev.houseDetail;
   let sido = d && d.sido ? String(d.sido) : '';
   let sigungu = d && d.sigungu ? String(d.sigungu) : '';
-  if ((!sido || !sigungu) && d && d.loc) {
+  let dong = d && d.dong ? String(d.dong) : '';
+  if ((!sido || !sigungu || !dong) && d && d.loc) {
     const parts = String(d.loc).trim().split(/\s+/);
-    sido = parts[0] || '';
-    sigungu = parts[1] || '';
+    if (!sido) sido = parts[0] || '';
+    if (!sigungu) sigungu = parts[1] || '';
+    if (!dong) dong = parts[2] || '';
   }
   if (sido) {
-    const locLabel = [sido, sigungu].filter(Boolean).join(' ');
+    const locLabel = [sido, sigungu, dong].filter(Boolean).join(' ');
     if (sido.startsWith('서울')) {
       return { amount: 55000000, label: locLabel };
     }
@@ -5348,13 +5350,35 @@ function getBangDeductInfo() {
       if (sigungu.includes('강화') || sigungu.includes('옹진')) {
         return { amount: 25000000, label: locLabel };
       }
+      const incheonFezDong = ['송도동', '청라동', '운남동', '운서동', '중산동', '을왕동', '남북동', '덕교동', '무의동'];
+      const incheonSeoExcludedDong = ['대곡동', '불로동', '마전동', '금곡동', '오류동', '왕길동', '당하동', '원당동'];
+      if (
+        sigungu.includes('영종') ||
+        incheonFezDong.includes(dong) ||
+        ((sigungu.includes('검단') || sigungu.startsWith('서')) && incheonSeoExcludedDong.includes(dong))
+      ) {
+        return { amount: 28000000, label: locLabel };
+      }
       return { amount: 48000000, label: locLabel };
     }
     if (sido.startsWith('경기')) {
-      const over4800 = ['의정부', '구리', '하남', '고양', '수원', '성남', '안양', '부천', '광명', '과천', '의왕', '군포', '시흥', '남양주', '용인', '화성', '김포'];
+      const over4800All = ['의정부', '구리', '하남', '고양', '수원', '성남', '안양', '부천', '광명', '과천', '의왕', '군포', '용인', '화성', '김포'];
+      const namyangjuOver4800 = ['호평동', '평내동', '금곡동', '일패동', '이패동', '삼패동', '가운동', '수석동', '지금동', '도농동', '다산동'];
+      const siheungExcluded = ['정왕동', '배곧동'];
       const metro2800 = ['안산', '광주', '파주', '이천', '평택'];
-      if (over4800.some(k => sigungu.includes(k))) return { amount: 48000000, label: locLabel };
+      if (over4800All.some(k => sigungu.includes(k))) return { amount: 48000000, label: locLabel };
+      if (sigungu.includes('남양주')) {
+        return { amount: namyangjuOver4800.includes(dong) ? 48000000 : 25000000, label: locLabel };
+      }
+      if (sigungu.includes('시흥')) {
+        return { amount: siheungExcluded.includes(dong) ? 25000000 : 48000000, label: locLabel };
+      }
       if (metro2800.some(k => sigungu.includes(k))) return { amount: 28000000, label: locLabel };
+      return { amount: 25000000, label: locLabel };
+    }
+    if (sido.startsWith('전남광주')) {
+      const gwangjuGu = ['동구', '서구', '남구', '북구', '광산구'];
+      if (gwangjuGu.includes(sigungu)) return { amount: 28000000, label: locLabel };
       return { amount: 25000000, label: locLabel };
     }
     if (['부산', '대구', '광주', '대전', '울산'].some(m => sido.startsWith(m))) {
