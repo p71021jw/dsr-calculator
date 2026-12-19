@@ -2138,6 +2138,9 @@
     cursor: default;
     opacity: 0.38;
   }
+  #salePriceBadge.entered {
+    opacity: 0.9;
+  }
   #salePriceBadge.active {
     background: var(--accent);
     border-color: var(--accent);
@@ -3937,27 +3940,30 @@ function syncControlsUI() {
   if (hpEl) {
     hpEl.value = kbNum > 0 ? dispKbNum.toLocaleString('ko-KR') : '';
   }
+  const saleNum = Number(state.rev.salePrice) || 0;
+  const effInfo = getEffectiveHousePriceInfo();
+
   const kb90Btn = document.getElementById('kbPrice90Btn');
   if (kb90Btn) {
     kb90Btn.disabled = kbNum <= 0;
     kb90Btn.textContent = is90 ? '90%' : 'KB시세';
-    kb90Btn.classList.toggle('active', is90);
+    kb90Btn.classList.toggle('active', effInfo.source === 'kb');
     kb90Btn.setAttribute('aria-pressed', is90 ? 'true' : 'false');
   }
   const clearHpBtn = document.getElementById('clearHousePriceBtn');
   if (clearHpBtn) clearHpBtn.disabled = kbNum <= 0;
 
-  const saleNum = Number(state.rev.salePrice) || 0;
   const spEl = document.getElementById('salePriceInput');
   if (spEl) {
     spEl.value = saleNum > 0 ? saleNum.toLocaleString('ko-KR') : '';
   }
   const saleBadge = document.getElementById('salePriceBadge');
-  if (saleBadge) saleBadge.classList.toggle('active', saleNum > 0);
+  if (saleBadge) {
+    saleBadge.classList.toggle('entered', saleNum > 0 && effInfo.source !== 'sale');
+    saleBadge.classList.toggle('active', effInfo.source === 'sale');
+  }
   const clearSpBtn = document.getElementById('clearSalePriceBtn');
   if (clearSpBtn) clearSpBtn.disabled = saleNum <= 0;
-
-  const effInfo = getEffectiveHousePriceInfo();
   const hpWonEl = document.getElementById('housePriceWon');
   if (hpWonEl) {
     hpWonEl.textContent = formatWonExact(effInfo.price);
