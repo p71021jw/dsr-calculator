@@ -2098,6 +2098,52 @@
   .est-actions .est-apply-btn { flex: 1; height: 40px; border: none; border-radius: 999px; background: var(--accent); color: #fff; font-family: var(--sans); font-size: 13.5px; font-weight: 800; cursor: pointer; }
   .est-actions .est-apply-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
+
+  .house-inline-badge {
+    margin-right: 7px;
+    width: 50px;
+    height: 26px;
+    padding: 0 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-strong, #9ca3af);
+    background: var(--surface-sub);
+    color: var(--text);
+    border-radius: 7px;
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  #kbPrice90Btn {
+    cursor: pointer;
+    opacity: 0.9;
+  }
+  #kbPrice90Btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  #kbPrice90Btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    opacity: 1;
+  }
+  #salePriceBadge {
+    pointer-events: none;
+    cursor: default;
+    opacity: 0.38;
+  }
+  #salePriceBadge.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    opacity: 1;
+  }
 </style>
 </head>
 <body>
@@ -2270,12 +2316,22 @@
             <span id="housePriceWon" style="font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--text-muted); flex-shrink:0;">0원</span>
           </div>
           <div class="input-wrap has-unit short-unit">
-            <input id="housePriceInput" type="text" inputmode="numeric" placeholder="0" oninput="onHousePriceInput(this)">
+            <button type="button" id="kbPrice90Btn" class="house-inline-badge" onclick="toggleKbPrice90()" disabled aria-pressed="false" title="KB시세 90% 금액 보기 / 원래대로">KB시세</button>
+            <input id="housePriceInput" type="text" inputmode="numeric" placeholder="0" oninput="onHousePriceInput(this)" style="flex:1 1 auto; min-width:0;">
             <span class="unit" style="margin-right:8px;">원</span>
-            <button type="button" id="clearHousePriceBtn" class="x-clear" onclick="clearHousePrice()" disabled aria-label="주택가격 지우기" title="지우기">
+            <button type="button" id="clearHousePriceBtn" class="x-clear" onclick="clearHousePrice()" disabled aria-label="KB시세 지우기" title="지우기">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
             </button>
           </div>
+          <div class="input-wrap has-unit short-unit" style="margin-top:4px;">
+            <span id="salePriceBadge" class="house-inline-badge" aria-hidden="true">매매가</span>
+            <input id="salePriceInput" type="text" inputmode="numeric" placeholder="0" oninput="onSalePriceInput(this)" style="flex:1 1 auto; min-width:0;">
+            <span class="unit" style="margin-right:8px;">원</span>
+            <button type="button" id="clearSalePriceBtn" class="x-clear" onclick="clearSalePrice()" disabled aria-label="매매가 지우기" title="지우기">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div id="housePriceApplyHint" style="display:none; margin-top:4px; font-size:11px; color:var(--accent); line-height:1.35;"></div>
         </div>
         <div class="field" style="margin-bottom:8px;">
           <div class="field-label" style="gap:6px;">
@@ -2415,7 +2471,7 @@ let state = {
   spouseOpen: false,
   region: 'local', // 'local' | 'metro'
   limit: 40,       // 40 | 50
-  rev: { rate: '', years: '', type: 'cycle5', repay: 'epi', wishAmount: '', housePrice: '', houseTag: '', houseDetail: null, wishRatio: 0.7, bangDeduct: false },
+  rev: { rate: '', years: '', type: 'cycle5', repay: 'epi', wishAmount: '', housePrice: '', housePrice90: false, salePrice: '', houseTag: '', houseDetail: null, wishRatio: 0.7, bangDeduct: false },
   loans: [],
   future: defaultFutureState()
 };
@@ -2609,6 +2665,8 @@ function loadState() {
           repay: parsed.repay ?? 'epi',
           wishAmount: parsed.wishAmount ?? '',
           housePrice: parsed.housePrice ?? '',
+          housePrice90: !!parsed.housePrice90,
+          salePrice: parsed.salePrice ?? '',
           houseTag: parsed.houseTag ?? '',
           houseDetail: parsed.houseDetail ?? null,
           wishRatio: [0.8, 0.7, 0.6].includes(Number(parsed.wishRatio)) ? Number(parsed.wishRatio) : 0.7,
@@ -3579,7 +3637,7 @@ function recalculate() {
   }
 
   const dsrMaxWon = maxLoanWon;
-  const hpWon = Number(state.rev.housePrice) || 0;
+  const hpWon = getEffectiveHousePriceInfo().price;
   const hasCollateralCap = hpWon > 0;
   const collateralMaxWon = hasCollateralCap
     ? (Number(calcWishAmountFromHousePrice(hpWon, state.rev.wishRatio || 0.7, !!state.rev.bangDeduct)) || 0)
@@ -3872,14 +3930,48 @@ function syncControlsUI() {
   document.getElementById('lim40').classList.toggle('active', state.limit === 40);
   document.getElementById('lim50').classList.toggle('active', state.limit === 50);
 
+  const kbNum = Number(state.rev.housePrice) || 0;
+  const is90 = !!state.rev.housePrice90 && kbNum > 0;
+  const dispKbNum = is90 ? Math.round(kbNum * 0.9) : kbNum;
   const hpEl = document.getElementById('housePriceInput');
   if (hpEl) {
-    const hv = state.rev.housePrice;
-    hpEl.value = (hv === '' || hv === null || hv === undefined) ? '' : Number(hv).toLocaleString('ko-KR');
+    hpEl.value = kbNum > 0 ? dispKbNum.toLocaleString('ko-KR') : '';
   }
+  const kb90Btn = document.getElementById('kbPrice90Btn');
+  if (kb90Btn) {
+    kb90Btn.disabled = kbNum <= 0;
+    kb90Btn.textContent = is90 ? '90%' : 'KB시세';
+    kb90Btn.classList.toggle('active', is90);
+    kb90Btn.setAttribute('aria-pressed', is90 ? 'true' : 'false');
+  }
+  const clearHpBtn = document.getElementById('clearHousePriceBtn');
+  if (clearHpBtn) clearHpBtn.disabled = kbNum <= 0;
+
+  const saleNum = Number(state.rev.salePrice) || 0;
+  const spEl = document.getElementById('salePriceInput');
+  if (spEl) {
+    spEl.value = saleNum > 0 ? saleNum.toLocaleString('ko-KR') : '';
+  }
+  const saleBadge = document.getElementById('salePriceBadge');
+  if (saleBadge) saleBadge.classList.toggle('active', saleNum > 0);
+  const clearSpBtn = document.getElementById('clearSalePriceBtn');
+  if (clearSpBtn) clearSpBtn.disabled = saleNum <= 0;
+
+  const effInfo = getEffectiveHousePriceInfo();
   const hpWonEl = document.getElementById('housePriceWon');
   if (hpWonEl) {
-    hpWonEl.textContent = formatWonExact(Number(state.rev.housePrice) || 0);
+    hpWonEl.textContent = is90 ? `${formatWonExact(dispKbNum)} (90%)` : formatWonExact(effInfo.price);
+  }
+  const applyHintEl = document.getElementById('housePriceApplyHint');
+  if (applyHintEl) {
+    if (kbNum > 0 && saleNum > 0) {
+      const tag = effInfo.source === 'kb' ? 'KB시세 적용 (매매가 ≥ 시세 90%)' : '매매가 적용 (매매가 < 시세 90%)';
+      applyHintEl.textContent = `${tag} · 기준 ${formatWonExact(effInfo.price)}`;
+      applyHintEl.style.display = 'block';
+    } else {
+      applyHintEl.style.display = 'none';
+      applyHintEl.textContent = '';
+    }
   }
   const hpTagEl = document.getElementById('housePriceTag');
   if (hpTagEl) {
@@ -3931,7 +4023,7 @@ function syncRevRepayDisplay() {
 function setRegion(r) {
   state.region = r;
   saveKey(STORAGE_KEY_REGION, r);
-  if (state.rev.bangDeduct && !state.rev.houseDetail && (Number(state.rev.housePrice) || 0) > 0) {
+  if (state.rev.bangDeduct && !state.rev.houseDetail && getEffectiveHousePriceInfo().price > 0) {
     recomputeWishFromHousePrice();
     saveKey(STORAGE_KEY_REV, state.rev);
   }
@@ -5405,8 +5497,19 @@ function calcWishAmountFromHousePrice(hp, ratio, bangDeduct) {
   return val > 0 ? val : 0;
 }
 
+function getEffectiveHousePriceInfo() {
+  const kb = Number(state.rev.housePrice) || 0;
+  const sale = Number(state.rev.salePrice) || 0;
+  if (kb > 0 && sale <= 0) return { price: kb, source: 'kb' };
+  if (kb <= 0 && sale > 0) return { price: sale, source: 'sale' };
+  if (kb > 0 && sale > 0) {
+    return sale >= kb * 0.9 ? { price: kb, source: 'kb' } : { price: sale, source: 'sale' };
+  }
+  return { price: 0, source: 'none' };
+}
+
 function recomputeWishFromHousePrice() {
-  const hp = Number(state.rev.housePrice) || 0;
+  const hp = getEffectiveHousePriceInfo().price;
   if (hp <= 0) {
     state.rev.wishAmount = '';
     return;
@@ -5415,7 +5518,17 @@ function recomputeWishFromHousePrice() {
   state.rev.wishAmount = calc > 0 ? calc : '';
 }
 
+function toggleKbPrice90() {
+  const kb = Number(state.rev.housePrice) || 0;
+  if (kb <= 0) return;
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+  state.rev.housePrice90 = !state.rev.housePrice90;
+  saveKey(STORAGE_KEY_REV, state.rev);
+  syncControlsUI();
+}
+
 function onHousePriceInput(el) {
+  state.rev.housePrice90 = false;
   const digits = el.value.replace(/[^0-9]/g, '');
   if (digits === '') {
     el.value = '';
@@ -5435,15 +5548,47 @@ function onHousePriceInput(el) {
   recomputeWishFromHousePrice();
   saveKey(STORAGE_KEY_REV, state.rev);
   syncControlsUI();
-  const hpBtn = document.getElementById('clearHousePriceBtn');
-  if (hpBtn) hpBtn.disabled = !(Number(state.rev.housePrice) > 0);
+  const revBtn = document.getElementById('clearRevWishBtn');
+  if (revBtn) revBtn.disabled = !(Number(state.rev.wishAmount) > 0);
+  recalculate();
+}
+
+function onSalePriceInput(el) {
+  const digits = el.value.replace(/[^0-9]/g, '');
+  if (digits === '') {
+    el.value = '';
+    state.rev.salePrice = '';
+  } else {
+    const num = Number(digits);
+    const prevLen = el.value.length;
+    const prevPos = el.selectionStart || 0;
+    const formatted = num.toLocaleString('ko-KR');
+    el.value = formatted;
+    const diff = formatted.length - prevLen;
+    try { el.setSelectionRange(Math.max(0, prevPos + diff), Math.max(0, prevPos + diff)); } catch (e) {}
+    state.rev.salePrice = num;
+  }
+  recomputeWishFromHousePrice();
+  saveKey(STORAGE_KEY_REV, state.rev);
+  syncControlsUI();
+  const revBtn = document.getElementById('clearRevWishBtn');
+  if (revBtn) revBtn.disabled = !(Number(state.rev.wishAmount) > 0);
+  recalculate();
+}
+
+function clearSalePrice() {
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+  state.rev.salePrice = '';
+  recomputeWishFromHousePrice();
+  saveKey(STORAGE_KEY_REV, state.rev);
+  syncControlsUI();
   const revBtn = document.getElementById('clearRevWishBtn');
   if (revBtn) revBtn.disabled = !(Number(state.rev.wishAmount) > 0);
   recalculate();
 }
 
 function syncWishRatioButtons() {
-  const hp = Number(state.rev.housePrice) || 0;
+  const hp = getEffectiveHousePriceInfo().price;
   const hasHp = hp > 0;
   const ratio = Number(state.rev.wishRatio) || 0.7;
   const pct = Math.round(ratio * 100);
@@ -5475,7 +5620,7 @@ function syncWishRatioButtons() {
 }
 
 function toggleBangDeduct() {
-  if ((Number(state.rev.housePrice) || 0) <= 0) return;
+  if (getEffectiveHousePriceInfo().price <= 0) return;
   if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
   state.rev.bangDeduct = !state.rev.bangDeduct;
   recomputeWishFromHousePrice();
@@ -5487,7 +5632,7 @@ function toggleBangDeduct() {
 }
 
 function openWishRatioModal() {
-  const hp = Number(state.rev.housePrice) || 0;
+  const hp = getEffectiveHousePriceInfo().price;
   if (hp <= 0) return;
   const bd = document.getElementById('wishRatioModalBackdrop');
   const body = document.getElementById('wishRatioBody');
@@ -5526,7 +5671,7 @@ function closeWishRatioModal(e) {
 function applyHousePriceRatio(ratio) {
   if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
   state.rev.wishRatio = Number(ratio) || 0.7;
-  if ((Number(state.rev.housePrice) || 0) > 0) {
+  if (getEffectiveHousePriceInfo().price > 0) {
     recomputeWishFromHousePrice();
   }
   saveKey(STORAGE_KEY_REV, state.rev);
@@ -5540,6 +5685,7 @@ function applyHousePriceRatio(ratio) {
 function clearHousePrice() {
   if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
   state.rev.housePrice = '';
+  state.rev.housePrice90 = false;
   state.rev.houseTag = '';
   state.rev.houseDetail = null;
   recomputeWishFromHousePrice();
@@ -5582,6 +5728,8 @@ function onRevWishInput(el) {
 
 function clearRevInputs() {
   state.rev.housePrice = '';
+  state.rev.housePrice90 = false;
+  state.rev.salePrice = '';
   state.rev.houseTag = '';
   state.rev.houseDetail = null;
   state.rev.wishAmount = '';
@@ -5602,6 +5750,8 @@ function onRevChange() {
     repay: document.getElementById('revRepay').value,
     wishAmount: state.rev.wishAmount ?? '',
     housePrice: state.rev.housePrice ?? '',
+    housePrice90: !!state.rev.housePrice90,
+    salePrice: state.rev.salePrice ?? '',
     houseTag: state.rev.houseTag ?? '',
     houseDetail: state.rev.houseDetail ?? null,
     wishRatio: state.rev.wishRatio || 0.7,
@@ -5954,7 +6104,7 @@ function resetAll() {
     spouseOpen: false,
     region: 'local',
     limit: 40,
-    rev: { rate: '', years: '', type: 'cycle5', repay: 'epi', wishAmount: '', housePrice: '', houseTag: '', houseDetail: null, wishRatio: 0.7, bangDeduct: false },
+    rev: { rate: '', years: '', type: 'cycle5', repay: 'epi', wishAmount: '', housePrice: '', housePrice90: false, salePrice: '', houseTag: '', houseDetail: null, wishRatio: 0.7, bangDeduct: false },
     loans: [],
     future: defaultFutureState()
   };
@@ -7279,6 +7429,7 @@ function selectKbSiseUnit(aptIdx, unitIdx) {
   if (pickedMan <= 0) return;
   const loc = `${db.sidos[a[0]]} ${db.sigungus[a[1]]} ${db.dongs[a[2]]}`;
   state.rev.housePrice = pickedMan * 10000;
+  state.rev.housePrice90 = false;
   const pyTxt = u[2] ? `(${Math.round(Number(u[2]))}평)` : '';
   state.rev.houseTag = `${a[3]} · ${u[1]}㎡${pyTxt} · ${isLow ? '하한' : '일반'}`;
   state.rev.houseDetail = {
@@ -7411,6 +7562,7 @@ function switchKbDetailUnit(aptIdx, unitIdx) {
   d.mid = mid;
   d.high = high;
   state.rev.housePrice = pickedMan * 10000;
+  state.rev.housePrice90 = false;
   const pyTxt = d.py ? `(${d.py}평)` : '';
   state.rev.houseTag = `${d.aptName} · ${d.areaExcl}㎡${pyTxt} · ${isLow ? '하한' : '일반'}`;
   recomputeWishFromHousePrice();
@@ -7445,6 +7597,7 @@ function switchKbDetailPrice(type) {
   if (!pickedMan || pickedMan <= 0) return;
   d.priceType = type;
   state.rev.housePrice = pickedMan * 10000;
+  state.rev.housePrice90 = false;
   const pyTxt = d.py ? `(${d.py}평)` : '';
   state.rev.houseTag = `${d.aptName} · ${d.areaExcl}㎡${pyTxt} · ${type === 'low' ? '하한' : '일반'}`;
   recomputeWishFromHousePrice();
