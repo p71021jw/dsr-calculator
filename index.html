@@ -537,8 +537,8 @@
   }
 
   .input-wrap.has-unit.short-unit.direct-amt-wrap {
-    padding: 0 8px 0 6px;
-    gap: 4px;
+    padding: 0 7px 0 6px;
+    gap: 3px;
   }
 
   .input-wrap.has-unit:has(input:focus) {
@@ -3230,24 +3230,28 @@ function renderLoans() {
             </button>
           </div>
         </div>
-        <div class="field" style="margin-bottom:8px;">
-          <div class="field-label">
-            <span>연간 상환액</span>
+        <div class="two-col" style="grid-template-columns:1.14fr 0.86fr; gap:6px; margin-bottom:8px; align-items:end;">
+          <div class="field" style="min-width:0;">
+            <div class="field-label">
+              <span>연간 상환액</span>
+            </div>
+            <div class="input-wrap has-unit short-unit direct-amt-wrap">
+              <input ${dis} id="directAnnual_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${directAnnualWon === 0 || directAnnualWon === '' ? '' : Number(directAnnualWon).toLocaleString('ko-KR')}"
+                style="font-size:${getDirectFontSize(directAnnualWon)};"
+                oninput="updateDirectAmount(${loan.id}, 'annual', this.value)">
+              <span class="unit">원</span>
+            </div>
           </div>
-          <div class="input-wrap has-unit short-unit">
-            <input ${dis} id="directAnnual_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${directAnnualWon === 0 || directAnnualWon === '' ? '' : Number(directAnnualWon).toLocaleString('ko-KR')}"
-              oninput="updateDirectAmount(${loan.id}, 'annual', this.value)">
-            <span class="unit">원</span>
-          </div>
-        </div>
-        <div class="field" style="margin-bottom:8px;">
-          <div class="field-label">
-            <span>월 납입액</span>
-          </div>
-          <div class="input-wrap has-unit short-unit">
-            <input ${dis} id="directMonthly_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${directMonthlyWon === 0 || directMonthlyWon === '' ? '' : Number(directMonthlyWon).toLocaleString('ko-KR')}"
-              oninput="updateDirectAmount(${loan.id}, 'monthly', this.value)">
-            <span class="unit">원</span>
+          <div class="field" style="min-width:0;">
+            <div class="field-label">
+              <span>월 납입액</span>
+            </div>
+            <div class="input-wrap has-unit short-unit direct-amt-wrap">
+              <input ${dis} id="directMonthly_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${directMonthlyWon === 0 || directMonthlyWon === '' ? '' : Number(directMonthlyWon).toLocaleString('ko-KR')}"
+                style="font-size:${getDirectFontSize(directMonthlyWon)};"
+                oninput="updateDirectAmount(${loan.id}, 'monthly', this.value)">
+              <span class="unit">원</span>
+            </div>
           </div>
         </div>
         ` : `
@@ -5959,8 +5963,12 @@ function updateLoan(id, field, value, skipRender) {
   recalculate();
 }
 
-function getDirectFontSize() {
-  return '17px';
+function getDirectFontSize(won) {
+  const n = Math.round(Number(won) || 0);
+  if (n >= 10000000000) return '11.5px'; // 100억 이상
+  if (n >= 1000000000) return '13px';    // 10억 단위
+  if (n >= 100000000) return '14.5px';   // 억 단위
+  return '17px';                         // 천만 단위 이하: 전체 입력칸 기본 크기와 동일
 }
 
 function setFormattedValueKeepCaret(inputEl, formatted) {
