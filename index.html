@@ -5466,6 +5466,46 @@ function saveSummaryImage() {
   setTimeout(() => { if (btn) btn.innerHTML = origHtml; }, 1600);
 }
 
+function shortBangDeductSido(sido) {
+  const s = String(sido || '').trim();
+  if (!s) return '';
+  if (s.startsWith('전남광주')) return '전남광주';
+  const table = [
+    ['서울', '서울'], ['부산', '부산'], ['대구', '대구'], ['인천', '인천'],
+    ['광주', '광주'], ['대전', '대전'], ['울산', '울산'], ['세종', '세종'],
+    ['경기', '경기'], ['강원', '강원'],
+    ['충청북', '충북'], ['충북', '충북'], ['충청남', '충남'], ['충남', '충남'],
+    ['전북', '전북'], ['전라북', '전북'], ['전라남', '전남'], ['전남', '전남'],
+    ['경상북', '경북'], ['경북', '경북'], ['경상남', '경남'], ['경남', '경남'],
+    ['제주', '제주']
+  ];
+  for (const [k, v] of table) {
+    if (s.startsWith(k)) return v;
+  }
+  return s.replace(/(특별자치도|특별자치시|특별시|광역시|도)$/, '') || s;
+}
+
+function formatBangDeductLocLabel(sido, sigungu, dong) {
+  const yesido = String(sido || '');
+  const sg = String(sigungu || '');
+  const dg = String(dong || '');
+  const shortSido = shortBangDeductSido(yesido);
+  let showDong = false;
+  if (yesido.startsWith('인천')) {
+    // 인천: 연수구(송도동)·서구/서해구(청라동)·중구/제물포구·영종구·검단구만 동까지 표시
+    showDong = ['연수', '서해', '검단', '영종', '제물포'].some(k => sg.includes(k)) || sg.startsWith('서') || sg.startsWith('중');
+  } else if (yesido.startsWith('경기')) {
+    // 경기: 남양주시·시흥시만 동까지 표시
+    showDong = ['남양주', '시흥'].some(k => sg.includes(k));
+  }
+  const out = [];
+  if (shortSido) out.push(shortSido);
+  const sgDuplicated = !sg || sg === yesido || (shortSido === '세종' && sg.startsWith('세종'));
+  if (!sgDuplicated) out.push(sg);
+  if (showDong && dg) out.push(dg);
+  return out.join(' ');
+}
+
 function getBangDeductInfo() {
   const d = state.rev.houseDetail;
   let sido = d && d.sido ? String(d.sido) : '';
@@ -5478,7 +5518,7 @@ function getBangDeductInfo() {
     if (!dong) dong = parts[2] || '';
   }
   if (sido) {
-    const locLabel = [sido, sigungu, dong].filter(Boolean).join(' ');
+    const locLabel = formatBangDeductLocLabel(sido, sigungu, dong);
     if (sido.startsWith('서울')) {
       return { amount: 55000000, label: locLabel };
     }
