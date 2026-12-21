@@ -35,6 +35,37 @@
   window.addEventListener('focus', syncThemeColor);
 })();
 </script>
+<meta id="pwaThemeColor" name="theme-color" content="#f4f7f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DSR 계산기">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/static/woff2/SUIT.css">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+(function() {
+  var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+  function syncThemeColor() {
+    var meta = document.getElementById('pwaThemeColor');
+    if (!meta) return;
+    var isDark = mq ? mq.matches : false;
+    var target = isDark ? '#0f1415' : '#f4f7f7';
+    if (meta.getAttribute('content') !== target) meta.setAttribute('content', target);
+  }
+  syncThemeColor();
+  if (mq) {
+    if (mq.addEventListener) mq.addEventListener('change', syncThemeColor);
+    else if (mq.addListener) mq.addListener(syncThemeColor);
+  }
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) syncThemeColor();
+  });
+  window.addEventListener('pageshow', syncThemeColor);
+  window.addEventListener('focus', syncThemeColor);
+})();
+</script>
 <title>DSR 계산기</title>
 <style>
   :root {
@@ -3199,28 +3230,24 @@ function renderLoans() {
             </button>
           </div>
         </div>
-        <div class="two-col" style="margin-bottom:8px; align-items:end;">
-          <div class="field" style="min-width:0;">
-            <div class="field-label">
-              <span>연간 상환액</span>
-            </div>
-            <div class="input-wrap has-unit short-unit direct-amt-wrap">
-              <input ${dis} id="directAnnual_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${directAnnualWon === 0 || directAnnualWon === '' ? '' : Number(directAnnualWon).toLocaleString('ko-KR')}"
-                style="font-size:${getDirectFontSize(directAnnualWon)};"
-                oninput="updateDirectAmount(${loan.id}, 'annual', this.value)">
-              <span class="unit">원</span>
-            </div>
+        <div class="field" style="margin-bottom:8px;">
+          <div class="field-label">
+            <span>연간 상환액</span>
           </div>
-          <div class="field" style="min-width:0;">
-            <div class="field-label">
-              <span>월 납입액</span>
-            </div>
-            <div class="input-wrap has-unit short-unit direct-amt-wrap">
-              <input ${dis} id="directMonthly_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${directMonthlyWon === 0 || directMonthlyWon === '' ? '' : Number(directMonthlyWon).toLocaleString('ko-KR')}"
-                style="font-size:${getDirectFontSize(directMonthlyWon)};"
-                oninput="updateDirectAmount(${loan.id}, 'monthly', this.value)">
-              <span class="unit">원</span>
-            </div>
+          <div class="input-wrap has-unit short-unit">
+            <input ${dis} id="directAnnual_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${directAnnualWon === 0 || directAnnualWon === '' ? '' : Number(directAnnualWon).toLocaleString('ko-KR')}"
+              oninput="updateDirectAmount(${loan.id}, 'annual', this.value)">
+            <span class="unit">원</span>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <div class="field-label">
+            <span>월 납입액</span>
+          </div>
+          <div class="input-wrap has-unit short-unit">
+            <input ${dis} id="directMonthly_${loan.id}" type="text" inputmode="numeric" placeholder="0" value="${directMonthlyWon === 0 || directMonthlyWon === '' ? '' : Number(directMonthlyWon).toLocaleString('ko-KR')}"
+              oninput="updateDirectAmount(${loan.id}, 'monthly', this.value)">
+            <span class="unit">원</span>
           </div>
         </div>
         ` : `
@@ -5932,12 +5959,8 @@ function updateLoan(id, field, value, skipRender) {
   recalculate();
 }
 
-function getDirectFontSize(won) {
-  const n = Math.round(Number(won) || 0);
-  if (n >= 10000000000) return '11.5px'; // 100억 이상
-  if (n >= 1000000000) return '13px';    // 10억 단위
-  if (n >= 100000000) return '14.5px';   // 억 단위
-  return '17px';                         // 천만 단위 이하: 전체 입력칸 기본 크기와 동일
+function getDirectFontSize() {
+  return '17px';
 }
 
 function setFormattedValueKeepCaret(inputEl, formatted) {
@@ -8014,5 +8037,12 @@ syncSpouseToggleBtn();
 syncSpouseRuleNote();
 </script>
 
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js').catch(function() {});
+  });
+}
+</script>
 </body>
 </html>
