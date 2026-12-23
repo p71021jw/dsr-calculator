@@ -1,40 +1,10 @@
 <!DOCTYPE html>
+<!-- DSR 계산기 v173 (2026-12-23): 전체 <select> 자체 드롭다운 통일 -->
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta id="pwaThemeColor" name="theme-color" content="#f4f7f7">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="DSR 계산기">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/static/woff2/SUIT.css">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<script>
-(function() {
-  var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-  function syncThemeColor() {
-    var meta = document.getElementById('pwaThemeColor');
-    if (!meta) return;
-    var isDark = mq ? mq.matches : false;
-    var target = isDark ? '#0f1415' : '#f4f7f7';
-    if (meta.getAttribute('content') !== target) meta.setAttribute('content', target);
-  }
-  syncThemeColor();
-  if (mq) {
-    if (mq.addEventListener) mq.addEventListener('change', syncThemeColor);
-    else if (mq.addListener) mq.addListener(syncThemeColor);
-  }
-  document.addEventListener('visibilitychange', function() {
-    if (!document.hidden) syncThemeColor();
-  });
-  window.addEventListener('pageshow', syncThemeColor);
-  window.addEventListener('focus', syncThemeColor);
-})();
-</script>
 <meta id="pwaThemeColor" name="theme-color" content="#f4f7f7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -730,6 +700,169 @@
     cursor: pointer;
     font-size: 16px;
     padding: 0;
+  }
+
+  /* ── 2026-12-23 v173: 전체 자체 드롭다운(<select> 자동 업그레이드) ──
+     모든 <select>는 숨긴 단일 소스로 유지하고, 보이는 버튼(.dd-trigger)을 눌러
+     body로 붙인 .dd-menu(position:fixed, 모달 9999·계산기 10000보다 위)를 연다. */
+  .two-col:has(.ref-btn) > .field,
+  .three-col:has(.ref-btn) > .field { position: relative; }
+  .two-col:has(.ref-btn) .field-label,
+  .three-col:has(.ref-btn) .field-label {
+    height: 21px;
+    min-height: 21px;
+    margin-bottom: 6px;
+  }
+  .two-col:has(.ref-btn) .field-label .ref-btn,
+  .three-col:has(.ref-btn) .field-label .ref-btn {
+    height: 21px;
+    padding: 0 8px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .select-shell.dd-trigger,
+  button.select-shell {
+    font-family: var(--sans);
+    cursor: pointer;
+    text-align: left;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .dd-trigger { cursor: pointer; }
+  .dd-trigger:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .dd-trigger.select-shell[aria-expanded="true"] {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+  .dd-trigger.dd-disabled {
+    opacity: 0.5;
+    cursor: default;
+    pointer-events: none;
+  }
+  .dd-chevron {
+    flex-shrink: 0;
+    color: var(--text-sub);
+    transition: transform 0.15s ease;
+  }
+  .dd-trigger[aria-expanded="true"] .dd-chevron { transform: rotate(180deg); }
+
+  /* 라벨 옆이 아니라 <select>만 있던 자리(.field 직계) — 원래 네이티브 select와 같은 글자 크기 */
+  .field > button.select-shell.dd-trigger {
+    font-size: 14px;
+    padding: 0 10px 0 12px;
+  }
+  .two-col > .field > button.select-shell.dd-trigger {
+    font-size: 13px;
+    padding: 0 8px 0 10px;
+  }
+
+  /* 부채 종류(카드 헤더) — 제목 줄 전체가 트리거 */
+  .loan-title-block.dd-trigger { cursor: pointer; }
+  .loan-title-block.dd-trigger .loan-cat-line svg { transition: transform 0.15s ease; }
+
+  /* KB시세 모달 지역 선택(시/도·구/군·동) — 기존 알약형 select와 같은 모양 */
+  .kb-sise-region-row .select-shell.dd-trigger {
+    height: 36px;
+    min-width: 0;
+    padding: 0 9px 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 600;
+    gap: 4px;
+  }
+  .kb-sise-region-row .select-shell.dd-trigger .select-shell-text {
+    display: block;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kb-sise-region-row .select-shell.dd-trigger[aria-expanded="true"] {
+    border-color: var(--accent);
+    background: transparent;
+  }
+
+  select.native-select-hidden { display: none !important; }
+
+  .dd-menu {
+    position: fixed;
+    z-index: 20000;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
+  }
+  .dd-menu[hidden] { display: none; }
+
+  .dd-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 10px 0 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-align: left;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .dd-item:hover,
+  .dd-item:focus-visible {
+    background: var(--surface-sub);
+    outline: none;
+  }
+  .dd-item[aria-selected="true"] { font-weight: 700; }
+  .dd-label {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 파란 동그라미 라디오 표시: 선택 = 파란 채움 이중 원, 미선택 = 회색 빈 원 */
+  .dd-radio {
+    position: relative;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid #c3cbd1;
+    background: var(--surface);
+    box-sizing: border-box;
+  }
+  .dd-item[aria-selected="true"] .dd-radio { border-color: #2563eb; }
+  .dd-item[aria-selected="true"] .dd-radio::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: #2563eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    .dd-radio { border-color: #5a686d; }
+    .dd-item[aria-selected="true"] .dd-radio { border-color: #5b9bff; }
+    .dd-item[aria-selected="true"] .dd-radio::after { background: #5b9bff; }
   }
 
   /* Loan Item Card */
@@ -3053,6 +3186,7 @@ function renderLoans() {
 
   if (state.loans.length === 0) {
     listEl.innerHTML = `<div style="padding:18px 12px; text-align:center; font-size:13px; color:var(--text-muted); border:1px dashed var(--border); border-radius:12px;">등록된 부채가 없습니다. 위 버튼이나 아래 버튼으로 대출 또는 조회된 연간상환액을 추가하세요.</div>`;
+    if (window.DD && DD.enhanceWithin) DD.enhanceWithin(listEl);
     return;
   }
 
@@ -3415,6 +3549,7 @@ function renderLoans() {
       </div>
     `;
   }).join('');
+  if (window.DD && DD.enhanceWithin) DD.enhanceWithin(listEl);
 }
 
 /* ── 상단 #dsrTotal 자동 축소 ────────────────────────────────────────────
@@ -4051,6 +4186,7 @@ function syncControlsUI() {
   syncRevRepayDisplay();
   syncWishRatioButtons();
   if (typeof syncSpouseToggleBtn === 'function') syncSpouseToggleBtn();
+  if (window.DD && DD.syncAll) DD.syncAll();
 }
 
 function formatParenHtml(s) {
@@ -7268,6 +7404,7 @@ function populateKbSigungu() {
   dSel.disabled = true;
   if (!db || sidoVal === '') {
     sgSel.disabled = true;
+    if (window.DD && DD.syncAll) DD.syncAll();
     return;
   }
   const set = new Set();
@@ -7282,6 +7419,7 @@ function populateKbSigungu() {
     sgSel.appendChild(opt);
   });
   sgSel.disabled = false;
+  if (window.DD && DD.syncAll) DD.syncAll();
 }
 
 function populateKbDong() {
@@ -7293,6 +7431,7 @@ function populateKbDong() {
   dSel.innerHTML = '<option value="">동 전체</option>';
   if (!db || sidoVal === '' || sgVal === '') {
     dSel.disabled = true;
+    if (window.DD && DD.syncAll) DD.syncAll();
     return;
   }
   const set = new Set();
@@ -7308,6 +7447,7 @@ function populateKbDong() {
     dSel.appendChild(opt);
   });
   dSel.disabled = false;
+  if (window.DD && DD.syncAll) DD.syncAll();
 }
 
 function onKbSidoChange() {
@@ -7377,6 +7517,7 @@ function openKbSiseModal() {
       }
       _kbSearchReady = true;
     }
+    if (window.DD && DD.syncAll) DD.syncAll();
     renderKbSiseList();
   });
 }
@@ -8084,13 +8225,347 @@ function applyEstIncome() {
 syncSpouseToggleBtn();
 syncSpouseRuleNote();
 </script>
-
 <script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function() {
-    navigator.serviceWorker.register('./sw.js').catch(function() {});
+/* ── 2026-12-23 v173: 전체 <select> 자체 드롭다운 통일 ───────────────────
+   · index.html 안의 모든 <select>(신규 주담대 2개 + 동적 부채 카드 전체 + KB시세 모달 3개)를
+     하나의 로직으로 자동 업그레이드한다.
+   · <select>는 숨긴 채 값의 단일 소스로 유지하고, 항목을 고르면 <select>.value를 바꾼 뒤
+     change 이벤트를 발생시켜 기존 onchange·계산·저장 흐름을 그대로 탄다(계산식·저장·리포트 로직 무변경).
+   · 메뉴는 body에 붙는 position:fixed — 모달(9999)·계산기(10000)보다 위(z-index 20000).
+   · 같은 버튼 재클릭·바깥 클릭·항목 선택·Escape·스크롤·리사이즈 시 즉시 닫힘.
+   · 동적 렌더(부채 카드 재생성)는 renderLoans의 DD.enhanceWithin 호출 + MutationObserver가
+     새 <select>를 자동으로 같은 모양으로 올린다. */
+(function () {
+  'use strict';
+  var DD_GAP = 6;
+  var DD_EDGE = 8;
+  var DD_MIN_WIDTH = 180;
+  var seq = 0;
+  var entries = new Map();
+  var openEntry = null;
+  var CHEVRON_SVG = '<svg class="dd-chevron" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function escapeText(s) {
+    return (typeof formatParenHtml === 'function') ? formatParenHtml(s) : String(s == null ? '' : s);
+  }
+
+  function ariaLabelFor(sel, fallback) {
+    var al = sel.getAttribute('aria-label');
+    if (al) return al;
+    var field = sel.closest ? sel.closest('.field') : null;
+    if (field) {
+      var lab = field.querySelector('.field-label > span');
+      if (lab && lab.textContent.trim()) return lab.textContent.trim();
+    }
+    return fallback || '';
+  }
+
+  function syncEntry(entry) {
+    if (!entry) return;
+    var sel = entry.sel;
+    if (!sel.isConnected) return;
+    var opt = sel.options[sel.selectedIndex];
+    var text = opt ? opt.text : '';
+    if (entry.labelEl) entry.labelEl.innerHTML = escapeText(text);
+    if (sel.disabled) {
+      if (entry.trigger.tagName === 'BUTTON') entry.trigger.disabled = true;
+      entry.trigger.classList.add('dd-disabled');
+      entry.trigger.setAttribute('aria-disabled', 'true');
+    } else {
+      if (entry.trigger.tagName === 'BUTTON') entry.trigger.disabled = false;
+      entry.trigger.classList.remove('dd-disabled');
+      entry.trigger.removeAttribute('aria-disabled');
+    }
+    entry.trigger.setAttribute('aria-expanded', openEntry === entry ? 'true' : 'false');
+  }
+
+  function prune() {
+    var stale = [];
+    entries.forEach(function (entry, sel) {
+      if (!sel.isConnected) stale.push(entry);
+    });
+    stale.forEach(function (entry) {
+      if (openEntry === entry) openEntry = null;
+      if (entry.menu && entry.menu.parentNode) entry.menu.parentNode.removeChild(entry.menu);
+      entries.delete(entry.sel);
+    });
+  }
+
+  function syncAll() {
+    prune();
+    entries.forEach(function (entry) { syncEntry(entry); });
+    if (openEntry) refreshOpen(openEntry);
+  }
+
+  function renderMenu(entry) {
+    var sel = entry.sel;
+    var menu = entry.menu;
+    var label = entry.trigger.getAttribute('aria-label');
+    if (label) menu.setAttribute('aria-label', label);
+    menu.innerHTML = '';
+    Array.prototype.forEach.call(sel.options, function (opt) {
+      var item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'dd-item';
+      item.setAttribute('role', 'option');
+      item.dataset.value = opt.value;
+      item.setAttribute('aria-selected', opt.value === sel.value ? 'true' : 'false');
+      var txt = document.createElement('span');
+      txt.className = 'dd-label';
+      txt.innerHTML = escapeText(opt.text);
+      var radio = document.createElement('span');
+      radio.className = 'dd-radio';
+      radio.setAttribute('aria-hidden', 'true');
+      item.appendChild(txt);
+      item.appendChild(radio);
+      item.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        choose(entry, opt.value);
+      });
+      menu.appendChild(item);
+    });
+  }
+
+  function refreshOpen(entry) {
+    if (!entry || !entry.menu) return;
+    Array.prototype.forEach.call(entry.menu.querySelectorAll('.dd-item'), function (item) {
+      item.setAttribute('aria-selected', item.dataset.value === entry.sel.value ? 'true' : 'false');
+    });
+  }
+
+  function position(entry) {
+    var menu = entry.menu;
+    var anchor = entry.anchor || entry.trigger;
+    var rect = anchor.getBoundingClientRect();
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    menu.style.maxHeight = 'none';
+    menu.style.width = 'max-content';
+    menu.style.maxWidth = (vw - DD_EDGE * 2) + 'px';
+    var naturalW = menu.offsetWidth;
+    var width = Math.min(Math.max(rect.width, DD_MIN_WIDTH, naturalW), vw - DD_EDGE * 2);
+    var left = rect.left;
+    if (left + width > vw - DD_EDGE) left = vw - DD_EDGE - width;
+    if (left < DD_EDGE) left = DD_EDGE;
+    menu.style.width = width + 'px';
+    menu.style.left = Math.round(left) + 'px';
+    var menuH = menu.offsetHeight; // 테두리 포함 전체 높이
+    var spaceBelow = vh - rect.bottom - DD_GAP - DD_EDGE;
+    var spaceAbove = rect.top - DD_GAP - DD_EDGE;
+    // 기본 아래 → 아래에 다 안 들어가면 위가 더 넓을 때 위로 → 둘 다 부족하면 더 넓은 쪽
+    var openUp;
+    if (menuH <= spaceBelow) openUp = false;
+    else if (menuH <= spaceAbove) openUp = true;
+    else openUp = spaceAbove > spaceBelow;
+    if (openUp) {
+      var maxH = Math.max(0, Math.floor(spaceAbove));
+      menu.style.maxHeight = maxH + 'px';
+      var usedH = Math.min(menuH, maxH);
+      menu.style.top = (rect.top - DD_GAP - usedH).toFixed(2) + 'px';
+      menu.dataset.placement = 'up';
+    } else {
+      var maxH2 = Math.max(0, Math.floor(spaceBelow));
+      menu.style.maxHeight = maxH2 + 'px';
+      menu.style.top = (rect.bottom + DD_GAP).toFixed(2) + 'px';
+      menu.dataset.placement = 'down';
+    }
+  }
+
+  function close() {
+    if (!openEntry) return;
+    var entry = openEntry;
+    if (entry.menu) entry.menu.hidden = true;
+    if (entry.trigger) entry.trigger.setAttribute('aria-expanded', 'false');
+    openEntry = null;
+  }
+
+  function open(entry) {
+    if (!entry || !entry.sel || !entry.sel.isConnected) return;
+    if (entry.sel.disabled) return;
+    if (openEntry) close();
+    renderMenu(entry);
+    entry.menu.hidden = false;
+    entry.trigger.setAttribute('aria-expanded', 'true');
+    openEntry = entry;
+    position(entry);
+  }
+
+  function toggle(entry) {
+    if (openEntry === entry) { close(); return; }
+    open(entry);
+  }
+
+  function choose(entry, value) {
+    var sel = entry.sel;
+    close();
+    if (!sel || !sel.isConnected) return;
+    if (sel.value !== value) {
+      sel.value = value;
+      syncEntry(entry);
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    prune();
+    syncAll();
+  }
+
+  function enhance(sel) {
+    if (!sel || sel.tagName !== 'SELECT' || entries.has(sel)) return null;
+    var id = 'dd' + (++seq);
+    sel.setAttribute('data-dd-id', id);
+    var trigger, labelEl, anchor, isBtn = false, fallbackLabel = '';
+
+    var shell = sel.closest('.select-shell');
+    var titleBlock = !shell && sel.closest('.loan-title-block');
+    var regionRow = !shell && !titleBlock && sel.closest('.kb-sise-region-row');
+
+    if (shell) {
+      trigger = shell;
+      labelEl = shell.querySelector('.select-shell-text');
+      if (!labelEl) {
+        labelEl = document.createElement('span');
+        labelEl.className = 'select-shell-text';
+        shell.insertBefore(labelEl, shell.firstChild);
+      }
+      var exSvg = shell.querySelector('svg');
+      if (exSvg) exSvg.classList.add('dd-chevron');
+      anchor = shell;
+    } else if (titleBlock) {
+      trigger = titleBlock;
+      anchor = titleBlock.querySelector('.loan-cat-line') || titleBlock;
+      labelEl = anchor.querySelector('span') || null;
+      var catSvg = anchor.querySelector('svg');
+      if (catSvg) catSvg.classList.add('dd-chevron');
+      fallbackLabel = '부채 종류';
+    } else {
+      trigger = document.createElement('button');
+      isBtn = true;
+      trigger.type = 'button';
+      trigger.className = regionRow ? 'select-shell dd-trigger dd-pill' : 'select-shell dd-trigger';
+      labelEl = document.createElement('span');
+      labelEl.className = 'select-shell-text';
+      trigger.appendChild(labelEl);
+      trigger.insertAdjacentHTML('beforeend', CHEVRON_SVG);
+      sel.parentNode.insertBefore(trigger, sel);
+      anchor = trigger;
+    }
+
+    if (!isBtn) {
+      trigger.classList.add('dd-trigger');
+      trigger.setAttribute('role', 'button');
+      if (!trigger.hasAttribute('tabindex')) trigger.tabIndex = 0;
+    }
+
+    sel.classList.add('native-select-hidden');
+    sel.setAttribute('aria-hidden', 'true');
+    sel.tabIndex = -1;
+
+    var menu = document.createElement('div');
+    menu.id = 'dd-menu-' + id;
+    menu.className = 'dd-menu';
+    menu.setAttribute('role', 'listbox');
+    menu.hidden = true;
+    menu.dataset.ddId = id;
+    document.body.appendChild(menu);
+
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-controls', menu.id);
+    var aria = ariaLabelFor(sel, fallbackLabel);
+    if (aria) trigger.setAttribute('aria-label', aria);
+
+    var entry = { id: id, sel: sel, trigger: trigger, anchor: anchor, labelEl: labelEl, menu: menu };
+    entries.set(sel, entry);
+
+    trigger.addEventListener('click', function (e) {
+      if (sel.disabled) return;
+      e.preventDefault();
+      e.stopPropagation();
+      toggle(entry);
+    });
+    if (!isBtn) {
+      trigger.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+          if (sel.disabled) return;
+          e.preventDefault();
+          toggle(entry);
+        }
+      });
+    }
+
+    syncEntry(entry);
+    return entry;
+  }
+
+  function enhanceWithin(root) {
+    if (!root) return;
+    if (root.tagName === 'SELECT') { enhance(root); return; }
+    if (!root.querySelectorAll) return;
+    var list = root.querySelectorAll('select');
+    for (var i = 0; i < list.length; i++) enhance(list[i]);
+  }
+
+  // 메뉴 바깥 클릭 → 즉시 닫힘 (메뉴 안·트리거 클릭은 각자의 핸들러가 처리)
+  document.addEventListener('pointerdown', function (e) {
+    if (!openEntry) return;
+    var entry = openEntry;
+    if (entry.menu && entry.menu.contains(e.target)) return;
+    if (entry.trigger && entry.trigger.contains(e.target)) return;
+    if (e.target && e.target.closest && e.target.closest('.dd-trigger')) return;
+    close();
+  }, true);
+
+  // Escape 키 → 닫힘
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'Escape' || e.key === 'Esc') && openEntry) {
+      close();
+      e.preventDefault();
+    }
   });
-}
+
+  // 화면 크기 변경·바깥 스크롤 시 닫힘(메뉴 내부 스크롤은 유지)
+  window.addEventListener('resize', function () { close(); });
+  window.addEventListener('scroll', function (e) {
+    if (!openEntry) return;
+    var menu = openEntry.menu;
+    if (menu && (e.target === menu || (menu.contains && menu.contains(e.target)))) return;
+    close();
+  }, true);
+
+  // 동적으로 다시 그려지는 <select>(부채 카드 재렌더, KB시세 구·군·동 옵션 교체·disabled 변경)를 자동 반영
+  if (window.MutationObserver) {
+    var mo = new MutationObserver(function (muts) {
+      var needSync = false;
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (m.type === 'childList') {
+          for (var j = 0; j < m.addedNodes.length; j++) {
+            var n = m.addedNodes[j];
+            if (n.nodeType !== 1) continue;
+            if (n.tagName === 'SELECT' || (n.querySelector && n.querySelector('select'))) enhanceWithin(n);
+          }
+          if (m.target && m.target.tagName === 'SELECT' && entries.has(m.target)) needSync = true;
+        } else if (m.type === 'attributes' && m.target && m.target.tagName === 'SELECT' && entries.has(m.target)) {
+          needSync = true;
+        }
+      }
+      if (needSync) syncAll();
+    });
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
+  }
+
+  window.DD = {
+    enhanceWithin: enhanceWithin,
+    enhanceAll: function () { enhanceWithin(document); syncAll(); },
+    syncAll: syncAll,
+    close: close
+  };
+
+  function init() { enhanceWithin(document); syncAll(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
 </script>
+
 </body>
 </html>
