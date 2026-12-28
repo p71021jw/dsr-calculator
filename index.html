@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- [v175 2026-12-29] 드롭다운 메뉴를 연 채 스크롤·리사이즈해도 닫히지 않고 트리거를 따라 이동 — 사용자 "드롭다운 메뉴를 띄운 상태로 화면을 움직여도 메뉴가 닫히지 않고 화면 움직임대로 따라오게. 모든 계산기 적용." ① window scroll(capture·passive) → close() 대신 requestAnimationFrame 으로 track() 실행: 열 때 정한 방향(위/아래)·width·maxHeight 유지, 매 프레임 트리거 rect 로 top/left 만 갱신(간격 Δ 0px, 방향 뒤집힘·높이 깜빡임 없음) ② 메뉴 자기 내부 스크롤(e.target 이 메뉴 안)은 무시 ③ resize → close() 대신 트리거가 보이면 position() 재계산, hidden 이면 닫음 ④ 닫는 조건은 바깥 탭·항목 선택·Escape·트리거 재탭·트리거가 화면에서 사라진 경우(rect 0)뿐. 계산식·문구·저장 키·kb-sise.js 무변경. -->
 <!-- DSR 계산기 v173 (2026-12-23): 전체 <select> 자체 드롭다운 통일 -->
 <html lang="ko" data-wide>
 <head>
@@ -8232,7 +8233,7 @@ syncSpouseRuleNote();
    · <select>는 숨긴 채 값의 단일 소스로 유지하고, 항목을 고르면 <select>.value를 바꾼 뒤
      change 이벤트를 발생시켜 기존 onchange·계산·저장 흐름을 그대로 탄다(계산식·저장·리포트 로직 무변경).
    · 메뉴는 body에 붙는 position:fixed — 모달(9999)·계산기(10000)보다 위(z-index 20000).
-   · 같은 버튼 재클릭·바깥 클릭·항목 선택·Escape·스크롤·리사이즈 시 즉시 닫힘.
+   · 같은 버튼 재클릭·바깥 클릭·항목 선택·Escape 시 닫힘. 스크롤·리사이즈 시에는 닫지 않고 트리거를 따라 메뉴가 이동(v43·v175).
    · 동적 렌더(부채 카드 재생성)는 renderLoans의 DD.enhanceWithin 호출 + MutationObserver가
      새 <select>를 자동으로 같은 모양으로 올린다. */
 (function () {
@@ -8243,6 +8244,7 @@ syncSpouseRuleNote();
   var seq = 0;
   var entries = new Map();
   var openEntry = null;
+  var trackRaf = 0;
   var CHEVRON_SVG = '<svg class="dd-chevron" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   function escapeText(s) {
@@ -8294,7 +8296,12 @@ syncSpouseRuleNote();
   function syncAll() {
     prune();
     entries.forEach(function (entry) { syncEntry(entry); });
-    if (openEntry) refreshOpen(openEntry);
+    if (openEntry) {
+      /* 탭 전환·재렌더로 트리거가 숨겨졌으면 닫고, 보이면 새 위치로 따라 이동 */
+      var anchor = openEntry.anchor || openEntry.trigger;
+      if (!anchor || !anchor.isConnected || anchor.getBoundingClientRect().width === 0) close();
+      else { refreshOpen(openEntry); track(openEntry); }
+    }
   }
 
   function renderMenu(entry) {
@@ -8372,7 +8379,42 @@ syncSpouseRuleNote();
     }
   }
 
+  /* v43/v175: 스크롤·리사이즈 중에도 메뉴를 닫지 않고 트리거를 따라 이동한다.
+     열 때 정한 방향(위/아래)과 maxHeight·width 는 그대로 두고, 매 프레임 트리거의 현재 rect 만 다시 읽어
+     top/left 를 갱신하므로 스크롤 중 방향이 뒤집히거나 높이가 깜빡이지 않고 간격(Δpx)이 0 으로 유지된다. */
+  function track(entry) {
+    if (!entry || entry !== openEntry) return;
+    var menu = entry.menu;
+    var anchor = entry.anchor || entry.trigger;
+    if (!menu || menu.hidden) return;
+    if (!anchor || !anchor.isConnected) { close(); return; }
+    var rect = anchor.getBoundingClientRect();
+    /* 탭 전환·재렌더로 트리거가 화면에서 사라진 경우(rect 0)에만 닫는다.
+       뷰포트 밖으로 스크롤된 것은 rect 크기가 남아 있으므로 닫지 않고 그대로 따라간다. */
+    if (rect.width === 0 || rect.height === 0) { close(); return; }
+    var vw = window.innerWidth;
+    var width = parseFloat(menu.style.width) || menu.offsetWidth || DD_MIN_WIDTH;
+    var left = rect.left;
+    if (left + width > vw - DD_EDGE) left = vw - DD_EDGE - width;
+    if (left < DD_EDGE) left = DD_EDGE;
+    menu.style.left = Math.round(left) + 'px';
+    if (menu.dataset.placement === 'up') {
+      menu.style.top = (rect.top - DD_GAP - menu.offsetHeight).toFixed(2) + 'px';
+    } else {
+      menu.style.top = (rect.bottom + DD_GAP).toFixed(2) + 'px';
+    }
+  }
+
+  function scheduleTrack() {
+    if (trackRaf) return;
+    trackRaf = requestAnimationFrame(function () {
+      trackRaf = 0;
+      if (openEntry) track(openEntry);
+    });
+  }
+
   function close() {
+    if (trackRaf) { cancelAnimationFrame(trackRaf); trackRaf = 0; }
     if (!openEntry) return;
     var entry = openEntry;
     if (entry.menu) entry.menu.hidden = true;
@@ -8523,14 +8565,24 @@ syncSpouseRuleNote();
     }
   });
 
-  // 화면 크기 변경·바깥 스크롤 시 닫힘(메뉴 내부 스크롤은 유지)
-  window.addEventListener('resize', function () { close(); });
+  // v43/v175: 화면 스크롤·크기 변경 시에도 닫지 않고 트리거 위치를 따라 재배치한다.
+  //  · capture:true 로 모달 내부 스크롤 컨테이너의 스크롤까지 감지, passive:true 로 스크롤 성능 유지
+  //  · 메뉴 자기 자신의 내부 스크롤(e.target 이 메뉴 안)은 무시해 항목 스크롤이 끊기지 않게 함
+  //  · 위치 갱신은 requestAnimationFrame 으로 한 프레임에 한 번만
+  window.addEventListener('resize', function () {
+    if (!openEntry) return;
+    if (trackRaf) { cancelAnimationFrame(trackRaf); trackRaf = 0; }
+    var entry = openEntry;
+    var anchor = entry.anchor || entry.trigger;
+    if (!anchor || !anchor.isConnected || anchor.getBoundingClientRect().width === 0) { close(); return; }
+    position(entry);
+  });
   window.addEventListener('scroll', function (e) {
     if (!openEntry) return;
     var menu = openEntry.menu;
     if (menu && (e.target === menu || (menu.contains && menu.contains(e.target)))) return;
-    close();
-  }, true);
+    scheduleTrack();
+  }, { passive: true, capture: true });
 
   // 동적으로 다시 그려지는 <select>(부채 카드 재렌더, KB시세 구·군·동 옵션 교체·disabled 변경)를 자동 반영
   if (window.MutationObserver) {
