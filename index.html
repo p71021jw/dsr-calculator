@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- [v176 2026-12-29] 바깥 화면을 손가락으로 끌어 스크롤해도 메뉴가 닫히지 않게 — 사용자 "다른 화면을 스크롤 해도 안닫히게". 바깥 닫기를 pointerdown 즉시 close() → pointerdown(시작 좌표·outside 기록)·pointermove(8px 초과 시 moved)·pointercancel(모바일 네이티브 스크롤 시작 → 닫지 않음)·pointerup(startedOutside && !moved 인 진짜 탭일 때만 close())로 변경. 포인터 기록 없는 키보드 바깥 click 도 닫되 드래그 직후 click 은 무시. scroll track()·계산식·문구·저장 키·kb-sise.js 무변경. -->
 <!-- [v175 2026-12-29] 드롭다운 메뉴를 연 채 스크롤·리사이즈해도 닫히지 않고 트리거를 따라 이동 — 사용자 "드롭다운 메뉴를 띄운 상태로 화면을 움직여도 메뉴가 닫히지 않고 화면 움직임대로 따라오게. 모든 계산기 적용." ① window scroll(capture·passive) → close() 대신 requestAnimationFrame 으로 track() 실행: 열 때 정한 방향(위/아래)·width·maxHeight 유지, 매 프레임 트리거 rect 로 top/left 만 갱신(간격 Δ 0px, 방향 뒤집힘·높이 깜빡임 없음) ② 메뉴 자기 내부 스크롤(e.target 이 메뉴 안)은 무시 ③ resize → close() 대신 트리거가 보이면 position() 재계산, hidden 이면 닫음 ④ 닫는 조건은 바깥 탭·항목 선택·Escape·트리거 재탭·트리거가 화면에서 사라진 경우(rect 0)뿐. 계산식·문구·저장 키·kb-sise.js 무변경. -->
 <!-- DSR 계산기 v173 (2026-12-23): 전체 <select> 자체 드롭다운 통일 -->
 <html lang="ko" data-wide>
@@ -8233,7 +8234,7 @@ syncSpouseRuleNote();
    · <select>는 숨긴 채 값의 단일 소스로 유지하고, 항목을 고르면 <select>.value를 바꾼 뒤
      change 이벤트를 발생시켜 기존 onchange·계산·저장 흐름을 그대로 탄다(계산식·저장·리포트 로직 무변경).
    · 메뉴는 body에 붙는 position:fixed — 모달(9999)·계산기(10000)보다 위(z-index 20000).
-   · 같은 버튼 재클릭·바깥 클릭·항목 선택·Escape 시 닫힘. 스크롤·리사이즈 시에는 닫지 않고 트리거를 따라 메뉴가 이동(v43·v175).
+   · 같은 버튼 재클릭·바깥 탭(이동 ≤ 8px)·항목 선택·Escape 시 닫힘. 바깥을 드래그해 스크롤할 때(v44·v176)와 스크롤·리사이즈 중에는 닫지 않고 트리거를 따라 메뉴가 이동(v43·v175).
    · 동적 렌더(부채 카드 재생성)는 renderLoans의 DD.enhanceWithin 호출 + MutationObserver가
      새 <select>를 자동으로 같은 모양으로 올린다. */
 (function () {
@@ -8547,15 +8548,53 @@ syncSpouseRuleNote();
     for (var i = 0; i < list.length; i++) enhance(list[i]);
   }
 
-  // 메뉴 바깥 클릭 → 즉시 닫힘 (메뉴 안·트리거 클릭은 각자의 핸들러가 처리)
+  // v44/v176: 바깥 화면을 손가락으로 끌어 스크롤해도 메뉴를 닫지 않는다(사용자 "다른 화면을 스크롤 해도 안닫히게").
+  //  · pointerdown: 즉시 닫지 않고 시작 좌표만 기록(메뉴 안·트리거 위면 outside=false)
+  //  · pointermove: 8px 넘게 움직이면 moved=true(드래그·스크롤로 판정)
+  //  · pointercancel: 모바일 네이티브 스크롤이 시작되면 발생 → 절대 닫지 않음
+  //  · pointerup: startedOutside && !moved 인 진짜 탭일 때만 close()
+  //  · 포인터 기록 없는 바깥 click(키보드 Enter/Space 등)도 닫되, 드래그 직후 click 은 무시
+  var DD_TAP_SLOP = 8;
+  var pressTrack = null;
+  var outsideDragAt = 0;
+  function isOutsideEntry(entry, target) {
+    if (entry.menu && entry.menu.contains(target)) return false;
+    if (entry.trigger && entry.trigger.contains(target)) return false;
+    if (target && target.closest && target.closest('.dd-trigger')) return false;
+    return true;
+  }
   document.addEventListener('pointerdown', function (e) {
+    pressTrack = null;
     if (!openEntry) return;
-    var entry = openEntry;
-    if (entry.menu && entry.menu.contains(e.target)) return;
-    if (entry.trigger && entry.trigger.contains(e.target)) return;
-    if (e.target && e.target.closest && e.target.closest('.dd-trigger')) return;
-    close();
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    pressTrack = { id: e.pointerId, x: e.clientX, y: e.clientY, outside: isOutsideEntry(openEntry, e.target), moved: false };
   }, true);
+  document.addEventListener('pointermove', function (e) {
+    if (!pressTrack || !openEntry || pressTrack.id !== e.pointerId || pressTrack.moved) return;
+    var dx = e.clientX - pressTrack.x, dy = e.clientY - pressTrack.y;
+    if (Math.sqrt(dx * dx + dy * dy) > DD_TAP_SLOP) pressTrack.moved = true;
+  }, true);
+  document.addEventListener('pointercancel', function (e) {
+    if (!pressTrack || pressTrack.id !== e.pointerId) return;
+    /* 모바일 네이티브 스크롤이 시작되면 발생 → 절대 닫지 않음(뒤따른 click 도 무시) */
+    pressTrack.moved = true;
+    if (pressTrack.outside) outsideDragAt = Date.now();
+  }, true);
+  document.addEventListener('pointerup', function (e) {
+    if (!pressTrack || pressTrack.id !== e.pointerId) return;
+    var t = pressTrack;
+    pressTrack = null;
+    if (!openEntry) return;
+    if (t.moved) { if (t.outside) outsideDragAt = Date.now(); return; }
+    if (t.outside) close(); /* 진짜 바깥 탭(이동 ≤ 8px)만 닫힘 */
+  }, true);
+  document.addEventListener('click', function (e) {
+    if (!openEntry) return;
+    if (e.detail !== 0) return; /* 포인터 탭·드래그의 click 은 위 pointerup 에서 판정 */
+    if (Date.now() - outsideDragAt < 500) return; /* 드래그 직후 뒤따른 click 무시 */
+    if (!isOutsideEntry(openEntry, e.target)) return;
+    close();
+  });
 
   // Escape 키 → 닫힘
   document.addEventListener('keydown', function (e) {
